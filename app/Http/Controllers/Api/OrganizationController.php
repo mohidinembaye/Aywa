@@ -27,13 +27,12 @@ class OrganizationController extends Controller
     }
 
     /**
-     * Détail d'une organisation par son ID ou slug (API v1).
+     * Détail d'une organisation par son ID (UUID) ou slug (API v1).
      */
     public function show(string $idOrSlug, OrganizationService $organizationService): JsonResponse
     {
-        $organization = is_numeric($idOrSlug)
-            ? $organizationService->findById((int) $idOrSlug)
-            : $organizationService->findBySlug($idOrSlug);
+        $organization = $organizationService->findById($idOrSlug)
+            ?? $organizationService->findBySlug($idOrSlug);
 
         if (!$organization) {
             return response()->json([

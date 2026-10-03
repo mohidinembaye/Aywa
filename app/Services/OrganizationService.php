@@ -41,9 +41,9 @@ class OrganizationService
     }
 
     /**
-     * Recherche une organisation par son ID.
+     * Recherche une organisation par son ID (UUID).
      */
-    public function findById(int $id): ?Organization
+    public function findById(string $id): ?Organization
     {
         return Organization::find($id);
     }
