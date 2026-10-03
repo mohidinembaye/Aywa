@@ -16,17 +16,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Utilisateur de test initial
-        if (!User::where('email', 'test@example.com')->exists()) {
-            User::factory()->create([
-                'name' => 'Test User',
-                'email' => 'test@example.com',
-            ]);
-        }
-
-        // Seeder socle organisations s'il est présent
+        // Seeder socle organisations du catalogue s'il est présent
         if (class_exists(OrganizationSeeder::class)) {
             $this->call(OrganizationSeeder::class);
+        }
+
+        // Seeder fondamental du domaine AYWA (Banque Horizon, Clinique, Comptes, Queues)
+        if (class_exists(AywaDatabaseSeeder::class)) {
+            $this->call(AywaDatabaseSeeder::class);
         }
 
         // Auto-découverte et exécution des seeders modulaires
