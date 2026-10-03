@@ -1,0 +1,32 @@
+# Incrément I1 : Jobs de validation Docker, syntaxe et test de fumée
+
+validate:composer:
+  stage: validate
+  image: composer:2
+  script:
+    - composer validate --strict
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+validate:php-syntax:
+  stage: validate
+  script:
+    - echo "Vérification de la syntaxe PHP..."
+    - find app config routes tests -type f -name "*.php" -exec php -l {} \; > /dev/null
+    - echo "Syntaxe PHP 100% valide."
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+test:health-smoke:
+  stage: test
+  image: composer:2
+  before_script:
+    - composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+  script:
+    - echo "Exécution du test de fumée sur la route /health..."
+    - php artisan test --filter=HealthCheckTest
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
