@@ -1,0 +1,27 @@
+# Incrément I0 : Jobs de validation de conformité (GitLab CI)
+
+validate:branch-name:
+  stage: validate
+  script:
+    - sh ci/scripts/check-branch-name.sh
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main" && $CI_COMMIT_BRANCH != "develop"'
+
+validate:commit-messages:
+  stage: validate
+  before_script:
+    - apk add --no-cache git
+  script:
+    - php ci/scripts/check-commits.php
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+validate:markdown:
+  stage: validate
+  script:
+    - php ci/scripts/check-markdown.php
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'

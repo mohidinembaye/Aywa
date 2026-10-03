@@ -1,0 +1,17 @@
+# AYWA - Pipeline d'Intégration et Déploiement Continu GitLab CI
+# Architecture modulaire : chaque incrément enrichit le pipeline via ci/*.yml
+
+stages:
+  - validate
+  - quality
+  - test
+  - integration
+  - build
+  - deploy
+
+default:
+  image: php:8.3-cli-alpine
+
+# Inclusion dynamique de tous les fichiers de jobs d'incréments
+include:
+  - local: 'ci/*.yml'
