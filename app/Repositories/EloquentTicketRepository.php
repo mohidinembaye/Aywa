@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Contracts\Repositories\TicketRepositoryInterface;
+use App\Data\CreateTicketData;
+use App\Enums\NotificationChannel;
+use App\Enums\TicketStatus;
+use App\Models\NotificationPreference;
+use App\Models\Queue;
+use App\Models\Ticket;
+use App\Models\TicketHistory;
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class EloquentTicketRepository implements TicketRepositoryInterface
+{
+    /**
+     * Crée un ticket au sein d'une transaction avec verrouillage pessimiste.
+     * Garantit l'absence de collisions sur la numérotation par file (queue_id, number)
+     * et génère un tracking_code aléatoire indépendant du numéro.
+     */
+    public function create(CreateTicketData $data): Ticket
+    {
+        return DB::transaction(function () use ($data) {
+            // Verrouillage de la file pour ordonnancer strictement les écritures concurrentes
+            $queue = Queue::with('service')->where('id', $data->queueId)->lockForUpdate()->first();
+            $prefix = $queue?->service?->prefix ?? 'A';
+
+            // Verrouillage des tickets existants de la file et calcul du numéro séquentiel
+            $count = Ticket::where('queue_id', $data->queueId)->lockForUpdate()->count();
+            $sequence = $count + 1;
+            $number = $prefix . $sequence;
+
+            while (Ticket::where('queue_id', $data->queueId)->where('number', $number)->exists()) {
+                $sequence++;
+                $number = $prefix . $sequence;
+            }
+
+            // Génération d'un tracking_code aléatoire, non devinable et indépendant du numéro
+            do {
+                $trackingCode = 'AYWA-' . strtoupper(Str::random(4)) . '-' . strtoupper(Str::random(4));
+            } while (Ticket::where('tracking_code', $trackingCode)->exists());
+
+            $ticket = Ticket::create([
+                'queue_id' => $data->queueId,
+                'number' => $number,
+                'tracking_code' => $trackingCode,
+                'source' => $data->source,
+                'status' => TicketStatus::WAITING,
+                'joined_at' => Carbon::now('UTC'),
+                'created_by' => $data->createdByUserId,
+            ]);
+
+            // Persistance de la préférence de notification si spécifiée
+            if ($data->channel && $data->channel !== NotificationChannel::NONE && !empty($data->destination)) {
+                NotificationPreference::create([
+                    'ticket_id' => $ticket->id,
+                    'channel' => $data->channel->value,
+                    'destination' => $data->destination,
+                ]);
+            }
+
+            return $ticket;
+        });
+    }
+
+    public function findById(string $id): ?Ticket
+    {
+        return Ticket::with(['queue.service.establishment', 'notificationPreference'])->find($id);
+    }
+
+    public function findByTrackingCode(string $trackingCode): ?Ticket
+    {
+        return Ticket::with(['queue.service.establishment', 'notificationPreference'])
+            ->where('tracking_code', $trackingCode)
+            ->first();
+    }
+
+    public function getNextWaitingTicket(string $queueId): ?Ticket
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->where('status', TicketStatus::WAITING)
+            ->orderBy('joined_at')
+            ->first();
+    }
+
+    public function updateStatus(Ticket $ticket, TicketStatus $newStatus, ?string $userId = null): Ticket
+    {
+        $fromStatus = $ticket->status;
+        $ticket->status = $newStatus;
+
+        if ($newStatus === TicketStatus::CALLED) {
+            $ticket->called_at = Carbon::now('UTC');
+            $ticket->called_by = $userId;
+        } elseif ($newStatus === TicketStatus::SERVING) {
+            $ticket->serving_at = Carbon::now('UTC');
+        } elseif ($newStatus === TicketStatus::SERVED) {
+            $ticket->served_at = Carbon::now('UTC');
+        }
+
+        $ticket->save();
+
+        TicketHistory::create([
+            'ticket_id' => $ticket->id,
+            'from_status' => $fromStatus instanceof TicketStatus ? $fromStatus->value : (string) $fromStatus,
+            'to_status' => $newStatus instanceof TicketStatus ? $newStatus->value : (string) $newStatus,
+            'changed_by' => $userId,
+            'created_at' => Carbon::now('UTC'),
+        ]);
+
+        return $ticket;
+    }
+
+    public function countWaitingBefore(string $queueId, CarbonInterface $joinedAt, string $ticketId): int
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->where('status', TicketStatus::WAITING)
+            ->where(function ($q) use ($joinedAt, $ticketId) {
+                $q->where('joined_at', '<', $joinedAt)
+                    ->orWhere(function ($sub) use ($joinedAt, $ticketId) {
+                        $sub->where('joined_at', '=', $joinedAt)
+                            ->where('id', '<', $ticketId);
+                    });
+            })
+            ->count();
+    }
+
+    public function getActiveTicketsForQueue(string $queueId): Collection
+    {
+        return Ticket::where('queue_id', $queueId)->active()->orderBy('joined_at')->get();
+    }
+}
