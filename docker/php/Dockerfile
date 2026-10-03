@@ -15,6 +15,11 @@ RUN docker-php-ext-install \
     pcntl \
     opcache
 
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apk del .build-deps
+
 # Intégration de Composer 2
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

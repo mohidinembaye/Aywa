@@ -12,7 +12,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // [AJOUT I4] Exclure les routes API de la validation CSRF pour permettre la connexion par jeton (Sanctum)
+        $middleware->validateCsrfTokens(except: [
+            'api/*',
+        ]);
+
+        // [AJOUT I4] Définition des alias de middleware pour le contrôle d'accès et l'isolation organisationnelle
+        $middleware->alias([
+            'role' => \App\Http\Middleware\EnsureRole::class,
+            'same.org' => \App\Http\Middleware\EnsureSameOrganization::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
