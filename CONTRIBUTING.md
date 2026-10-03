@@ -121,3 +121,14 @@ Pour éviter les conflits entre développeurs travaillant en parallèle :
 - **Zéro secret dans Git** : Le fichier `.env` ne doit jamais être suivi dans Git. Seul `.env.example` sans mots de passe réels est versionné.
 - **Transactions & Concurrence** : Les opérations critiques (création de ticket, appel du suivant) doivent obligatoirement être encapsulées dans des transactions avec verrouillage pessimiste (`lockForUpdate`).
 - **Asynchronisme** : L'envoi de notifications ne doit jamais bloquer une requête HTTP (délégation systématique à des Jobs Redis).
+
+---
+
+## 7. Règles d'Architecture et d'Accès aux Données (Zéro SQL Brut)
+
+Pour garantir l'intégrité, l'isolation multi-tenant et la testabilité du système :
+- **Interdiction formelle du SQL brut** : Aucune requête SQL brute (`DB::select`, `DB::statement`, `DB::raw`, etc.) n'est tolérée dans le code applicatif.
+- **Dans les Vues (Blade)** : Zéro requête et zéro appel de modèle Eloquent vers la base de données. Les vues consomment exclusivement les DTOs ou collections préparés et transmis par les Contrôleurs.
+- **Dans les Contrôleurs** : Zéro requête de base de données. Les contrôleurs valident la requête HTTP et délèguent immédiatement aux Services applicatifs ou aux Repositories.
+- **Dans les Services** : Les opérations de persistance et de requêtage s'effectuent strictement via l'ORM Eloquent ou via les interfaces de Repositories (`TicketRepositoryInterface`, `QueueRepositoryInterface`).
+
