@@ -1,4 +1,4 @@
-FROM php:8.3-cli-alpine
+FROM php:8.3-fpm-alpine
 
 # Installation des dépendances système
 RUN apk add --no-cache \
@@ -29,7 +29,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 
 USER aywa
 
-EXPOSE 8000
+EXPOSE 9000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+CMD ["php-fpm"]
