@@ -1,13 +1,14 @@
 # AYWA — Gestion Universelle des Files d'Attente
 
 > **« Prenez un ticket. Quittez la file. Revenez à temps. »**
+> **Release officielle : v1.0.0**
 
-AYWA est une application universelle de gestion de files d'attente développée avec **Laravel 13**, **PHP 8.3**, **MySQL**, **Redis**, **Docker Compose** et **GitLab CI/CD**.
-Elle permet aux usagers de prendre un ticket (en ligne ou sur place), de suivre leur position et leur temps d'attente en direct via un lien et un QR code, et de revenir uniquement lorsque leur tour approche.
+AYWA est une plateforme universelle et modulaire de gestion de files d'attente développée avec **Laravel 13**, **PHP 8.3**, **MySQL 8.4 LTS**, **Redis 7**, **WebSockets (Laravel Reverb)**, **MinIO S3**, **Docker Compose** et **GitLab CI/CD**.
+Elle permet aux usagers de prendre un ticket (en ligne ou sur place), de suivre leur position et leur temps d'attente estimé en direct via un lien et un QR code, et de revenir au guichet uniquement lorsque leur tour approche.
 
 ---
 
-## Prérequis Techniques
+## 1. Prérequis Techniques
 
 - **Docker** : version 24.0+ (testé avec Docker 29.8+)
 - **Docker Compose** : version v2.20+ (testé avec v5.5+)
@@ -17,86 +18,79 @@ Elle permet aux usagers de prendre un ticket (en ligne ou sur place), de suivre 
 
 ---
 
-## Installation en 5 Commandes
-
-Exécutez simplement les 5 commandes suivantes dans votre terminal pour initialiser l'environnement complet :
+## 2. Démarrage Rapide en Production (Une seule commande)
 
 ```bash
-# 1. Cloner le dépôt et se positionner dans le répertoire
-git clone git@gitlab.com:aywa-aywa/aywa-aywa.git && cd aywa-aywa
-
-# 2. Créer le fichier d'environnement local
-cp .env.example .env
-
-# 3. Démarrer les conteneurs Docker en arrière-plan
-docker compose up -d
-
-# 4. Installer les dépendances Composer dans le conteneur
-docker compose exec app composer install
-
-# 5. Générer la clé de sécurité applicative
-docker compose exec app php artisan key:generate
+# Lancement complet de la stack de production (Web, App, MySQL, Redis, Reverb, Worker, Scheduler)
+docker compose -f compose.prod.yaml up -d --build
 ```
 
-Une fois ces commandes terminées :
-- **Application Web & API** : [http://localhost:8000](http://localhost:8000)
-- **Route de test de santé** : [http://localhost:8000/health](http://localhost:8000/health) (répond `{"status":"ok","message":"AYWA est opérationnel"}`)
+Pour initialiser les tables et le jeu de données démo :
+```bash
+docker compose -f compose.prod.yaml exec app php artisan migrate --force --seed
+```
+
+Une fois démarrée :
+- **Portail Web Usager** : [http://localhost](http://localhost)
+- **Sonde de santé applicative** : [http://localhost/health](http://localhost/health)
+- **API REST v1** : [http://localhost/api/v1/health](http://localhost/api/v1/health)
 
 ---
 
-## Commandes d'Administration et Maintenance Docker
+## 3. Comptes et Identifiants par Défaut (Seeders)
 
-| Action | Commande | Description |
-|---|---|---|
-| **Démarrer** | `docker compose up -d` | Lance l'application et la base MySQL en arrière-plan |
-| **Arrêter** | `docker compose down` | Arrête et supprime les conteneurs en conservant les données (`dbdata`) |
-| **Consulter les logs** | `docker compose logs -f` | Affiche les flux de logs en temps réel (ou `logs -f app`, `logs -f db`) |
-| **État des services** | `docker compose ps` | Affiche le statut et les résultats des healthchecks (`healthy`) |
-| **Accéder au shell** | `docker compose exec app sh` | Ouvre un terminal interactif dans le conteneur applicatif |
-| **Exécuter les tests** | `docker compose exec app php artisan test` | Lance la suite complète de tests automatisés |
-| **Réinitialiser la base** | `docker compose exec app php artisan migrate:fresh --seed` | Réinitialise les tables et injecte les données de test |
+| Rôle | Adresse E-mail | Mot de passe | Espace d'accès |
+| :--- | :--- | :--- | :--- |
+| **Administrateur** | `admin@aywa.test` | `password` | `/admin` |
+| **Agent Guichet** | `agent@aywa.test` | `password` | `/agent/dashboard` |
+| **Hôte d'Accueil** | `host@aywa.test` | `password` | `/host/tickets/create` |
 
 ---
 
-## Architecture de l'Environnement Docker (Incrément I1)
+## 4. Suites de Tests et Validation (Incrément I12)
 
-```
-┌────────────────────────────────────────────────────────┐
-│ Machine Hôte (localhost:8000)                          │
-└───────────────┬────────────────────────────────────────┘
-                │ Port 8000:8000
-                ▼
-┌────────────────────────────────────────────────────────┐
-│ Réseau Docker Privé : aywa_net                         │
-│                                                        │
-│   ┌─────────────────────┐      ┌──────────────────┐   │
-│   │ Conteneur : app     │      │ Conteneur : db   │   │
-│   │ PHP 8.3 CLI Alpine  │─────▶│ MySQL 8.4 LTS    │   │
-│   │ Laravel 13 Framework│ 3306 │ Port 3306:3306   │   │
-│   │ Healthcheck /health │      │ Health: ping     │   │
-│   └─────────────────────┘      └─────────┬────────┘   │
-│                                          │             │
-│                              Volume nommé│dbdata       │
-│                                          ▼             │
-│                                ┌──────────────────┐   │
-│                                │ Persistance SQL  │   │
-│                                └──────────────────┘   │
-└────────────────────────────────────────────────────────┘
+L'intégralité des 20 scénarios d'acceptation (S01 à S20) et le scénario de référence doré de bout en bout (11 étapes) sont exécutables via :
+
+```bash
+# Exécution de toute la suite (Unit, Feature, Acceptance)
+php artisan test
+
+# Exécution ciblée de la suite d'acceptation I12
+php artisan test tests/Acceptance/
+
+# Exécution du scénario de référence doré
+php artisan test --filter=ReferenceScenarioTest
+
+# Exécution de la stack de test conteneurisée
+docker compose -f compose.test.yaml up --build --abort-on-container-exit
 ```
 
 ---
 
-## Stratégie de Branches et Workflow GitLab
+## 5. Commandes d'Administration et Maintenance Docker
 
-Le projet suit un flux strict basé sur **GitLab Flow** :
-- `main` : Versions de release stables uniquement, chacune balisée par un tag annoté `vX.Y.Z`.
-- `develop` : Branche d'intégration où le travail est centralisé via Merge Requests relues par Fatoumata Binetou DIA (`@binetou`).
-- `feat/iNN-sujet`, `fix/iNN-sujet`, `chore/iNN-sujet` : Branches de travail par incrément.
-
-Pour plus d'informations, consultez le guide [CONTRIBUTING.md](CONTRIBUTING.md).
+| Environnement | Commande | Description |
+| :--- | :--- | :--- |
+| **Développement** | `docker compose up -d` | Démarre la stack de dev avec Reverb et MinIO |
+| **Test Isolé** | `docker compose -f compose.test.yaml up` | Exécute la suite complète de tests dans un runner isolé |
+| **Production** | `docker compose -f compose.prod.yaml up -d` | Démarre l'architecture de production durcie non-root |
+| **Arrêt** | `docker compose down` | Arrête les conteneurs en conservant les volumes de persistance |
+| **Pint (Style)** | `vendor/bin/pint --test` | Vérifie la conformité PSR-12 |
+| **PHPStan** | `vendor/bin/phpstan analyse` | Analyse statique de code niveau 5 |
 
 ---
 
-## Licence
+## 6. Architecture & Documentation Détaillée
+
+Consultez les guides de référence dans le dossier `docs/` :
+- [Architecture Technique & Diagrammes](docs/ARCHITECTURE.md) : Décisions d'architecture, machine à états et flux.
+- [Guide de Déploiement en Production](docs/DEPLOYMENT.md) : Prérequis, procédures d'exploitation, sauvegardes et mise à jour.
+- [Politique de Sécurité & Défense](docs/SECURITY.md) : En-têtes HTTP, isolation multi-tenant, utilisateur non-root et rate limiting.
+- [DevLog Incrément I12](docs/devlogs/I12.md) : Synthèse d'homologation, réponses aux questions Q12.1-Q12.3 et rétrospective.
+- [Journal des Modifications](CHANGELOG.md) : Historique complet des versions v0.0.0 à v1.0.0.
+
+---
+
+## 7. Licence
 
 Ce projet est sous licence [MIT](LICENSE).

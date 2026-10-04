@@ -23,7 +23,7 @@ class Queue extends Model
     ];
 
     protected $casts = [
-        'date' => 'date',
+        'date' => 'date:Y-m-d',
         'opened_at' => 'datetime',
         'closed_at' => 'datetime',
     ];

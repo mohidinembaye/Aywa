@@ -1,0 +1,109 @@
+# Configuration Docker Compose propre à l'Incrément I12 (v1.0.0)
+# Validation finale, tests d'acceptation et release de référence
+# Services : Reverse Proxy Nginx, PHP 8.3 FPM, MySQL 8.4 LTS, Redis 7 et Service Acceptance (profil acceptance)
+
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "${APP_PORT:-8000}:80"
+    volumes:
+      - ../..:/var/www/html:ro
+      - ../nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - aywa-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ../..
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - ../..:/var/www/html
+      - logsdata:/var/www/html/storage/logs
+    env_file:
+      - ../../.env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - aywa-net
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9000 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    ports:
+      - "${FORWARD_DB_PORT:-3306}:3306"
+    env_file:
+      - ../../.env
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - aywa-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "${DB_USERNAME:-aywa}", "-p${DB_PASSWORD:-secret}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${FORWARD_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - aywa-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  acceptance:
+    build:
+      context: ../..
+      dockerfile: docker/php/Dockerfile
+    profiles:
+      - acceptance
+    volumes:
+      - ../..:/var/www/html
+    env_file:
+      - ../../.env
+    depends_on:
+      - app
+    networks:
+      - aywa-net
+    command: >
+      sh -c "vendor/bin/pint --test tests/Acceptance && php artisan test tests/Acceptance/"
+
+volumes:
+  dbdata:
+  redisdata:
+  logsdata:
+
+networks:
+  aywa-net:
+    driver: bridge

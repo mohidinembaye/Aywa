@@ -1,0 +1,31 @@
+services:
+  test-runner:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: aywa_test_runner
+    environment:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      REDIS_HOST: test-redis
+      REDIS_PORT: 6379
+    volumes:
+      - .:/var/www/html
+    command: php artisan test
+    depends_on:
+      - test-redis
+    networks:
+      - aywa-test-net
+
+  test-redis:
+    image: redis:7-alpine
+    container_name: aywa_test_redis
+    networks:
+      - aywa-test-net
+
+networks:
+  aywa-test-net:
+    driver: bridge

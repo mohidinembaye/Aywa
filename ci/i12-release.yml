@@ -1,0 +1,26 @@
+# Incrément I12 : Validation finale, exécution des 20 scénarios d'acceptation et release v1.0.0
+
+test:acceptance-suite:
+  stage: test
+  image: laravelsail/php83-composer:latest
+  variables:
+    DB_CONNECTION: sqlite
+    DB_DATABASE: ":memory:"
+    APP_ENV: testing
+    SESSION_DRIVER: array
+    CACHE_STORE: array
+  before_script:
+    - composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+    - cp .env.example .env
+    - php artisan key:generate
+    - chmod -R 777 storage bootstrap/cache
+  script:
+    - echo "Validation de la structure Composer..."
+    - composer validate --strict
+    - echo "Contrôle du style de code Pint sur la suite d'acceptation..."
+    - vendor/bin/pint --test tests/Acceptance
+    - echo "Exécution intégrale des 20 scénarios d'acceptation et du scénario de référence..."
+    - php artisan test tests/Acceptance/
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'

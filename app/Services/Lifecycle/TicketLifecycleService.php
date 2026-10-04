@@ -7,6 +7,7 @@ use App\Events\TicketAbsent;
 use App\Events\TicketCalled;
 use App\Events\TicketExpired;
 use App\Events\TicketServed;
+use App\Events\TicketServing;
 use App\Events\TicketServingStarted;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,7 @@ class TicketLifecycleService
 
             DB::afterCommit(function () use ($servingTicket, $agentId) {
                 event(new TicketServingStarted($servingTicket, $agentId));
+                event(new TicketServing($servingTicket));
             });
 
             return $servingTicket;
