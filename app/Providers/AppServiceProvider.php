@@ -11,6 +11,7 @@ use App\Repositories\EloquentQueueRepository;
 use App\Repositories\EloquentTicketRepository;
 use App\Repositories\QueueRepository;
 use App\Repositories\TicketRepository;
+use App\Services\AywaQueueManager;
 use App\Services\QrCodeService;
 use App\Services\QueueService;
 use App\Services\StorageService;
@@ -29,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(StorageServiceInterface::class, StorageService::class);
         $this->app->bind(QrCodeServiceInterface::class, QrCodeService::class);
         $this->app->bind(TicketCheckInServiceInterface::class, TicketCheckInService::class);
+
+        $this->app->singleton(AywaQueueManager::class);
+        $this->app->alias(AywaQueueManager::class, 'aywa.queue');
 
         $this->app->singleton(QueueService::class, function ($app) {
             return new QueueService(
