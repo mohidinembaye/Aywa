@@ -4,9 +4,17 @@ namespace App\Providers;
 
 use App\Contracts\Repositories\QueueRepositoryInterface;
 use App\Contracts\Repositories\TicketRepositoryInterface;
+use App\Contracts\Services\QrCodeServiceInterface;
+use App\Contracts\Services\StorageServiceInterface;
+use App\Contracts\Services\TicketCheckInServiceInterface;
+use App\Repositories\EloquentQueueRepository;
+use App\Repositories\EloquentTicketRepository;
 use App\Repositories\QueueRepository;
 use App\Repositories\TicketRepository;
+use App\Services\QrCodeService;
 use App\Services\QueueService;
+use App\Services\StorageService;
+use App\Services\TicketCheckInService;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -17,7 +25,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(QueueRepositoryInterface::class, QueueRepository::class);
-        $this->app->bind(TicketRepositoryInterface::class, TicketRepository::class);
+        $this->app->bind(TicketRepositoryInterface::class, EloquentTicketRepository::class);
+        $this->app->bind(StorageServiceInterface::class, StorageService::class);
+        $this->app->bind(QrCodeServiceInterface::class, QrCodeService::class);
+        $this->app->bind(TicketCheckInServiceInterface::class, TicketCheckInService::class);
+
         $this->app->singleton(QueueService::class, function ($app) {
             return new QueueService(
                 $app->make(QueueRepositoryInterface::class),

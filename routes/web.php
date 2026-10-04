@@ -67,9 +67,9 @@ Route::prefix('api/v1')->group(function () {
     Route::get('/organizations', [ApiOrganizationController::class, 'index'])->name('api.v1.organizations.index');
     Route::get('/organizations/{id}', [ApiOrganizationController::class, 'show'])->name('api.v1.organizations.show');
 
-    // Tickets API v1 (I5)
+    // Tickets API v1 (I5 & I10)
     Route::post('/tickets', [ApiTicketController::class, 'store'])->name('api.v1.tickets.store');
-    Route::get('/tickets/{tracking_code}', [ApiTicketController::class, 'show'])->name('api.v1.tickets.show');
+    Route::get('/tickets/{identifier}', [ApiTicketController::class, 'show'])->name('api.v1.tickets.show');
 });
 
 /*
