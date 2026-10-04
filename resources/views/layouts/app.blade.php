@@ -33,19 +33,88 @@
             </a>
 
             <nav class="nav-links" id="navLinks">
-                <a href="{{ url('/#comment-ca-marche') }}" class="nav-link hide-mobile">
-                    Le concept
+                <a href="{{ url('/') }}" class="nav-link" id="navHomeLink" onclick="if(window.navigate){event.preventDefault();navigate('landing');}">
+                    Accueil
                 </a>
-                <a href="{{ url('/catalog') }}" class="nav-link">
+                <a href="{{ url('/catalog') }}" class="nav-link" id="navOrgsLink" onclick="if(window.navigate){event.preventDefault();navigate('orgs');}">
                     Établissements
                 </a>
-                <a href="{{ url('/#liberte-totale') }}" class="nav-link hide-mobile">
-                    À distance
+                <a href="{{ url('/tickets/track') }}" class="nav-link" id="navTrackLink" onclick="if(window.navigate){event.preventDefault();navigate('track');}">
+                    <i class="ri-ticket-2-line" style="vertical-align:middle;margin-right:2px;"></i> Suivre un ticket
+                    <span id="navTicketDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--primary);display:inline-block;margin-left:4px;vertical-align:middle;animation:pulse 1.5s infinite;"></span>
                 </a>
 
-                <a href="{{ url('/catalog') }}" class="btn btn-primary btn-sm">
+                <!-- Dropdown Espaces Métier (Prototype & Test Multi-rôles) -->
+                <div class="nav-dropdown-wrapper" id="espacesDropdownWrapper">
+                    <button type="button" class="nav-dropdown-btn" id="espacesDropdownBtn" onclick="toggleEspacesDropdown(event)" aria-haspopup="true" aria-expanded="false">
+                        <i class="ri-user-settings-line" style="color:var(--primary);"></i>
+                        <span id="espacesCurrentLabel">Espaces Métier</span>
+                        <i class="ri-arrow-down-s-line" id="espacesChevron" style="transition:transform 0.2s;"></i>
+                    </button>
+                    <div class="nav-dropdown-menu" id="espacesDropdownMenu" role="menu">
+                        <div class="dropdown-header-block">
+                            <span class="dropdown-title">Portails Professionnels</span>
+                            <span class="dropdown-subtitle">Basculez d'espace en un clic</span>
+                        </div>
+                        <button type="button" class="dropdown-link-item" onclick="switchSpace('agent')" role="menuitem">
+                            <div class="dropdown-item-content">
+                                <div class="dropdown-item-icon"><i class="ri-user-star-line"></i></div>
+                                <div class="dropdown-item-text">
+                                    <div class="main-text">Agent de Guichet</div>
+                                    <div class="sub-text">Amadou Diallo · Guichet 3</div>
+                                </div>
+                            </div>
+                            <i class="ri-arrow-right-s-line text-slate-400"></i>
+                        </button>
+                        <button type="button" class="dropdown-link-item" onclick="switchSpace('host')" role="menuitem">
+                            <div class="dropdown-item-content">
+                                <div class="dropdown-item-icon" style="color:var(--secondary);background:var(--secondary-light);"><i class="ri-qr-scan-2-line"></i></div>
+                                <div class="dropdown-item-text">
+                                    <div class="main-text">Hôte d'Accueil</div>
+                                    <div class="sub-text">Mariama / Fatou · Scan & Borne</div>
+                                </div>
+                            </div>
+                            <i class="ri-arrow-right-s-line text-slate-400"></i>
+                        </button>
+                        <button type="button" class="dropdown-link-item" onclick="switchSpace('admin')" role="menuitem">
+                            <div class="dropdown-item-content">
+                                <div class="dropdown-item-icon" style="color:var(--emerald);background:var(--emerald-light);"><i class="ri-shield-check-line"></i></div>
+                                <div class="dropdown-item-text">
+                                    <div class="main-text">Supervision Admin</div>
+                                    <div class="sub-text">Administrateur · Audit Trail</div>
+                                </div>
+                            </div>
+                            <i class="ri-arrow-right-s-line text-slate-400"></i>
+                        </button>
+                        <button type="button" class="dropdown-link-item" onclick="switchSpace('waiting_room')" role="menuitem">
+                            <div class="dropdown-item-content">
+                                <div class="dropdown-item-icon" style="color:#6366F1;background:#EEF2FF;"><i class="ri-tv-line"></i></div>
+                                <div class="dropdown-item-text">
+                                    <div class="main-text">Écran TV Salle d'attente</div>
+                                    <div class="sub-text">Affichage grand format en direct</div>
+                                </div>
+                            </div>
+                            <i class="ri-arrow-right-s-line text-slate-400"></i>
+                        </button>
+
+                        <div style="padding:6px 4px;">
+                            <button type="button" class="dropdown-test-btn" onclick="triggerSimulateCall(event)" title="Appelle le ticket suivant pour observer la synchronisation en temps réel">
+                                <span><i class="ri-flashlight-line mr-1"></i> Simuler un appel en direct</span>
+                                <span style="font-size:0.65rem;background:#FFFFFF;border:1px solid var(--border-subtle);padding:2px 6px;border-radius:6px;text-transform:uppercase;">Test</span>
+                            </button>
+                        </div>
+
+                        <div class="dropdown-footer-links">
+                            <a href="{{ url('/dev/login-agent') }}" title="Connexion rapide rôle Agent">Dev Login</a>
+                            <a href="{{ url('/agent/tickets') }}" title="Page complète Laravel Guichet">Portail Agent</a>
+                            <a href="{{ url('/admin/audit') }}" title="Page complète Laravel Audit">Audit Admin</a>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-sm" onclick="if(window.openTakeTicketModal){openTakeTicketModal();}else{window.location.href='{{ url('/catalog') }}';}">
                     Prendre un ticket <i class="ri-arrow-right-up-line ml-1"></i>
-                </a>
+                </button>
             </nav>
         </div>
     </header>
@@ -106,6 +175,71 @@
             </div>
         </div>
     </footer>
+
+    <script>
+        function toggleEspacesDropdown(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('espacesDropdownMenu');
+            const btn = document.getElementById('espacesDropdownBtn');
+            const chevron = document.getElementById('espacesChevron');
+            if (!menu) return;
+            const isShowing = menu.classList.contains('show');
+            if (isShowing) {
+                menu.classList.remove('show');
+                btn?.classList.remove('open');
+                btn?.setAttribute('aria-expanded', 'false');
+                if (chevron) chevron.style.transform = 'rotate(0deg)';
+            } else {
+                menu.classList.add('show');
+                btn?.classList.add('open');
+                btn?.setAttribute('aria-expanded', 'true');
+                if (chevron) chevron.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            const wrapper = document.getElementById('espacesDropdownWrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                const menu = document.getElementById('espacesDropdownMenu');
+                const btn = document.getElementById('espacesDropdownBtn');
+                const chevron = document.getElementById('espacesChevron');
+                if (menu && menu.classList.contains('show')) {
+                    menu.classList.remove('show');
+                    btn?.classList.remove('open');
+                    btn?.setAttribute('aria-expanded', 'false');
+                    if (chevron) chevron.style.transform = 'rotate(0deg)';
+                }
+            }
+        });
+
+        function switchSpace(spaceKey) {
+            const menu = document.getElementById('espacesDropdownMenu');
+            if (menu && menu.classList.contains('show')) {
+                toggleEspacesDropdown();
+            }
+            if (window.navigate) {
+                if (spaceKey === 'agent') window.navigate('agent_space');
+                else if (spaceKey === 'host') window.navigate('host_space');
+                else if (spaceKey === 'admin') window.navigate('admin_space');
+                else if (spaceKey === 'waiting_room') window.navigate('waiting_room');
+            } else {
+                window.location.href = "{{ url('/') }}?view=" + spaceKey + (spaceKey === 'waiting_room' ? '' : '_space');
+            }
+        }
+
+        function triggerSimulateCall(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('espacesDropdownMenu');
+            if (menu && menu.classList.contains('show')) {
+                toggleEspacesDropdown();
+            }
+            if (window.simulateCallNext) {
+                window.simulateCallNext();
+            } else {
+                window.location.href = "{{ url('/') }}?simulate=1";
+            }
+        }
+    </script>
 
     @stack('scripts')
 </body>
