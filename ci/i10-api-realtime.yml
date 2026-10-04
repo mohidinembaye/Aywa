@@ -1,0 +1,33 @@
+# Incrément I10 : Tests API v1, Diffusion Temps Réel, Abstraction Storage (MinIO) et Parité Web/API
+
+test:i10-api-realtime:
+  stage: test
+  image: laravelsail/php83-composer:latest
+  variables:
+    MINIO_ROOT_USER: minioadmin
+    MINIO_ROOT_PASSWORD: minioadmin
+    AWS_ACCESS_KEY_ID: minioadmin
+    AWS_SECRET_ACCESS_KEY: minioadmin
+    AWS_DEFAULT_REGION: us-east-1
+    AWS_BUCKET: aywa-tickets
+    AWS_ENDPOINT: http://minio:9000
+    AWS_USE_PATH_STYLE_ENDPOINT: "true"
+    DB_CONNECTION: sqlite
+    DB_DATABASE: ":memory:"
+  before_script:
+    - composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+    - cp .env.example .env
+    - php artisan key:generate
+  script:
+    - echo "=== 1. Exécution des tests unitaires et fonctionnels I10 ==="
+    - php artisan test tests/Feature/ApiTicketTest.php
+    - php artisan test tests/Feature/RealtimeTicketTest.php
+    - php artisan test tests/Unit/StorageAndQrCodeTest.php
+    - php artisan test tests/Feature/TicketCheckInTest.php
+    - php artisan test tests/Unit/AywaQueueFacadeTest.php
+    - php artisan test tests/Feature/QueueDisplayTest.php
+    - echo "=== 2. Exécution du test d'intégration globale et de parité Web / API ==="
+    - php artisan test tests/Feature/I10IntegrationAndParityTest.php
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
