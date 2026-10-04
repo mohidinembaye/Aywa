@@ -110,4 +110,14 @@ class TestTicketRepository implements TicketRepositoryInterface
             'serving' => Ticket::where('queue_id', $queueId)->where('status', TicketStatus::SERVING)->count(),
         ];
     }
+    public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->where('status', TicketStatus::SERVED)
+            ->whereNotNull('serving_at')
+            ->whereNotNull('served_at')
+            ->orderBy('served_at', 'desc')
+            ->limit($limit)
+            ->get();
+    }
 }

@@ -174,4 +174,26 @@ class TicketRepository implements TicketRepositoryInterface
             'serving' => Ticket::query()->where('queue_id', $queueId)->where('status', TicketStatus::SERVING)->count(),
         ];
     }
+
+    public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection
+    {
+        return Ticket::query()
+            ->where('queue_id', $queueId)
+            ->where('status', TicketStatus::SERVED->value)
+            ->whereNotNull('serving_at')
+            ->whereNotNull('served_at')
+            ->orderByDesc('served_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function getWaitingTicketsForQueue(string $queueId): Collection
+    {
+        return Ticket::query()
+            ->where('queue_id', $queueId)
+            ->where('status', TicketStatus::WAITING->value)
+            ->orderBy('joined_at', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+    }
 }

@@ -12,6 +12,14 @@ class NotificationPreference extends Model
 {
     use HasFactory, HasUid;
 
+    protected $attributes = [
+        'channel' => 'none',
+        'notified_approaching' => false,
+        'notified_preparing' => false,
+        'notified_imminent' => false,
+        'notified_called' => false,
+    ];
+
     protected $fillable = [
         'ticket_id',
         'channel',

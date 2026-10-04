@@ -137,4 +137,20 @@ class FakeTicketRepository implements TicketRepositoryInterface
             'serving' => collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVING)->count(),
         ];
     }
+    public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection
+    {
+        return collect($this->tickets)
+            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVED && !empty($t->serving_at) && !empty($t->served_at))
+            ->sortByDesc('served_at')
+            ->values()
+            ->take($limit);
+    }
+
+    public function getWaitingTicketsForQueue(string $queueId): Collection
+    {
+        return collect($this->tickets)
+            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::WAITING)
+            ->sortBy('joined_at')
+            ->values();
+    }
 }

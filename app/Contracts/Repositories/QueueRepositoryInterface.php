@@ -18,4 +18,6 @@ interface QueueRepositoryInterface
     public function getQueuesForOrganization(?string $organizationId): Collection;
 
     public function getPresenceTimeoutMinutes(string $queueId, int $default = 5): int;
+
+    public function getServiceDefaultDurationMinutes(string $queueId, int $default = 15): int;
 }
