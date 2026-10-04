@@ -38,7 +38,7 @@ class ServicePolicy
 
         // Chargement défensif de la relation établissement si nécessaire
         $establishment = $service->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
@@ -74,7 +74,7 @@ class ServicePolicy
         }
 
         $establishment = $service->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
@@ -92,7 +92,7 @@ class ServicePolicy
         }
 
         $establishment = $service->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 

@@ -1,9 +1,5 @@
 <?php
 
-// [AJOUT I4] Fichier ajouté dans le cadre de l'incrément I4 (v0.4.0 - Connexion, droits et espaces Hôte / Agent / Admin)
-// Rôle : Ndiasse MBOW | Branche : feat/i04-auth-espaces
-// Objectif : Policy d'autorisation pour les organisations (multi-tenant)
-
 namespace App\Policies;
 
 use App\Models\Organization;
@@ -18,25 +14,31 @@ class OrganizationPolicy
     use HandlesAuthorization;
 
     /**
-     * Détermine si l'utilisateur peut voir la liste complète des organisations.
+     * L'administrateur a un accès complet aux organisations.
      */
-    public function viewAny(User $user): bool
-    {
-        // Seul l'administrateur de la plateforme a une vue d'ensemble sur toutes les organisations
-        return $user->isAdmin();
-    }
-
-    /**
-     * Détermine si l'utilisateur peut consulter les détails d'une organisation.
-     */
-    public function view(User $user, Organization $organization): bool
+    public function before(User $user, string $ability): ?bool
     {
         if ($user->isAdmin()) {
             return true;
         }
 
-        // Un utilisateur (agent ou hôte) ne peut voir que sa propre organisation
-        return (string) $organization->id === (string) $user->organization_id;
+        return null;
+    }
+
+    /**
+     * Détermine si l'utilisateur peut voir la liste complète des organisations.
+     */
+    public function viewAny(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /**
+     * Détermine si l'utilisateur peut consulter les informations de l'organisation.
+     */
+    public function view(User $user, Organization $organization): bool
+    {
+        return ! empty($user->organization_id) && (string) $user->organization_id === (string) $organization->id;
     }
 
     /**
@@ -44,21 +46,15 @@ class OrganizationPolicy
      */
     public function create(User $user): bool
     {
-        // Seul l'administrateur de la plateforme peut onboarder une nouvelle organisation
         return $user->isAdmin();
     }
 
     /**
-     * Détermine si l'utilisateur peut mettre à jour une organisation.
+     * Détermine si l'utilisateur peut modifier les paramètres de l'organisation.
      */
     public function update(User $user, Organization $organization): bool
     {
-        if ($user->isAdmin()) {
-            return true;
-        }
-
-        // L'agent peut mettre à jour les coordonnées de sa propre organisation
-        return $user->isAgent() && (string) $organization->id === (string) $user->organization_id;
+        return $user->isAgent() && ! empty($user->organization_id) && (string) $user->organization_id === (string) $organization->id;
     }
 
     /**

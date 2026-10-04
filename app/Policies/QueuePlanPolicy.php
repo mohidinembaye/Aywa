@@ -35,7 +35,7 @@ class QueuePlanPolicy
         }
 
         $establishment = $plan->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
@@ -60,7 +60,7 @@ class QueuePlanPolicy
         }
 
         $establishment = $plan->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
@@ -77,7 +77,7 @@ class QueuePlanPolicy
         }
 
         $establishment = $plan->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 

@@ -16,22 +16,25 @@ class TicketCalled implements ShouldBroadcast, ShouldDispatchAfterCommit
 
     public string|int|null $agentId = null;
 
+    public ?string $agentUserId = null;
+
     public function __construct(
         public Ticket $ticket,
         string|int|null $agentId = null,
         public ?string $counterName = null,
     ) {
         $this->agentId = $agentId;
+        $this->agentUserId = $agentId !== null ? (string) $agentId : null;
     }
 
     /**
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return array<int, Channel>
      */
     public function broadcastOn(): array
     {
         return [
-            new Channel('queues.' . $this->ticket->queue_id),
-            new Channel('tickets.' . $this->ticket->tracking_code),
+            new Channel('queues.'.$this->ticket->queue_id),
+            new Channel('tickets.'.$this->ticket->tracking_code),
         ];
     }
 
@@ -59,6 +62,7 @@ class TicketCalled implements ShouldBroadcast, ShouldDispatchAfterCommit
         if ($name === 'agentUserId') {
             return $this->agentId !== null ? (string) $this->agentId : null;
         }
+
         return null;
     }
 }

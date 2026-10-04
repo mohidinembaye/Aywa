@@ -28,6 +28,9 @@ class Service extends Model
         'default_duration_minutes' => 'integer',
     ];
 
+    /**
+     * @return BelongsTo<Establishment, $this>
+     */
     public function establishment(): BelongsTo
     {
         return $this->belongsTo(Establishment::class);
