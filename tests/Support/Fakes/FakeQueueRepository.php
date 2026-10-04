@@ -51,4 +51,14 @@ class FakeQueueRepository implements QueueRepositoryInterface
             })
             ->values();
     }
+
+    public function getQueuesForOrganization(?string $organizationId): Collection
+    {
+        return collect($this->queues)->values();
+    }
+
+    public function getPresenceTimeoutMinutes(string $queueId, int $default = 5): int
+    {
+        return $default;
+    }
 }
