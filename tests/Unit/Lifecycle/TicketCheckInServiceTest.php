@@ -124,9 +124,10 @@ class TicketCheckInServiceTest extends TestCase
     {
         $rejectedStatuses = ['cancelled', 'absent', 'expired', 'served'];
 
-        foreach ($rejectedStatuses as $status) {
+        foreach ($rejectedStatuses as $index => $status) {
             $ticket = Ticket::factory()->create([
                 'queue_id' => $this->queue->id,
+                'number' => 'T' . ($index + 1),
                 'tracking_code' => 'AYWA-' . strtoupper($status),
                 'status' => TicketStatus::from($status),
                 'checked_in_at' => null,
