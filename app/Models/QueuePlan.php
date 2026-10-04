@@ -24,6 +24,9 @@ class QueuePlan extends Model
         'is_active' => 'boolean',
     ];
 
+    /**
+     * @return BelongsTo<Service, $this>
+     */
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);

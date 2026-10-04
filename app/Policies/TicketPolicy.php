@@ -2,46 +2,55 @@
 
 namespace App\Policies;
 
+use App\Models\Establishment;
 use App\Models\Queue;
+use App\Models\Service;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 /**
  * TicketPolicy - Contrôle d'accès strict sur les tickets et le cycle de service.
- * Combine les règles RBAC multi-tenant (I04) et les actions du guichet de cycle de vie (I07).
+ * Combine les règles RBAC multi-tenant (I04), les actions guichet (I07), et les politiques de sécurité (I11).
  */
 class TicketPolicy
 {
     use HandlesAuthorization;
 
     /**
-     * Détermine si l'utilisateur peut consulter les détails d'un ticket.
+     * L'administrateur système a tous les droits transverses.
      */
-    public function view(User $user, Ticket $ticket): bool
+    public function before(User $user, string $ability): ?bool
     {
         if ($user->isAdmin()) {
             return true;
         }
 
-        $establishment = $ticket->queue?->service?->establishment;
-        if (! $establishment) {
+        return null;
+    }
+
+    /**
+     * Détermine si l'utilisateur peut consulter les détails d'un ticket.
+     */
+    public function view(User $user, Ticket $ticket): bool
+    {
+        $ticketOrgId = $this->resolveTicketOrganizationId($ticket);
+
+        if (empty($user->organization_id) || (string) $user->organization_id !== (string) $ticketOrgId) {
             return false;
         }
 
-        if ($user->isAgent()) {
-            return (string) $establishment->organization_id === (string) $user->organization_id;
-        }
-
         if ($user->isHost()) {
+            $ticketEstId = $this->resolveTicketEstablishmentId($ticket);
+
             if (! empty($user->establishment_id)) {
-                return (string) $establishment->id === (string) $user->establishment_id;
+                return (string) $user->establishment_id === (string) $ticketEstId;
             }
 
-            return (string) $establishment->organization_id === (string) $user->organization_id;
+            return true;
         }
 
-        return false;
+        return $user->isAgent();
     }
 
     /**
@@ -49,21 +58,13 @@ class TicketPolicy
      */
     public function update(User $user, Ticket $ticket): bool
     {
-        if ($user->isAdmin()) {
-            return true;
-        }
-
-        // L'hôte ne peut pas modifier un ticket
         if ($user->isHost()) {
             return false;
         }
 
-        $establishment = $ticket->queue?->service?->establishment;
-        if (! $establishment) {
-            return false;
-        }
+        $ticketOrgId = $this->resolveTicketOrganizationId($ticket);
 
-        return $user->isAgent() && (string) $establishment->organization_id === (string) $user->organization_id;
+        return $user->isAgent() && ! empty($user->organization_id) && (string) $ticketOrgId === (string) $user->organization_id;
     }
 
     /**
@@ -72,35 +73,31 @@ class TicketPolicy
      */
     public function callNext(User $user, Ticket|Queue|string|null $target = null): bool
     {
-        // 1. Interdiction formelle et absolue pour le rôle Hôte
+        // Interdiction formelle et absolue pour le rôle Hôte
         if ($user->isHost()) {
             return false;
-        }
-
-        // 2. Administrateur autorisé
-        if ($user->isAdmin()) {
-            return true;
         }
 
         if (! $user->isAgent()) {
             return false;
         }
 
-        // 3. Appel générique (Ticket::class ou null)
+        // Appel générique sans instance spécifique
         if ($target === null || is_string($target)) {
             return true;
         }
 
-        // 4. Contrôle tenant si une instance spécifique est transmise
-        $establishment = $target instanceof Ticket
-            ? $target->queue?->service?->establishment
-            : ($target instanceof Queue ? $target->service?->establishment : null);
+        /** @var Service|null $queueService */
+        $queueService = $target instanceof Queue ? $target->service : null;
+        $ticketOrgId = $target instanceof Ticket
+            ? $this->resolveTicketOrganizationId($target)
+            : $queueService?->establishment?->organization_id;
 
-        if (! $establishment) {
+        if (! $ticketOrgId) {
             return true;
         }
 
-        return (string) $establishment->organization_id === (string) $user->organization_id;
+        return ! empty($user->organization_id) && (string) $user->organization_id === (string) $ticketOrgId;
     }
 
     /**
@@ -120,22 +117,23 @@ class TicketPolicy
             return false;
         }
 
-        if ($user->isAdmin()) {
-            return true;
-        }
+        $ticketOrgId = $this->resolveTicketOrganizationId($ticket);
 
-        $establishment = $ticket->queue?->service?->establishment;
-        if (! $establishment) {
-            return false;
-        }
-
-        return $user->isAgent() && (string) $establishment->organization_id === (string) $user->organization_id;
+        return $user->isAgent() && ! empty($user->organization_id) && (string) $ticketOrgId === (string) $user->organization_id;
     }
 
     /**
      * Alias I07 pour startServing.
      */
     public function start(User $user, Ticket $ticket): bool
+    {
+        return $this->startServing($user, $ticket);
+    }
+
+    /**
+     * Alias I11 pour startServing.
+     */
+    public function serve(User $user, Ticket $ticket): bool
     {
         return $this->startServing($user, $ticket);
     }
@@ -149,16 +147,9 @@ class TicketPolicy
             return false;
         }
 
-        if ($user->isAdmin()) {
-            return true;
-        }
+        $ticketOrgId = $this->resolveTicketOrganizationId($ticket);
 
-        $establishment = $ticket->queue?->service?->establishment;
-        if (! $establishment) {
-            return false;
-        }
-
-        return $user->isAgent() && (string) $establishment->organization_id === (string) $user->organization_id;
+        return $user->isAgent() && ! empty($user->organization_id) && (string) $ticketOrgId === (string) $user->organization_id;
     }
 
     /**
@@ -178,16 +169,9 @@ class TicketPolicy
             return false;
         }
 
-        if ($user->isAdmin()) {
-            return true;
-        }
+        $ticketOrgId = $this->resolveTicketOrganizationId($ticket);
 
-        $establishment = $ticket->queue?->service?->establishment;
-        if (! $establishment) {
-            return false;
-        }
-
-        return $user->isAgent() && (string) $establishment->organization_id === (string) $user->organization_id;
+        return $user->isAgent() && ! empty($user->organization_id) && (string) $ticketOrgId === (string) $user->organization_id;
     }
 
     /**
@@ -199,31 +183,68 @@ class TicketPolicy
     }
 
     /**
+     * Détermine si l'utilisateur peut annuler administrativement un ticket.
+     */
+    public function cancel(User $user, Ticket $ticket): bool
+    {
+        $ticketOrgId = $this->resolveTicketOrganizationId($ticket);
+
+        return $user->isAgent() && ! empty($user->organization_id) && (string) $user->organization_id === (string) $ticketOrgId;
+    }
+
+    /**
      * Détermine si l'utilisateur peut valider la présence de l'usager (pointage / scan QR).
      */
     public function checkIn(User $user, Ticket $ticket): bool
     {
-        if ($user->isAdmin()) {
-            return true;
-        }
+        $ticketOrgId = $this->resolveTicketOrganizationId($ticket);
 
-        $establishment = $ticket->queue?->service?->establishment;
-        if (! $establishment) {
+        if (empty($user->organization_id) || (string) $user->organization_id !== (string) $ticketOrgId) {
             return false;
         }
 
         if ($user->isHost()) {
+            $ticketEstId = $this->resolveTicketEstablishmentId($ticket);
+
             if (! empty($user->establishment_id)) {
-                return (string) $establishment->id === (string) $user->establishment_id;
+                return (string) $user->establishment_id === (string) $ticketEstId;
             }
 
-            return (string) $establishment->organization_id === (string) $user->organization_id;
+            return true;
         }
 
-        if ($user->isAgent()) {
-            return (string) $establishment->organization_id === (string) $user->organization_id;
-        }
+        return $user->isAgent();
+    }
 
-        return false;
+    /**
+     * Résout l'identifiant de l'organisation via les relations réelles du modèle.
+     */
+    protected function resolveTicketOrganizationId(Ticket $ticket): ?string
+    {
+        $ticket->loadMissing('queue.service.establishment');
+
+        /** @var Queue|null $queue */
+        $queue = $ticket->queue;
+        /** @var Service|null $service */
+        $service = $queue?->service;
+        /** @var Establishment|null $establishment */
+        $establishment = $service?->establishment;
+
+        return $establishment?->organization_id;
+    }
+
+    /**
+     * Résout l'identifiant de l'établissement via les relations réelles du modèle.
+     */
+    protected function resolveTicketEstablishmentId(Ticket $ticket): ?string
+    {
+        $ticket->loadMissing('queue.service.establishment');
+
+        /** @var Queue|null $queue */
+        $queue = $ticket->queue;
+        /** @var Service|null $service */
+        $service = $queue?->service;
+
+        return $service?->establishment_id;
     }
 }

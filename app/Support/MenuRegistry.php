@@ -43,6 +43,19 @@ class MenuRegistry
     {
         $sectionItems = array_values($this->items[$section] ?? []);
 
+        foreach ($sectionItems as &$item) {
+            if (empty($item['url']) && !empty($item['route'])) {
+                try {
+                    $item['url'] = \Illuminate\Support\Facades\Route::has($item['route'])
+                        ? route($item['route'])
+                        : $item['route'];
+                } catch (\Throwable) {
+                    $item['url'] = '#';
+                }
+            }
+        }
+        unset($item);
+
         usort($sectionItems, static function (array $a, array $b): int {
             return ($a['order'] ?? 50) <=> ($b['order'] ?? 50);
         });

@@ -68,11 +68,12 @@
 
                 @foreach($menuItems as $item)
                     @php
-                        $isActive = request()->is(trim($item['url'], '/') . '*');
+                        $targetUrl = $item['url'] ?? (!empty($item['route']) && \Illuminate\Support\Facades\Route::has($item['route']) ? route($item['route']) : '#');
+                        $isActive = request()->is(trim(parse_url($targetUrl, PHP_URL_PATH) ?? '', '/') . '*');
                     @endphp
-                    <a href="{{ url($item['url']) }}" class="nav-item {{ $isActive ? 'active' : '' }}">
+                    <a href="{{ $targetUrl }}" class="nav-item {{ $isActive ? 'active' : '' }}">
                         <i class="{{ $item['icon'] ?? 'ri-checkbox-blank-circle-line' }}"></i>
-                        <span>{{ $item['label'] }}</span>
+                        <span>{{ $item['label'] ?? '' }}</span>
                     </a>
                 @endforeach
             </nav>

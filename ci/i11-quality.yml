@@ -1,0 +1,61 @@
+# Incrément I11 : Pipeline Qualité de code, Sécurité, Analyse statique et Tests automatisés
+
+quality:pint:
+  stage: quality
+  image: laravelsail/php83-composer:latest
+  before_script:
+    - composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+  script:
+    - echo "Contrôle du style de code Pint (Incrément I11)..."
+    - vendor/bin/pint --test app/Audit app/Data app/Exceptions app/Http/Controllers/Admin app/Policies app/Providers/Modules/AdminServiceProvider.php app/Providers/Modules/AuditServiceProvider.php app/Providers/Modules/AuthorizationServiceProvider.php app/Providers/Modules/ExceptionServiceProvider.php app/Providers/Modules/SecurityServiceProvider.php app/Reports app/Security app/Services/AdminStatisticsService.php config/cors.php tests/Feature/AdminDashboardTest.php tests/Feature/AuditSubscriberTest.php tests/Feature/AuthorizationPoliciesTest.php tests/Feature/ExceptionHandlingTest.php tests/Feature/SecurityMiddlewaresTest.php
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+quality:composer-audit:
+  stage: quality
+  image: composer:2
+  script:
+    - echo "Audit de sécurité des dépendances Composer..."
+    - composer audit --locked
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+quality:phpstan:
+  stage: quality
+  image: laravelsail/php83-composer:latest
+  before_script:
+    - composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+    - mkdir -p /tmp/phpstan
+    - cd /tmp/phpstan
+    - composer require phpstan/phpstan larastan/larastan --no-interaction --prefer-dist --no-progress
+    - cd -
+    - sed 's#vendor/larastan/larastan/extension.neon#/tmp/phpstan/vendor/larastan/larastan/extension.neon#' phpstan.neon > .phpstan-ci.neon
+  script:
+    - echo "Exécution de l'analyse statique PHPStan / Larastan Niveau 5 sur I11..."
+    - /tmp/phpstan/vendor/bin/phpstan analyse --configuration=.phpstan-ci.neon --no-progress --memory-limit=512M app/Audit app/Data app/Exceptions app/Http/Controllers/Admin app/Policies app/Providers/Modules/AdminServiceProvider.php app/Providers/Modules/AuditServiceProvider.php app/Providers/Modules/AuthorizationServiceProvider.php app/Providers/Modules/ExceptionServiceProvider.php app/Providers/Modules/SecurityServiceProvider.php app/Reports app/Security app/Services/AdminStatisticsService.php tests/Feature/AdminDashboardTest.php tests/Feature/AuditSubscriberTest.php tests/Feature/AuthorizationPoliciesTest.php tests/Feature/ExceptionHandlingTest.php tests/Feature/SecurityMiddlewaresTest.php
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+test:i11-suite:
+  stage: test
+  image: laravelsail/php83-composer:latest
+  variables:
+    DB_CONNECTION: sqlite
+    DB_DATABASE: ":memory:"
+    APP_ENV: testing
+    SESSION_DRIVER: array
+    CACHE_STORE: array
+  before_script:
+    - composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+    - cp .env.example .env
+    - php artisan key:generate
+    - chmod -R 777 storage bootstrap/cache
+  script:
+    - echo "Exécution de la suite complète des tests automatisés de l'Incrément I11..."
+    - php artisan test tests/Feature/AuditSubscriberTest.php tests/Feature/SecurityMiddlewaresTest.php tests/Feature/ExceptionHandlingTest.php tests/Feature/AuthorizationPoliciesTest.php tests/Feature/AdminDashboardTest.php
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'

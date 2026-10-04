@@ -27,6 +27,9 @@ class Establishment extends Model
         'is_active' => 'boolean',
     ];
 
+    /**
+     * @return BelongsTo<Organization, $this>
+     */
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

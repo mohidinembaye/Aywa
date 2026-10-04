@@ -32,11 +32,12 @@ class SmsNotificationDriver implements NotificationDriverInterface
     protected function buildSmsMessage(Ticket $ticket, string $type, array $payload): string
     {
         $shortUrl = url('/t/' . substr($ticket->tracking_code, -6));
+        $waitingBefore = $payload['waiting_before'] ?? (isset($payload['position']) ? max(0, ((int)$payload['position']) - 1) : 5);
 
         return match ($type) {
             'called' => "AYWA: Ticket {$ticket->number} appele au guichet ! Presentez-vous immediatement. Suivi: {$shortUrl}",
             'imminent' => "AYWA: Ticket {$ticket->number}, plus que 1 personne avant vous ! Rejoignez l'accueil. Suivi: {$shortUrl}",
-            'preparing' => "AYWA: Ticket {$ticket->number}, ~{$payload['waiting_before']} personnes avant vous. Preparez-vous. Suivi: {$shortUrl}",
+            'preparing' => "AYWA: Ticket {$ticket->number}, ~{$waitingBefore} personnes avant vous. Preparez-vous. Suivi: {$shortUrl}",
             'approaching' => "AYWA: Ticket {$ticket->number}, votre tour approche. Suivi: {$shortUrl}",
             default => "AYWA: Ticket {$ticket->number} confirme. Suivi en direct: {$shortUrl}",
         };

@@ -14,8 +14,7 @@ Route::middleware(['auth', 'role:admin'])
     ->as('admin.')
     ->group(function () {
         // Vue globale de la plateforme
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
-            ->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index']);
 
         // Gestion et création des organisations
         Route::get('/organizations', [AdminOrganizationController::class, 'index'])

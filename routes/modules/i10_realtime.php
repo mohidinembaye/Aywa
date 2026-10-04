@@ -10,4 +10,6 @@ use Illuminate\Support\Facades\Route;
 | Découverte automatiquement par ModuleServiceProvider sans modifier
 | routes/web.php conformément aux règles d'architecture AYWA.
 */
-Route::get('/tickets/{identifier}', [TicketWebTrackingController::class, 'show'])->name('tickets.track');
+Route::get('/tickets/{identifier}', [TicketWebTrackingController::class, 'show'])
+    ->name('tickets.track')
+    ->where('identifier', '^(?!create$|checkin$).+');

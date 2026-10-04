@@ -67,6 +67,7 @@ class WhatsAppNotificationDriver implements NotificationDriverInterface
     protected function buildMessage(Ticket $ticket, string $type, array $payload): string
     {
         $trackingUrl = url('/tickets/presence/' . $ticket->tracking_code);
+        $waitingBefore = $payload['waiting_before'] ?? (isset($payload['position']) ? max(0, ((int)$payload['position']) - 1) : 5);
 
         $header = match ($type) {
             'called' => "🔔 *AYWA : C'EST VOTRE TOUR !*",
@@ -79,8 +80,8 @@ class WhatsAppNotificationDriver implements NotificationDriverInterface
         $body = match ($type) {
             'called' => "Votre ticket *{$ticket->number}* est actuellement appelé au guichet.\nPrésentez-vous immédiatement.",
             'imminent' => "Il ne reste plus qu'une personne avant votre ticket *{$ticket->number}*.\nVeuillez vous installer devant les guichets.",
-            'preparing' => "Votre ticket *{$ticket->number}* sera bientôt appelé (~{$payload['waiting_before']} personnes avant vous).\nIl est temps de vous mettre en route.",
-            'approaching' => "Votre ticket *{$ticket->number}* avance bien (environ {$payload['waiting_before']} personnes avant vous).",
+            'preparing' => "Votre ticket *{$ticket->number}* sera bientôt appelé (~{$waitingBefore} personnes avant vous).\nIl est temps de vous mettre en route.",
+            'approaching' => "Votre ticket *{$ticket->number}* avance bien (environ {$waitingBefore} personnes avant vous).",
             default => "Votre ticket *{$ticket->number}* a bien été enregistré.",
         };
 

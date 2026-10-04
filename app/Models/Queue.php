@@ -28,12 +28,20 @@ class Queue extends Model
         'closed_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<Service, $this>
+     */
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
     }
 
     public function setting(): HasOne
+    {
+        return $this->hasOne(QueueSetting::class);
+    }
+
+    public function settings(): HasOne
     {
         return $this->hasOne(QueueSetting::class);
     }
