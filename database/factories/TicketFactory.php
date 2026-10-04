@@ -17,11 +17,13 @@ class TicketFactory extends Factory
 {
     public function definition(): array
     {
-        $num = fake()->numberBetween(1, 99);
+        static $sequence = 100;
+        $sequence++;
+        $num = $sequence;
         return [
             'queue_id' => Queue::factory(),
             'number' => 'A' . $num,
-            'tracking_code' => 'AYWA-A' . $num . '-' . strtoupper(Str::random(3)),
+            'tracking_code' => 'AYWA-A' . $num . '-' . strtoupper(Str::random(6)),
             'source' => fake()->randomElement([TicketSource::ONLINE, TicketSource::ONSITE]),
             'status' => TicketStatus::WAITING,
             'joined_at' => Carbon::now('UTC'),
