@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 
 class DatabaseSeeder extends Seeder
 {
@@ -16,17 +17,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Seeder socle organisations du catalogue s'il est présent
-        if (class_exists(OrganizationSeeder::class)) {
-            $this->call(OrganizationSeeder::class);
+        if (! Schema::hasTable('organizations')) {
+            return;
         }
 
-        // Seeder fondamental du domaine AYWA (Banque Horizon, Clinique, Comptes, Queues)
-        if (class_exists(AywaDatabaseSeeder::class)) {
-            $this->call(AywaDatabaseSeeder::class);
-        }
+        $this->call(OrganizationSeeder::class);
 
-        // Auto-découverte et exécution des seeders modulaires
+        $this->call(AywaDatabaseSeeder::class);
+
         $this->runModuleSeeders();
     }
 

@@ -19,12 +19,17 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AywaDatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! Schema::hasTable('organizations')) {
+            return;
+        }
+
         $today = Carbon::today('UTC')->toDateString();
 
         // 1. ORGANISATION 1 : BANQUE HORIZON

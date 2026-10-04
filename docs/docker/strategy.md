@@ -37,6 +37,13 @@ flowchart LR
   - Exécution en mode `APP_ENV=testing` avec `DB_CONNECTION=mysql` ou SQLite en mémoire pour les tests unitaires purs.
   - Artefact de build testé et réutilisé sans reconstruction intermédiaire.
 
+### Incrément I6 : concurrence multi-agents et file FIFO
+- **Objectif** : reproduire le comportement métier attendu en environnement Docker avec deux réplicas applicatifs.
+- **Comportement** : l'application est démarrée en deux instances identiques, avec MySQL et Redis partagés via le même réseau interne.
+- **Commande de validation** : `docker compose -f docker/compose/i06.yaml up --scale app=2 -d`
+- **Vérification** : lancer les tests de file FIFO et de concurrence contre le service MySQL partagé, afin de valider qu'aucun agent ne reçoit deux fois le même ticket.
+- **Isolation MySQL** : la base de données est unique et partagée ; le verrou `SELECT ... FOR UPDATE` est la garantie de cohérence. Le niveau d’isolation n'est pas un mécanisme de sécurité, il est un mécanisme de cohérence transactionnelle : les écritures concurrentes doivent être sérialisées au niveau de la ligne concernée.
+
 ### Cible 3 : Environnement de Production
 - **Objectif** : Sécurité maximale, haute performance et consommation minimale de ressources.
 - **Caractéristiques** :
