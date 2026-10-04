@@ -14,4 +14,8 @@ interface QueueRepositoryInterface
     public function createForService(string $serviceId, string $date): Queue;
 
     public function getOpenQueuesForDate(string $date): Collection;
+ 
+    public function getQueuesForOrganization(?string $organizationId): Collection;
+
+    public function getPresenceTimeoutMinutes(string $queueId, int $default = 5): int;
 }

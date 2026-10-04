@@ -133,4 +133,48 @@ class EloquentTicketRepository implements TicketRepositoryInterface
     {
         return Ticket::where('queue_id', $queueId)->active()->orderBy('joined_at')->get();
     }
+
+    public function findByQrCodeToken(string $qrCodeToken): ?Ticket
+    {
+        return Ticket::with(['queue.service.establishment', 'notificationPreference'])
+            ->where(function ($query) use ($qrCodeToken) {
+                $query->where('tracking_code', $qrCodeToken)
+                    ->orWhere('qr_code_token', $qrCodeToken);
+            })
+            ->first();
+    }
+
+    public function getCalledTicketsForQueue(string $queueId): Collection
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->where('status', TicketStatus::CALLED)
+            ->orderByDesc('called_at')
+            ->get();
+    }
+
+    public function getServingTicketsForQueue(string $queueId): Collection
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->where('status', TicketStatus::SERVING)
+            ->orderByDesc('serving_at')
+            ->get();
+    }
+
+    public function getRecentActivityForQueue(string $queueId, int $limit = 30): Collection
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->whereIn('status', [TicketStatus::CALLED, TicketStatus::SERVING, TicketStatus::SERVED, TicketStatus::ABSENT])
+            ->orderByDesc('updated_at')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function getCountsByStatusForQueue(string $queueId): array
+    {
+        return [
+            'waiting' => Ticket::where('queue_id', $queueId)->where('status', TicketStatus::WAITING)->count(),
+            'called' => Ticket::where('queue_id', $queueId)->where('status', TicketStatus::CALLED)->count(),
+            'serving' => Ticket::where('queue_id', $queueId)->where('status', TicketStatus::SERVING)->count(),
+        ];
+    }
 }

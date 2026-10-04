@@ -94,4 +94,47 @@ class FakeTicketRepository implements TicketRepositoryInterface
             ->filter(fn(Ticket $t) => $t->queue_id === $queueId && in_array($t->status, [TicketStatus::WAITING, TicketStatus::CALLED, TicketStatus::SERVING]))
             ->values();
     }
+
+    public function findByQrCodeToken(string $qrCodeToken): ?Ticket
+    {
+        foreach ($this->tickets as $ticket) {
+            if ($ticket->tracking_code === $qrCodeToken || ($ticket->qr_code_token ?? null) === $qrCodeToken) {
+                return $ticket;
+            }
+        }
+        return null;
+    }
+
+    public function getCalledTicketsForQueue(string $queueId): Collection
+    {
+        return collect($this->tickets)
+            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::CALLED)
+            ->sortByDesc('called_at')
+            ->values();
+    }
+
+    public function getServingTicketsForQueue(string $queueId): Collection
+    {
+        return collect($this->tickets)
+            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVING)
+            ->sortByDesc('serving_at')
+            ->values();
+    }
+
+    public function getRecentActivityForQueue(string $queueId, int $limit = 30): Collection
+    {
+        return collect($this->tickets)
+            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && in_array($t->status, [TicketStatus::CALLED, TicketStatus::SERVING, TicketStatus::SERVED, TicketStatus::ABSENT]))
+            ->values()
+            ->take($limit);
+    }
+
+    public function getCountsByStatusForQueue(string $queueId): array
+    {
+        return [
+            'waiting' => collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::WAITING)->count(),
+            'called' => collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::CALLED)->count(),
+            'serving' => collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVING)->count(),
+        ];
+    }
 }

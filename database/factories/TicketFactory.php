@@ -35,4 +35,82 @@ class TicketFactory extends Factory
             'called_by' => null,
         ];
     }
+
+    public function waiting(): static
+    {
+        return $this->state(fn () => [
+            'status' => TicketStatus::WAITING,
+        ]);
+    }
+
+    public function called(): static
+    {
+        return $this->state(fn () => [
+            'status' => TicketStatus::CALLED,
+            'called_at' => Carbon::now('UTC'),
+        ]);
+    }
+
+    public function serving(): static
+    {
+        return $this->state(fn () => [
+            'status' => TicketStatus::SERVING,
+            'called_at' => Carbon::now('UTC')->subMinutes(3),
+            'serving_at' => Carbon::now('UTC'),
+        ]);
+    }
+
+    public function served(): static
+    {
+        return $this->state(fn () => [
+            'status' => TicketStatus::SERVED,
+            'called_at' => Carbon::now('UTC')->subMinutes(15),
+            'serving_at' => Carbon::now('UTC')->subMinutes(12),
+            'served_at' => Carbon::now('UTC'),
+        ]);
+    }
+
+    public function absent(): static
+    {
+        return $this->state(fn () => [
+            'status' => TicketStatus::ABSENT,
+            'called_at' => Carbon::now('UTC')->subMinutes(10),
+        ]);
+    }
+
+    public function cancelled(): static
+    {
+        return $this->state(fn () => [
+            'status' => TicketStatus::CANCELLED,
+        ]);
+    }
+
+    public function expired(): static
+    {
+        return $this->state(fn () => [
+            'status' => TicketStatus::EXPIRED,
+            'called_at' => Carbon::now('UTC')->subMinutes(20),
+        ]);
+    }
+
+    public function online(): static
+    {
+        return $this->state(fn () => [
+            'source' => TicketSource::ONLINE,
+        ]);
+    }
+
+    public function onsite(): static
+    {
+        return $this->state(fn () => [
+            'source' => TicketSource::ONSITE,
+        ]);
+    }
+
+    public function checkedIn(): static
+    {
+        return $this->state(fn () => [
+            'checked_in_at' => Carbon::now('UTC'),
+        ]);
+    }
 }

@@ -1,9 +1,5 @@
 <?php
 
-// [AJOUT I4] Fichier ajouté dans le cadre de l'incrément I4 (v0.4.0 - Connexion, droits et espaces Hôte / Agent / Admin)
-// Rôle : Ndiasse MBOW | Branche : feat/i04-auth-espaces
-// Objectif : Policy d'autorisation pour les tickets (view, update, callNext, checkIn, start, complete, absent)
-
 namespace App\Policies;
 
 use App\Models\Queue;
@@ -13,15 +9,7 @@ use Illuminate\Auth\Access\HandlesAuthorization;
 
 /**
  * TicketPolicy - Contrôle d'accès strict sur les tickets et le cycle de service.
- *
- * RÈGLE FONDAMENTALE DE SÉCURITÉ AYWA :
- * Un compte hôte n'a JAMAIS accès aux actions de traitement de guichet :
- * - callNext (appeler) -> Refusé (403)
- * - startServing (commencer) -> Refusé (403)
- * - completeServing (terminer) -> Refusé (403)
- * - markAbsent (marquer absent) -> Refusé (403)
- * En revanche, l'hôte PEUT valider la présence :
- * - checkIn (pointer / valider l'arrivée) -> Autorisé pour son établissement.
+ * Combine les règles RBAC multi-tenant (I04) et les actions du guichet de cycle de vie (I07).
  */
 class TicketPolicy
 {
@@ -37,7 +25,7 @@ class TicketPolicy
         }
 
         $establishment = $ticket->queue?->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
@@ -46,7 +34,11 @@ class TicketPolicy
         }
 
         if ($user->isHost()) {
-            return (string) $establishment->id === (string) $user->establishment_id;
+            if (! empty($user->establishment_id)) {
+                return (string) $establishment->id === (string) $user->establishment_id;
+            }
+
+            return (string) $establishment->organization_id === (string) $user->organization_id;
         }
 
         return false;
@@ -67,7 +59,7 @@ class TicketPolicy
         }
 
         $establishment = $ticket->queue?->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
@@ -75,35 +67,48 @@ class TicketPolicy
     }
 
     /**
-     * Détermine si l'utilisateur peut appeler le prochain ticket de la file (callNext).
-     *
-     * @param User $user Utilisateur connecté
-     * @param Ticket|Queue $target Ticket ciblé ou file d'attente
-     * @return bool
+     * Détermine si l'utilisateur peut appeler le prochain ticket (callNext / call).
+     * Accepte Ticket, Queue, ou le nom de classe Ticket::class.
      */
-    public function callNext(User $user, Ticket|Queue $target): bool
+    public function callNext(User $user, Ticket|Queue|string|null $target = null): bool
     {
         // 1. Interdiction formelle et absolue pour le rôle Hôte
         if ($user->isHost()) {
             return false;
         }
 
-        // 2. L'administrateur de la plateforme est autorisé
+        // 2. Administrateur autorisé
         if ($user->isAdmin()) {
             return true;
         }
 
-        // 3. Récupération de l'établissement concerné
-        $establishment = $target instanceof Ticket
-            ? $target->queue?->service?->establishment
-            : $target->service?->establishment;
-
-        if (!$establishment) {
+        if (! $user->isAgent()) {
             return false;
         }
 
-        // 4. L'agent ne peut appeler que pour les services de sa propre organisation
-        return $user->isAgent() && (string) $establishment->organization_id === (string) $user->organization_id;
+        // 3. Appel générique (Ticket::class ou null)
+        if ($target === null || is_string($target)) {
+            return true;
+        }
+
+        // 4. Contrôle tenant si une instance spécifique est transmise
+        $establishment = $target instanceof Ticket
+            ? $target->queue?->service?->establishment
+            : ($target instanceof Queue ? $target->service?->establishment : null);
+
+        if (! $establishment) {
+            return true;
+        }
+
+        return (string) $establishment->organization_id === (string) $user->organization_id;
+    }
+
+    /**
+     * Alias I07 pour callNext.
+     */
+    public function call(User $user, Ticket|Queue|string|null $target = null): bool
+    {
+        return $this->callNext($user, $target);
     }
 
     /**
@@ -111,7 +116,6 @@ class TicketPolicy
      */
     public function startServing(User $user, Ticket $ticket): bool
     {
-        // Un hôte ne peut jamais commencer la prise en charge d'un ticket
         if ($user->isHost()) {
             return false;
         }
@@ -121,7 +125,7 @@ class TicketPolicy
         }
 
         $establishment = $ticket->queue?->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
@@ -129,11 +133,18 @@ class TicketPolicy
     }
 
     /**
-     * Détermine si l'utilisateur peut terminer le traitement d'un ticket (servi).
+     * Alias I07 pour startServing.
+     */
+    public function start(User $user, Ticket $ticket): bool
+    {
+        return $this->startServing($user, $ticket);
+    }
+
+    /**
+     * Détermine si l'utilisateur peut terminer le traitement d'un ticket.
      */
     public function completeServing(User $user, Ticket $ticket): bool
     {
-        // Un hôte ne peut jamais terminer le traitement d'un ticket
         if ($user->isHost()) {
             return false;
         }
@@ -143,11 +154,19 @@ class TicketPolicy
         }
 
         $establishment = $ticket->queue?->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
         return $user->isAgent() && (string) $establishment->organization_id === (string) $user->organization_id;
+    }
+
+    /**
+     * Alias I07 pour completeServing.
+     */
+    public function finish(User $user, Ticket $ticket): bool
+    {
+        return $this->completeServing($user, $ticket);
     }
 
     /**
@@ -155,7 +174,6 @@ class TicketPolicy
      */
     public function markAbsent(User $user, Ticket $ticket): bool
     {
-        // Un hôte ne peut jamais marquer un ticket absent
         if ($user->isHost()) {
             return false;
         }
@@ -165,7 +183,7 @@ class TicketPolicy
         }
 
         $establishment = $ticket->queue?->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
@@ -173,8 +191,15 @@ class TicketPolicy
     }
 
     /**
-     * Détermine si l'utilisateur peut valider la présence de l'usager (check-in / pointage).
-     * Les hôtes (pour leur établissement) et les agents (pour leur organisation) ont ce droit.
+     * Alias I07 pour markAbsent.
+     */
+    public function absent(User $user, Ticket $ticket): bool
+    {
+        return $this->markAbsent($user, $ticket);
+    }
+
+    /**
+     * Détermine si l'utilisateur peut valider la présence de l'usager (pointage / scan QR).
      */
     public function checkIn(User $user, Ticket $ticket): bool
     {
@@ -183,16 +208,18 @@ class TicketPolicy
         }
 
         $establishment = $ticket->queue?->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
-        // Pour un hôte : autorisé strictement sur les tickets de son établissement
         if ($user->isHost()) {
-            return (string) $establishment->id === (string) $user->establishment_id;
+            if (! empty($user->establishment_id)) {
+                return (string) $establishment->id === (string) $user->establishment_id;
+            }
+
+            return (string) $establishment->organization_id === (string) $user->organization_id;
         }
 
-        // Pour un agent : autorisé sur les tickets de toute son organisation
         if ($user->isAgent()) {
             return (string) $establishment->organization_id === (string) $user->organization_id;
         }

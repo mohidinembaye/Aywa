@@ -42,4 +42,23 @@ class QueueRepository implements QueueRepositoryInterface
             ->where('status', 'open')
             ->get();
     }
+
+    public function getQueuesForOrganization(?string $organizationId): Collection
+    {
+        $query = Queue::with(['service.establishment.organization']);
+
+        if ($organizationId) {
+            $query->whereHas('service.establishment', function ($q) use ($organizationId) {
+                $q->where('organization_id', $organizationId);
+            });
+        }
+
+        return $query->get();
+    }
+
+    public function getPresenceTimeoutMinutes(string $queueId, int $default = 5): int
+    {
+        $queue = $this->findById($queueId);
+        return (int) ($queue?->setting?->presence_timeout_minutes ?? $default);
+    }
 }

@@ -23,4 +23,14 @@ interface TicketRepositoryInterface
     public function countWaitingBefore(string $queueId, CarbonInterface $joinedAt, string $ticketId): int;
 
     public function getActiveTicketsForQueue(string $queueId): Collection;
+
+    public function findByQrCodeToken(string $qrCodeToken): ?Ticket;
+
+    public function getCalledTicketsForQueue(string $queueId): Collection;
+
+    public function getServingTicketsForQueue(string $queueId): Collection;
+
+    public function getRecentActivityForQueue(string $queueId, int $limit = 30): Collection;
+
+    public function getCountsByStatusForQueue(string $queueId): array;
 }
