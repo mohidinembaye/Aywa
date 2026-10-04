@@ -23,6 +23,7 @@ test:access-and-security:
     DB_PASSWORD: secret
     REDIS_HOST: redis
     REDIS_PORT: 6379
+    APP_ENV: testing
     SESSION_DRIVER: array
     CACHE_STORE: array
   before_script:

@@ -137,6 +137,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
             'serving' => collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVING)->count(),
         ];
     }
+
     public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection
     {
         return collect($this->tickets)
@@ -153,4 +154,60 @@ class FakeTicketRepository implements TicketRepositoryInterface
             ->sortBy('joined_at')
             ->values();
     }
+
+    public function getCalledTicketsExceedingGracePeriod(int $defaultGraceSeconds = 300): Collection
+    {
+        $now = Carbon::now('UTC');
+
+        return collect($this->tickets)
+            ->filter(function (Ticket $t) use ($now, $defaultGraceSeconds) {
+                if ($t->status !== TicketStatus::CALLED || empty($t->called_at)) {
+                    return false;
+                }
+                $calledAt = $t->called_at instanceof Carbon ? $t->called_at : Carbon::parse($t->called_at);
+                return $calledAt->copy()->addSeconds($defaultGraceSeconds)->lessThanOrEqualTo($now);
+            })
+            ->values();
+    }
+
+    public function getDailyMetricsForQueue(string $queueId, string $date): array
+    {
+        $queueTickets = collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId);
+
+        return [
+            'total' => $queueTickets->count(),
+            'waiting' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::WAITING)->count(),
+            'called' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::CALLED)->count(),
+            'serving' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::SERVING)->count(),
+            'served' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::SERVED)->count(),
+            'absent' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::ABSENT)->count(),
+            'cancelled' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::CANCELLED)->count(),
+            'expired' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::EXPIRED)->count(),
+            'avg_wait_minutes' => 5.0,
+            'avg_service_minutes' => 10.0,
+        ];
+    }
+
+    public function getHourlyArrivalsForQueue(string $queueId, string $date): array
+    {
+        $hourly = [];
+        for ($h = 8; $h <= 18; $h++) {
+            $key = sprintf('%02dh', $h);
+            $hourly[$key] = 0;
+        }
+        return $hourly;
+    }
+
+    public function expireWaitingTicketsForQueue(string $queueId): int
+    {
+        $count = 0;
+        foreach ($this->tickets as $ticket) {
+            if ($ticket->queue_id === $queueId && $ticket->status === TicketStatus::WAITING) {
+                $ticket->status = TicketStatus::EXPIRED;
+                $count++;
+            }
+        }
+        return $count;
+    }
 }
+

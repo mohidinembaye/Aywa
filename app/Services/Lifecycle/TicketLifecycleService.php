@@ -5,6 +5,7 @@ namespace App\Services\Lifecycle;
 use App\Contracts\Repositories\TicketRepositoryInterface;
 use App\Events\TicketAbsent;
 use App\Events\TicketCalled;
+use App\Events\TicketExpired;
 use App\Events\TicketServed;
 use App\Events\TicketServingStarted;
 use App\Models\Ticket;
@@ -95,6 +96,22 @@ class TicketLifecycleService
     {
         return DB::transaction(function () use ($ticket, $reason) {
             return $this->stateMachine->cancel($ticket, $reason);
+        });
+    }
+
+    /**
+     * Expire automatiquement un ticket appelé non honoré dans le délai de grâce.
+     */
+    public function expireTicket(Ticket $ticket, ?string $reason = null): Ticket
+    {
+        return DB::transaction(function () use ($ticket, $reason) {
+            $expiredTicket = $this->stateMachine->expire($ticket);
+
+            DB::afterCommit(function () use ($expiredTicket, $reason) {
+                event(new TicketExpired($expiredTicket, $reason));
+            });
+
+            return $expiredTicket;
         });
     }
 }

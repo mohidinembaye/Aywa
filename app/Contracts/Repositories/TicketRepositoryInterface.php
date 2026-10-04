@@ -32,7 +32,17 @@ interface TicketRepositoryInterface
 
     public function getRecentActivityForQueue(string $queueId, int $limit = 30): Collection;
 
+    public function getCountsByStatusForQueue(string $queueId): array;
+
     public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection;
 
     public function getWaitingTicketsForQueue(string $queueId): Collection;
+
+    public function getCalledTicketsExceedingGracePeriod(int $defaultGraceSeconds = 300): Collection;
+
+    public function getDailyMetricsForQueue(string $queueId, string $date): array;
+
+    public function getHourlyArrivalsForQueue(string $queueId, string $date): array;
+
+    public function expireWaitingTicketsForQueue(string $queueId): int;
 }

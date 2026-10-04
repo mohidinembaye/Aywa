@@ -21,6 +21,9 @@ test:tickets-i05:
     DB_PASSWORD: secret
     REDIS_HOST: redis
     REDIS_PORT: 6379
+    APP_ENV: testing
+    SESSION_DRIVER: array
+    CACHE_STORE: array
   before_script:
     - docker-php-ext-install pdo_mysql
     - composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress

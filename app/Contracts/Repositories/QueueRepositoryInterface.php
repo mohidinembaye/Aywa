@@ -20,4 +20,12 @@ interface QueueRepositoryInterface
     public function getPresenceTimeoutMinutes(string $queueId, int $default = 5): int;
 
     public function getServiceDefaultDurationMinutes(string $queueId, int $default = 15): int;
+
+    public function getAllActiveServices(): Collection;
+
+    public function closeQueuesOlderThan(string $date): int;
+
+    public function closeAllActiveQueuesForDate(string $date): int;
+
+    public function openDailyQueueForService(string $serviceId, string $date): Queue;
 }

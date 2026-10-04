@@ -14,8 +14,13 @@
             </p>
         </div>
 
-        @if($queue)
-        <div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <a href="{{ route('agent.statistics') }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 12px; background: #F1F5F9; color: #1E293B; font-weight: 700; font-size: 0.9rem; text-decoration: none; border: 1.5px solid #CBD5E1;">
+                <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Statistiques
+            </a>
+
+            @if($queue)
             <form method="POST" action="{{ route('agent.tickets.call-next') }}">
                 @csrf
                 <input type="hidden" name="queue_id" value="{{ $queue->id }}">
@@ -24,8 +29,8 @@
                     Appeler le suivant
                 </button>
             </form>
+            @endif
         </div>
-        @endif
     </div>
 
     <!-- Alertes Flash -->

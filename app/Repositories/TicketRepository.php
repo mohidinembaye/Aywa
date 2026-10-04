@@ -196,4 +196,96 @@ class TicketRepository implements TicketRepositoryInterface
             ->orderBy('id', 'asc')
             ->get();
     }
+
+    public function getCalledTicketsExceedingGracePeriod(int $defaultGraceSeconds = 300): Collection
+    {
+        $calledTickets = Ticket::with(['queue.setting'])
+            ->where('status', TicketStatus::CALLED->value)
+            ->whereNotNull('called_at')
+            ->get();
+
+        $now = Carbon::now('UTC');
+
+        return $calledTickets->filter(function (Ticket $ticket) use ($now, $defaultGraceSeconds) {
+            $grace = $ticket->queue?->setting?->presence_grace_period_seconds ?? $defaultGraceSeconds;
+            return $ticket->called_at->copy()->addSeconds($grace)->lessThanOrEqualTo($now);
+        })->values();
+    }
+
+    public function getDailyMetricsForQueue(string $queueId, string $date): array
+    {
+        $tickets = Ticket::where('queue_id', $queueId)
+            ->whereDate('joined_at', $date)
+            ->get();
+
+        $total = $tickets->count();
+        $waiting = $tickets->where('status', TicketStatus::WAITING)->count();
+        $called = $tickets->where('status', TicketStatus::CALLED)->count();
+        $serving = $tickets->where('status', TicketStatus::SERVING)->count();
+        $served = $tickets->where('status', TicketStatus::SERVED)->count();
+        $absent = $tickets->where('status', TicketStatus::ABSENT)->count();
+        $cancelled = $tickets->where('status', TicketStatus::CANCELLED)->count();
+        $expired = $tickets->where('status', TicketStatus::EXPIRED)->count();
+
+        // Temps moyen d'attente (joined_at -> called_at) en minutes
+        $waitTimes = $tickets->filter(fn ($t) => $t->called_at && $t->joined_at)
+            ->map(fn ($t) => $t->joined_at->diffInMinutes($t->called_at));
+        $avgWaitMinutes = $waitTimes->isNotEmpty() ? round($waitTimes->avg(), 1) : 0;
+
+        // Temps moyen de traitement au guichet (serving_at -> served_at) en minutes
+        $serviceTimes = $tickets->filter(fn ($t) => $t->served_at && $t->serving_at)
+            ->map(fn ($t) => $t->serving_at->diffInMinutes($t->served_at));
+        $avgServiceMinutes = $serviceTimes->isNotEmpty() ? round($serviceTimes->avg(), 1) : 0;
+
+        return [
+            'total' => $total,
+            'waiting' => $waiting,
+            'called' => $called,
+            'serving' => $serving,
+            'served' => $served,
+            'absent' => $absent,
+            'cancelled' => $cancelled,
+            'expired' => $expired,
+            'avg_wait_minutes' => $avgWaitMinutes,
+            'avg_service_minutes' => $avgServiceMinutes,
+        ];
+    }
+
+    public function getHourlyArrivalsForQueue(string $queueId, string $date): array
+    {
+        $tickets = Ticket::where('queue_id', $queueId)
+            ->whereDate('joined_at', $date)
+            ->get();
+
+        $hourly = [];
+        for ($h = 8; $h <= 18; $h++) {
+            $key = sprintf('%02dh', $h);
+            $hourly[$key] = 0;
+        }
+
+        foreach ($tickets as $ticket) {
+            if ($ticket->joined_at) {
+                $h = (int) $ticket->joined_at->format('H');
+                $key = sprintf('%02dh', $h);
+                if (isset($hourly[$key])) {
+                    $hourly[$key]++;
+                } else {
+                    $hourly[$key] = 1;
+                }
+            }
+        }
+
+        return $hourly;
+    }
+
+    public function expireWaitingTicketsForQueue(string $queueId): int
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->where('status', TicketStatus::WAITING->value)
+            ->update([
+                'status' => TicketStatus::EXPIRED->value,
+                'updated_at' => Carbon::now('UTC'),
+            ]);
+    }
 }
+
