@@ -59,23 +59,32 @@ class EloquentTicketRepository implements TicketRepositoryInterface
             if ($data->channel && $data->channel !== NotificationChannel::NONE && !empty($data->destination)) {
                 NotificationPreference::create([
                     'ticket_id' => $ticket->id,
-                    'channel' => $data->channel->value,
+                    'channel' => $data->channel instanceof NotificationChannel ? $data->channel->value : (string) $data->channel,
                     'destination' => $data->destination,
                 ]);
             }
 
-            return $ticket;
+            TicketHistory::create([
+                'ticket_id' => $ticket->id,
+                'from_status' => null,
+                'to_status' => TicketStatus::WAITING->value,
+                'changed_by' => $data->createdByUserId,
+                'reason' => 'Création du ticket',
+                'created_at' => Carbon::now('UTC'),
+            ]);
+
+            return $ticket->load(['queue.service.establishment.organization', 'notificationPreference']);
         });
     }
 
     public function findById(string $id): ?Ticket
     {
-        return Ticket::with(['queue.service.establishment', 'notificationPreference'])->find($id);
+        return Ticket::with(['queue.service.establishment.organization', 'notificationPreference'])->find($id);
     }
 
     public function findByTrackingCode(string $trackingCode): ?Ticket
     {
-        return Ticket::with(['queue.service.establishment', 'notificationPreference'])
+        return Ticket::with(['queue.service.establishment.organization', 'notificationPreference'])
             ->where('tracking_code', $trackingCode)
             ->first();
     }
@@ -109,6 +118,7 @@ class EloquentTicketRepository implements TicketRepositoryInterface
             'from_status' => $fromStatus instanceof TicketStatus ? $fromStatus->value : (string) $fromStatus,
             'to_status' => $newStatus instanceof TicketStatus ? $newStatus->value : (string) $newStatus,
             'changed_by' => $userId,
+            'reason' => 'Transition statut vers ' . $newStatus->value,
             'created_at' => Carbon::now('UTC'),
         ]);
 
@@ -136,7 +146,7 @@ class EloquentTicketRepository implements TicketRepositoryInterface
 
     public function findByQrCodeToken(string $qrCodeToken): ?Ticket
     {
-        return Ticket::with(['queue.service.establishment', 'notificationPreference'])
+        return Ticket::with(['queue.service.establishment.organization', 'notificationPreference'])
             ->where(function ($query) use ($qrCodeToken) {
                 $query->where('tracking_code', $qrCodeToken)
                     ->orWhere('qr_code_token', $qrCodeToken);
@@ -289,4 +299,3 @@ class EloquentTicketRepository implements TicketRepositoryInterface
             ]);
     }
 }
-
