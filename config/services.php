@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'whapi' => [
+        'url' => env('WHAPI_API_URL', 'https://gate.whapi.cloud'),
+        'token' => env('WHAPI_API_TOKEN', 'N3fl06zzxS9pEDB7BprS9toeCTkyXMyz'),
+    ],
 ];

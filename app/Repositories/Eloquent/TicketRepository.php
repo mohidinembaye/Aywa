@@ -178,4 +178,23 @@ class TicketRepository implements TicketRepositoryInterface
 
         return $ticket->fresh();
     }
+    public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->where('status', TicketStatus::SERVED->value)
+            ->whereNotNull('serving_at')
+            ->whereNotNull('served_at')
+            ->orderBy('served_at', 'desc')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function getWaitingTicketsForQueue(string $queueId): Collection
+    {
+        return Ticket::where('queue_id', $queueId)
+            ->where('status', TicketStatus::WAITING->value)
+            ->orderBy('joined_at', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+    }
 }

@@ -32,5 +32,7 @@ interface TicketRepositoryInterface
 
     public function getRecentActivityForQueue(string $queueId, int $limit = 30): Collection;
 
-    public function getCountsByStatusForQueue(string $queueId): array;
+    public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection;
+
+    public function getWaitingTicketsForQueue(string $queueId): Collection;
 }

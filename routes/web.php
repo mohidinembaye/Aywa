@@ -71,3 +71,20 @@ Route::prefix('api/v1')->group(function () {
     Route::post('/tickets', [ApiTicketController::class, 'store'])->name('api.v1.tickets.store');
     Route::get('/tickets/{tracking_code}', [ApiTicketController::class, 'show'])->name('api.v1.tickets.show');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Routes d'Assistance Locale (Dev Only)
+|--------------------------------------------------------------------------
+*/
+if (app()->environment('local')) {
+    Route::get('/dev/login-agent', function () {
+        $agent = \App\Models\User::where('role', \App\Enums\UserRole::AGENT)->first();
+        if ($agent) {
+            auth()->login($agent);
+            return redirect()->route('agent.tickets.index');
+        }
+        return 'Aucun agent trouvé dans la base de données. Exécutez php artisan db:seed';
+    })->name('dev.login.agent');
+}
+

@@ -86,7 +86,9 @@ class ModuleServiceProvider extends ServiceProvider
                 continue;
             }
 
-            Route::middleware('web')
+            $middleware = str_contains($file->getFilename(), '.api.') ? 'api' : 'web';
+
+            Route::middleware($middleware)
                 ->group($file->getRealPath());
         }
     }

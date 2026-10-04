@@ -61,4 +61,9 @@ class FakeQueueRepository implements QueueRepositoryInterface
     {
         return $default;
     }
+    public function getServiceDefaultDurationMinutes(string $queueId, int $default = 15): int
+    {
+        $queue = $this->findById($queueId);
+        return (int) ($queue?->service?->default_duration_minutes ?? $default);
+    }
 }
