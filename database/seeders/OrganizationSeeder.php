@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Organization;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 
 class OrganizationSeeder extends Seeder
 {
@@ -12,6 +13,10 @@ class OrganizationSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! Schema::hasTable('organizations')) {
+            return;
+        }
+
         $organizations = [
             [
                 'name' => 'CBAO Agence Kermel',

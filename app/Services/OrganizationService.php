@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Service gérant le catalogue et la recherche d'organisations.
@@ -16,6 +17,10 @@ class OrganizationService
      */
     public function getAll(?string $search = null, ?string $category = null, bool $onlyActive = true): Collection
     {
+        if (! Schema::hasTable('organizations')) {
+            return new Collection();
+        }
+
         $query = Organization::query();
 
         if ($onlyActive) {
@@ -45,6 +50,10 @@ class OrganizationService
      */
     public function findById(string $id): ?Organization
     {
+        if (! Schema::hasTable('organizations')) {
+            return null;
+        }
+
         return Organization::find($id);
     }
 
@@ -53,6 +62,10 @@ class OrganizationService
      */
     public function findBySlug(string $slug): ?Organization
     {
+        if (! Schema::hasTable('organizations')) {
+            return null;
+        }
+
         return Organization::where('slug', $slug)->first();
     }
 
@@ -61,6 +74,10 @@ class OrganizationService
      */
     public function getCategories(): array
     {
+        if (! Schema::hasTable('organizations')) {
+            return [['id' => 'all', 'label' => 'Tous les secteurs', 'count' => 0]];
+        }
+
         $categories = Organization::where('is_active', true)
             ->select('category', 'category_label')
             ->distinct()

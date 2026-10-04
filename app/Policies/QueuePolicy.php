@@ -1,9 +1,5 @@
 <?php
 
-// [AJOUT I4] Fichier ajouté dans le cadre de l'incrément I4 (v0.4.0 - Connexion, droits et espaces Hôte / Agent / Admin)
-// Rôle : Ndiasse MBOW | Branche : feat/i04-auth-espaces
-// Objectif : Policy d'autorisation pour les files d'attente journalières (Queues)
-
 namespace App\Policies;
 
 use App\Models\Queue;
@@ -12,6 +8,7 @@ use Illuminate\Auth\Access\HandlesAuthorization;
 
 /**
  * QueuePolicy - Règle les autorisations sur les files d'attente quotidiennes.
+ * Combine le contrôle d'accès RBAC multi-tenant (I04) et la gestion FIFO (I06).
  */
 class QueuePolicy
 {
@@ -22,7 +19,6 @@ class QueuePolicy
      */
     public function viewAny(User $user): bool
     {
-        // Tous les rôles authentifiés ont un espace pour visualiser les files (selon leur périmètre)
         return $user->isAdmin() || $user->isAgent() || $user->isHost();
     }
 
@@ -35,23 +31,48 @@ class QueuePolicy
             return true;
         }
 
-        // Récupération de l'établissement auquel la file est rattachée via le service
         $establishment = $queue->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
-        // Un agent ne peut voir que les files de son organisation
+        // Un agent peut voir les files de son organisation
         if ($user->isAgent()) {
             return (string) $establishment->organization_id === (string) $user->organization_id;
         }
 
-        // Un hôte ne peut voir STRICTEMENT que la file de son établissement d'affectation
+        // Un hôte peut voir les files de son établissement (ou de son organisation si non affecté)
         if ($user->isHost()) {
-            return (string) $establishment->id === (string) $user->establishment_id;
+            if (! empty($user->establishment_id)) {
+                return (string) $establishment->id === (string) $user->establishment_id;
+            }
+
+            return (string) $establishment->organization_id === (string) $user->organization_id;
         }
 
         return false;
+    }
+
+    /**
+     * Détermine si l'utilisateur peut appeler le ticket suivant dans la file (Action FIFO).
+     */
+    public function callNext(User $user, Queue $queue): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        // Seul un agent est habilité à appeler le ticket suivant
+        if (! $user->isAgent()) {
+            return false;
+        }
+
+        $establishment = $queue->service?->establishment;
+        if (! $establishment) {
+            return true;
+        }
+
+        return (string) $establishment->organization_id === (string) $user->organization_id;
     }
 
     /**
@@ -59,7 +80,6 @@ class QueuePolicy
      */
     public function create(User $user): bool
     {
-        // L'hôte n'a AUCUN droit de création de file : seuls l'agent et l'admin peuvent le faire
         return $user->isAdmin() || $user->isAgent();
     }
 
@@ -78,11 +98,10 @@ class QueuePolicy
         }
 
         $establishment = $queue->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
-        // Un agent peut modifier les files de sa propre organisation
         return $user->isAgent() && (string) $establishment->organization_id === (string) $user->organization_id;
     }
 
@@ -96,7 +115,7 @@ class QueuePolicy
         }
 
         $establishment = $queue->service?->establishment;
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 
