@@ -66,4 +66,47 @@ class FakeQueueRepository implements QueueRepositoryInterface
         $queue = $this->findById($queueId);
         return (int) ($queue?->service?->default_duration_minutes ?? $default);
     }
+
+    public function getAllActiveServices(): Collection
+    {
+        return collect();
+    }
+
+    public function closeQueuesOlderThan(string $date): int
+    {
+        $count = 0;
+        foreach ($this->queues as $queue) {
+            $qDate = $queue->date instanceof Carbon ? $queue->date->format('Y-m-d') : (string) $queue->date;
+            if ($qDate < $date && $queue->status === 'open') {
+                $queue->status = 'closed';
+                $count++;
+            }
+        }
+        return $count;
+    }
+
+    public function closeAllActiveQueuesForDate(string $date): int
+    {
+        $count = 0;
+        foreach ($this->queues as $queue) {
+            $qDate = $queue->date instanceof Carbon ? $queue->date->format('Y-m-d') : (string) $queue->date;
+            if ($qDate === $date && $queue->status === 'open') {
+                $queue->status = 'closed';
+                $count++;
+            }
+        }
+        return $count;
+    }
+
+    public function openDailyQueueForService(string $serviceId, string $date): Queue
+    {
+        $existing = $this->findForServiceAndDate($serviceId, $date);
+        if ($existing) {
+            $existing->status = 'open';
+            return $existing;
+        }
+
+        return $this->createForService($serviceId, $date);
+    }
 }
+

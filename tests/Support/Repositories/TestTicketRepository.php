@@ -110,6 +110,7 @@ class TestTicketRepository implements TicketRepositoryInterface
             'serving' => Ticket::where('queue_id', $queueId)->where('status', TicketStatus::SERVING)->count(),
         ];
     }
+
     public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection
     {
         return Ticket::where('queue_id', $queueId)
@@ -120,4 +121,25 @@ class TestTicketRepository implements TicketRepositoryInterface
             ->limit($limit)
             ->get();
     }
+
+    public function getCalledTicketsExceedingGracePeriod(int $defaultGraceSeconds = 300): Collection
+    {
+        return Ticket::where('status', TicketStatus::CALLED)->get();
+    }
+
+    public function getDailyMetricsForQueue(string $queueId, string $date): array
+    {
+        return [];
+    }
+
+    public function getHourlyArrivalsForQueue(string $queueId, string $date): array
+    {
+        return [];
+    }
+
+    public function expireWaitingTicketsForQueue(string $queueId): int
+    {
+        return Ticket::where('queue_id', $queueId)->where('status', TicketStatus::WAITING)->update(['status' => TicketStatus::EXPIRED]);
+    }
 }
+
