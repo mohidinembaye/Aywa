@@ -58,11 +58,14 @@ class QueueRepository implements QueueRepositoryInterface
     public function getPresenceTimeoutMinutes(string $queueId, int $default = 5): int
     {
         $queue = $this->findById($queueId);
+
         return (int) ($queue?->setting?->presence_timeout_minutes ?? $default);
     }
+
     public function getServiceDefaultDurationMinutes(string $queueId, int $default = 15): int
     {
         $queue = $this->findById($queueId);
+
         return (int) ($queue?->service?->default_duration_minutes ?? $default);
     }
 

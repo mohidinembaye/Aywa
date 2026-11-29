@@ -43,7 +43,7 @@ class EstablishmentManagementService
         // Vérification de collision de slug
         $count = Establishment::where('slug', $slug)->count();
         if ($count > 0) {
-            $slug .= '-' . Str::random(4);
+            $slug .= '-'.Str::random(4);
         }
 
         return Establishment::create([

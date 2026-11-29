@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
@@ -35,7 +34,7 @@ class DatabaseSeeder extends Seeder
     {
         $modulesPath = database_path('seeders/Modules');
 
-        if (!File::isDirectory($modulesPath)) {
+        if (! File::isDirectory($modulesPath)) {
             return;
         }
 
@@ -48,7 +47,7 @@ class DatabaseSeeder extends Seeder
 
             require_once $file->getRealPath();
 
-            $className = 'Database\\Seeders\\Modules\\' . $file->getFilenameWithoutExtension();
+            $className = 'Database\\Seeders\\Modules\\'.$file->getFilenameWithoutExtension();
 
             if (class_exists($className) && is_subclass_of($className, Seeder::class)) {
                 $this->command?->info("Exécution du seeder modulaire : {$className}");

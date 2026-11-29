@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Contracts\Repositories\QueueRepositoryInterface;
 use App\Contracts\Repositories\TicketRepositoryInterface;
 use App\Contracts\Services\TicketCheckInServiceInterface;
 use App\Data\CreateTicketData;
@@ -13,7 +12,6 @@ use App\Enums\UserRole;
 use App\Models\Establishment;
 use App\Models\Organization;
 use App\Models\Queue;
-use App\Models\QueuePlan;
 use App\Models\Service;
 use App\Models\Ticket;
 use App\Models\User;
@@ -21,7 +19,6 @@ use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Tests\Support\Fakes\FakeQueueRepository;
 use Tests\Support\Fakes\FakeTicketCheckInService;
 use Tests\Support\Fakes\FakeTicketRepository;
 use Tests\TestCase;
@@ -141,7 +138,7 @@ class SchemaAndContractsTest extends TestCase
 
     public function test_fake_ticket_repository_fulfills_contract(): void
     {
-        $repo = new FakeTicketRepository();
+        $repo = new FakeTicketRepository;
         $this->assertInstanceOf(TicketRepositoryInterface::class, $repo);
 
         $ticket1 = $repo->create(new CreateTicketData(
@@ -168,7 +165,7 @@ class SchemaAndContractsTest extends TestCase
 
     public function test_fake_checkin_service_fulfills_contract(): void
     {
-        $repo = new FakeTicketRepository();
+        $repo = new FakeTicketRepository;
         $service = new FakeTicketCheckInService($repo);
         $this->assertInstanceOf(TicketCheckInServiceInterface::class, $service);
 

@@ -1,11 +1,13 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Api\OrganizationController as ApiOrganizationController;
 use App\Http\Controllers\Api\TicketController as ApiTicketController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Host\HostTicketController;
 use App\Http\Controllers\TicketController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -79,12 +81,13 @@ Route::prefix('api/v1')->group(function () {
 */
 if (app()->environment('local')) {
     Route::get('/dev/login-agent', function () {
-        $agent = \App\Models\User::where('role', \App\Enums\UserRole::AGENT)->first();
+        $agent = User::where('role', UserRole::AGENT)->first();
         if ($agent) {
             auth()->login($agent);
+
             return redirect()->route('agent.tickets.index');
         }
+
         return 'Aucun agent trouvé dans la base de données. Exécutez php artisan db:seed';
     })->name('dev.login.agent');
 }
-

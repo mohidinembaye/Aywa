@@ -27,6 +27,6 @@ trait HasUid
      */
     public function scopeWhereUid($query, string $uid)
     {
-        return $query->where($this->getTable() . '.id', $uid);
+        return $query->where($this->getTable().'.id', $uid);
     }
 }

@@ -50,7 +50,7 @@ class AgentManagementService
     public function toggleAgentActive(User $agent): User
     {
         $agent->update([
-            'is_active' => !$agent->is_active,
+            'is_active' => ! $agent->is_active,
         ]);
 
         return $agent;

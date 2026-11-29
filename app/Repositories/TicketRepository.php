@@ -23,7 +23,7 @@ class TicketRepository implements TicketRepositoryInterface
         $ticket = Ticket::query()->create([
             'queue_id' => $queue->id,
             'number' => $number,
-            'tracking_code' => 'AYWA-' . $number . '-' . strtoupper(Str::random(3)),
+            'tracking_code' => 'AYWA-'.$number.'-'.strtoupper(Str::random(3)),
             'source' => $data->source,
             'status' => TicketStatus::WAITING,
             'joined_at' => Carbon::now('UTC'),
@@ -127,7 +127,7 @@ class TicketRepository implements TicketRepositoryInterface
         $prefix = $matches[1] ?? 'A';
         $sequence = (int) ($matches[2] ?? 1);
 
-        return $prefix . ($sequence + 1);
+        return $prefix.($sequence + 1);
     }
 
     public function findByQrCodeToken(string $qrCodeToken): ?Ticket
@@ -208,6 +208,7 @@ class TicketRepository implements TicketRepositoryInterface
 
         return $calledTickets->filter(function (Ticket $ticket) use ($now, $defaultGraceSeconds) {
             $grace = $ticket->queue?->setting?->presence_grace_period_seconds ?? $defaultGraceSeconds;
+
             return $ticket->called_at->copy()->addSeconds($grace)->lessThanOrEqualTo($now);
         })->values();
     }
@@ -288,4 +289,3 @@ class TicketRepository implements TicketRepositoryInterface
             ]);
     }
 }
-

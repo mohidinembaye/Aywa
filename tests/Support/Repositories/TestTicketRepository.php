@@ -142,4 +142,3 @@ class TestTicketRepository implements TicketRepositoryInterface
         return Ticket::where('queue_id', $queueId)->where('status', TicketStatus::WAITING)->update(['status' => TicketStatus::EXPIRED]);
     }
 }
-

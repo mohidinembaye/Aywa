@@ -20,16 +20,16 @@ class UpdateQueueSettingsRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
         $queue = $this->route('queue');
-        if (!$queue instanceof Queue) {
+        if (! $queue instanceof Queue) {
             $queue = Queue::find($queue);
         }
 
-        if (!$queue) {
+        if (! $queue) {
             return false;
         }
 

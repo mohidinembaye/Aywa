@@ -33,16 +33,16 @@ class EloquentTicketRepository implements TicketRepositoryInterface
             // Verrouillage des tickets existants de la file et calcul du numéro séquentiel
             $count = Ticket::where('queue_id', $data->queueId)->lockForUpdate()->count();
             $sequence = $count + 1;
-            $number = $prefix . $sequence;
+            $number = $prefix.$sequence;
 
             while (Ticket::where('queue_id', $data->queueId)->where('number', $number)->exists()) {
                 $sequence++;
-                $number = $prefix . $sequence;
+                $number = $prefix.$sequence;
             }
 
             // Génération d'un tracking_code aléatoire, non devinable et indépendant du numéro
             do {
-                $trackingCode = 'AYWA-' . strtoupper(Str::random(4)) . '-' . strtoupper(Str::random(4));
+                $trackingCode = 'AYWA-'.strtoupper(Str::random(4)).'-'.strtoupper(Str::random(4));
             } while (Ticket::where('tracking_code', $trackingCode)->exists());
 
             $ticket = Ticket::create([
@@ -56,7 +56,7 @@ class EloquentTicketRepository implements TicketRepositoryInterface
             ]);
 
             // Persistance de la préférence de notification si spécifiée
-            if ($data->channel && $data->channel !== NotificationChannel::NONE && !empty($data->destination)) {
+            if ($data->channel && $data->channel !== NotificationChannel::NONE && ! empty($data->destination)) {
                 NotificationPreference::create([
                     'ticket_id' => $ticket->id,
                     'channel' => $data->channel instanceof NotificationChannel ? $data->channel->value : (string) $data->channel,
@@ -118,7 +118,7 @@ class EloquentTicketRepository implements TicketRepositoryInterface
             'from_status' => $fromStatus instanceof TicketStatus ? $fromStatus->value : (string) $fromStatus,
             'to_status' => $newStatus instanceof TicketStatus ? $newStatus->value : (string) $newStatus,
             'changed_by' => $userId,
-            'reason' => 'Transition statut vers ' . $newStatus->value,
+            'reason' => 'Transition statut vers '.$newStatus->value,
             'created_at' => Carbon::now('UTC'),
         ]);
 
@@ -219,6 +219,7 @@ class EloquentTicketRepository implements TicketRepositoryInterface
 
         return $calledTickets->filter(function (Ticket $ticket) use ($now, $defaultGraceSeconds) {
             $grace = $ticket->queue?->setting?->presence_grace_period_seconds ?? $defaultGraceSeconds;
+
             return $ticket->called_at->copy()->addSeconds($grace)->lessThanOrEqualTo($now);
         })->values();
     }

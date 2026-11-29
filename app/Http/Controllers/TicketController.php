@@ -61,7 +61,7 @@ class TicketController extends Controller
     {
         $ticket = $this->ticketService->findByTrackingCode($tracking_code);
 
-        if (!$ticket) {
+        if (! $ticket) {
             abort(404, 'Ticket introuvable pour le code de suivi indiqué.');
         }
 

@@ -14,7 +14,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasUid, HasApiTokens;
+    use HasApiTokens, HasFactory, HasUid, Notifiable;
 
     protected $fillable = [
         'name',

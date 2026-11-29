@@ -118,6 +118,7 @@ class TicketStateMachine implements TicketStateMachineInterface
     public function call(Ticket $ticket, string|int|null $agentId = null): Ticket
     {
         $extra = $agentId ? ['called_by' => (string) $agentId] : [];
+
         return $this->transition($ticket, 'called', $extra);
     }
 

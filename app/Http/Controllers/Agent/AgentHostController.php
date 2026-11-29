@@ -8,7 +8,6 @@ namespace App\Http\Controllers\Agent;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Access\StoreHostRequest;
-use App\Http\Requests\Access\UpdateHostRequest;
 use App\Models\User;
 use App\Services\Access\EstablishmentManagementService;
 use App\Services\Access\HostManagementService;

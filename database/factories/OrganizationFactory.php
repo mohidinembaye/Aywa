@@ -14,9 +14,10 @@ class OrganizationFactory extends Factory
     public function definition(): array
     {
         $name = fake()->company();
+
         return [
             'name' => $name,
-            'slug' => Str::slug($name) . '-' . Str::random(4),
+            'slug' => Str::slug($name).'-'.Str::random(4),
             'category' => fake()->randomElement(['banque', 'sante', 'administration', 'education']),
             'category_label' => 'Banque & Finance',
             'address' => fake()->address(),

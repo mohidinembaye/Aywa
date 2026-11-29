@@ -20,20 +20,20 @@ class StoreAgentRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
         // Seuls les admins et agents de l'organisation peuvent ajouter un agent
-        if (!$user->isAdmin() && !$user->isAgent()) {
+        if (! $user->isAdmin() && ! $user->isAgent()) {
             return false;
         }
 
         // Si un établissement optionnel est rattaché à l'agent, il doit appartenir à l'organisation
         $establishmentId = $this->input('establishment_id');
-        if ($establishmentId && !$user->isAdmin()) {
+        if ($establishmentId && ! $user->isAdmin()) {
             $establishment = Establishment::find($establishmentId);
-            if (!$establishment || (string) $establishment->organization_id !== (string) $user->organization_id) {
+            if (! $establishment || (string) $establishment->organization_id !== (string) $user->organization_id) {
                 return false;
             }
         }

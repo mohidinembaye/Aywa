@@ -64,8 +64,8 @@ class AdminManagementService
      * Crée une organisation et provisionne immédiatement son premier agent gestionnaire.
      * Transactionnelle pour éviter une organisation sans agent référent.
      *
-     * @param array $orgData Données de l'organisation
-     * @param array $agentData Données du premier compte agent
+     * @param  array  $orgData  Données de l'organisation
+     * @param  array  $agentData  Données du premier compte agent
      * @return array{organization: Organization, agent: User}
      */
     public function createOrganizationWithAgent(array $orgData, array $agentData): array
@@ -73,7 +73,7 @@ class AdminManagementService
         return DB::transaction(function () use ($orgData, $agentData) {
             $slug = Str::slug($orgData['name']);
             if (Organization::where('slug', $slug)->exists()) {
-                $slug .= '-' . Str::random(4);
+                $slug .= '-'.Str::random(4);
             }
 
             // 1. Création de l'organisation
@@ -93,8 +93,8 @@ class AdminManagementService
             // 2. Création automatique d'un premier établissement par défaut (ex: Siège)
             $establishment = Establishment::create([
                 'organization_id' => $org->id,
-                'name' => $org->name . ' — Siège',
-                'slug' => Str::slug($org->name . '-siege'),
+                'name' => $org->name.' — Siège',
+                'slug' => Str::slug($org->name.'-siege'),
                 'city' => $org->city ?: 'Dakar',
                 'address' => $org->address,
                 'phone' => $org->phone,
@@ -126,7 +126,7 @@ class AdminManagementService
     public function toggleOrganizationActive(Organization $organization): Organization
     {
         $organization->update([
-            'is_active' => !$organization->is_active,
+            'is_active' => ! $organization->is_active,
         ]);
 
         return $organization;

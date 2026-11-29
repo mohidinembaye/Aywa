@@ -23,10 +23,15 @@ class TicketCheckInServiceTest extends TestCase
     use RefreshDatabase;
 
     protected TicketCheckInService $checkInService;
+
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
+
     protected User $operator;
 
     protected function setUp(): void
@@ -127,13 +132,13 @@ class TicketCheckInServiceTest extends TestCase
         foreach ($rejectedStatuses as $index => $status) {
             $ticket = Ticket::factory()->create([
                 'queue_id' => $this->queue->id,
-                'number' => 'T' . ($index + 1),
-                'tracking_code' => 'AYWA-' . strtoupper($status),
+                'number' => 'T'.($index + 1),
+                'tracking_code' => 'AYWA-'.strtoupper($status),
                 'status' => TicketStatus::from($status),
                 'checked_in_at' => null,
             ]);
 
-            $result = $this->checkInService->checkIn('AYWA-' . strtoupper($status), $this->operator);
+            $result = $this->checkInService->checkIn('AYWA-'.strtoupper($status), $this->operator);
 
             $this->assertFalse($result->success, "Check-in should fail for status: {$status}");
             $this->assertStringContainsString($status, $result->message);

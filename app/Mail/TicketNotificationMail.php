@@ -43,7 +43,7 @@ class TicketNotificationMail extends Mailable
                 'ticket' => $this->ticket,
                 'type' => $this->type,
                 'payload' => $this->payload,
-                'trackingUrl' => url('/tickets/presence/' . $this->ticket->tracking_code),
+                'trackingUrl' => url('/tickets/presence/'.$this->ticket->tracking_code),
             ],
         );
     }

@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Contracts\Repositories\QueueRepositoryInterface;
 use App\Contracts\Repositories\TicketRepositoryInterface;
-use App\Models\Queue;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -25,8 +24,8 @@ class CloseQueuesCommand extends Command
         QueueRepositoryInterface $queueRepository,
         TicketRepositoryInterface $ticketRepository
     ): int {
-        $date = $this->option('date') 
-            ? Carbon::parse($this->option('date'))->toDateString() 
+        $date = $this->option('date')
+            ? Carbon::parse($this->option('date'))->toDateString()
             : Carbon::today('UTC')->toDateString();
 
         $this->info("=== AYWA : Clôture des files d'attente pour le {$date} ===");
@@ -35,6 +34,7 @@ class CloseQueuesCommand extends Command
 
         if ($openQueues->isEmpty()) {
             $this->comment("Aucune file ouverte trouvée pour le {$date}.");
+
             return Command::SUCCESS;
         }
 

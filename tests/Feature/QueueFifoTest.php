@@ -15,6 +15,7 @@ use App\Policies\QueuePolicy;
 use App\Services\QueueService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
@@ -169,7 +170,7 @@ class QueueFifoTest extends TestCase
             'joined_at' => Carbon::parse('2026-10-03 09:00:00', 'UTC'),
         ]);
 
-        \Illuminate\Support\Facades\DB::commit();
+        DB::commit();
 
         $pids = [];
 
@@ -181,8 +182,8 @@ class QueueFifoTest extends TestCase
             }
 
             if ($pid === 0) {
-                \Illuminate\Support\Facades\DB::purge();
-                \Illuminate\Support\Facades\DB::reconnect();
+                DB::purge();
+                DB::reconnect();
                 $service = app(QueueService::class);
                 $service->callNext($queue->id, $agentId);
                 exit(0);
@@ -196,8 +197,8 @@ class QueueFifoTest extends TestCase
             pcntl_waitpid($pid, $status);
         }
 
-        \Illuminate\Support\Facades\DB::purge();
-        \Illuminate\Support\Facades\DB::reconnect();
+        DB::purge();
+        DB::reconnect();
 
         $calledTickets = Ticket::query()
             ->where('queue_id', $queue->id)

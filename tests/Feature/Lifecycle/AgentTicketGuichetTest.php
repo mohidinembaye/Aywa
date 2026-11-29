@@ -10,6 +10,7 @@ use App\Models\Queue;
 use App\Models\Service;
 use App\Models\Ticket;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\Repositories\TestTicketRepository;
 use Tests\TestCase;
@@ -19,16 +20,20 @@ class AgentTicketGuichetTest extends TestCase
     use RefreshDatabase;
 
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
+
     protected User $agent;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
         $this->app->bind(TicketRepositoryInterface::class, TestTicketRepository::class);
 
         $this->organization = Organization::factory()->create();

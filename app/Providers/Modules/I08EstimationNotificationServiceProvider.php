@@ -2,8 +2,22 @@
 
 namespace App\Providers\Modules;
 
+use App\Contracts\Repositories\NotificationPreferenceRepositoryInterface;
+use App\Contracts\Services\NotificationGatewayInterface;
 use App\Contracts\Services\QueueEstimationServiceInterface;
+use App\Contracts\Services\TicketAlertServiceInterface;
+use App\Events\TicketAbsent;
+use App\Events\TicketCalled;
+use App\Events\TicketCancelled;
+use App\Events\TicketCreated;
+use App\Events\TicketServed;
+use App\Listeners\Notifications\DispatchTicketCalledNotification;
+use App\Listeners\Notifications\TriggerQueueProgressiveAlerts;
+use App\Repositories\Eloquent\NotificationPreferenceRepository;
 use App\Services\Estimation\QueueEstimationService;
+use App\Services\Notifications\NotificationGatewayManager;
+use App\Services\Notifications\TicketAlertService;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class I08EstimationNotificationServiceProvider extends ServiceProvider
@@ -17,18 +31,18 @@ class I08EstimationNotificationServiceProvider extends ServiceProvider
         $this->app->singleton(QueueEstimationService::class, QueueEstimationService::class);
 
         $this->app->singleton(
-            \App\Contracts\Repositories\NotificationPreferenceRepositoryInterface::class,
-            \App\Repositories\Eloquent\NotificationPreferenceRepository::class
+            NotificationPreferenceRepositoryInterface::class,
+            NotificationPreferenceRepository::class
         );
 
         $this->app->singleton(
-            \App\Contracts\Services\NotificationGatewayInterface::class,
-            \App\Services\Notifications\NotificationGatewayManager::class
+            NotificationGatewayInterface::class,
+            NotificationGatewayManager::class
         );
 
         $this->app->singleton(
-            \App\Contracts\Services\TicketAlertServiceInterface::class,
-            \App\Services\Notifications\TicketAlertService::class
+            TicketAlertServiceInterface::class,
+            TicketAlertService::class
         );
     }
 
@@ -37,34 +51,34 @@ class I08EstimationNotificationServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Support\Facades\Event::listen(
-            \App\Events\TicketCalled::class,
-            \App\Listeners\Notifications\DispatchTicketCalledNotification::class
+        Event::listen(
+            TicketCalled::class,
+            DispatchTicketCalledNotification::class
         );
 
-        \Illuminate\Support\Facades\Event::listen(
-            \App\Events\TicketCalled::class,
-            \App\Listeners\Notifications\TriggerQueueProgressiveAlerts::class
+        Event::listen(
+            TicketCalled::class,
+            TriggerQueueProgressiveAlerts::class
         );
 
-        \Illuminate\Support\Facades\Event::listen(
-            \App\Events\TicketServed::class,
-            \App\Listeners\Notifications\TriggerQueueProgressiveAlerts::class
+        Event::listen(
+            TicketServed::class,
+            TriggerQueueProgressiveAlerts::class
         );
 
-        \Illuminate\Support\Facades\Event::listen(
-            \App\Events\TicketAbsent::class,
-            \App\Listeners\Notifications\TriggerQueueProgressiveAlerts::class
+        Event::listen(
+            TicketAbsent::class,
+            TriggerQueueProgressiveAlerts::class
         );
 
-        \Illuminate\Support\Facades\Event::listen(
-            \App\Events\TicketCancelled::class,
-            \App\Listeners\Notifications\TriggerQueueProgressiveAlerts::class
+        Event::listen(
+            TicketCancelled::class,
+            TriggerQueueProgressiveAlerts::class
         );
 
-        \Illuminate\Support\Facades\Event::listen(
-            \App\Events\TicketCreated::class,
-            \App\Listeners\Notifications\TriggerQueueProgressiveAlerts::class
+        Event::listen(
+            TicketCreated::class,
+            TriggerQueueProgressiveAlerts::class
         );
     }
 }

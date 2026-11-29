@@ -6,13 +6,13 @@
 
 namespace App\Http\Controllers\Agent;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Establishment;
 use App\Models\Queue;
 use App\Models\Service;
 use App\Models\Ticket;
 use App\Models\User;
-use App\Enums\UserRole;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,16 +34,16 @@ class AgentDashboardController extends Controller
         // Récupération des compteurs propres à l'organisation de l'agent
         $stats = [
             'establishments_count' => Establishment::where('organization_id', $orgId)->count(),
-            'services_count' => Service::whereHas('establishment', fn($q) => $q->where('organization_id', $orgId))->count(),
+            'services_count' => Service::whereHas('establishment', fn ($q) => $q->where('organization_id', $orgId))->count(),
             'hosts_count' => User::where('organization_id', $orgId)->where('role', UserRole::HOST)->count(),
             'agents_count' => User::where('organization_id', $orgId)->where('role', UserRole::AGENT)->count(),
-            'today_queues_count' => Queue::where('date', $today)->whereHas('service.establishment', fn($q) => $q->where('organization_id', $orgId))->count(),
-            'today_tickets_count' => Ticket::whereDate('created_at', $today)->whereHas('queue.service.establishment', fn($q) => $q->where('organization_id', $orgId))->count(),
+            'today_queues_count' => Queue::where('date', $today)->whereHas('service.establishment', fn ($q) => $q->where('organization_id', $orgId))->count(),
+            'today_tickets_count' => Ticket::whereDate('created_at', $today)->whereHas('queue.service.establishment', fn ($q) => $q->where('organization_id', $orgId))->count(),
         ];
 
         // Dernières files ouvertes aujourd'hui
         $todayQueues = Queue::where('date', $today)
-            ->whereHas('service.establishment', fn($q) => $q->where('organization_id', $orgId))
+            ->whereHas('service.establishment', fn ($q) => $q->where('organization_id', $orgId))
             ->with(['service.establishment', 'tickets'])
             ->get();
 

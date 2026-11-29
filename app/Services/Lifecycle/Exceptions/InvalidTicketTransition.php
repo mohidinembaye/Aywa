@@ -4,6 +4,4 @@ namespace App\Services\Lifecycle\Exceptions;
 
 use App\Exceptions\InvalidTicketTransitionException;
 
-class InvalidTicketTransition extends InvalidTicketTransitionException
-{
-}
+class InvalidTicketTransition extends InvalidTicketTransitionException {}

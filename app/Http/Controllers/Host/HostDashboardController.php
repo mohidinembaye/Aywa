@@ -8,8 +8,6 @@ namespace App\Http\Controllers\Host;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 /**
  * HostDashboardController - Point d'entrée de l'espace Hôte d'accueil.

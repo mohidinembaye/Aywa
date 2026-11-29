@@ -22,8 +22,8 @@ class TicketCheckInService implements TicketCheckInServiceInterface
      * Enregistre l'arrivée physique de l'usager par scan de son QR code ou saisie de son code de suivi.
      * ZÉRO requête query dans le service : délégation exclusive au Repository.
      *
-     * @param string $tokenOrCode Jeton QR code ou code de suivi unique
-     * @param User|null $operator Hôte ou agent effectuant le check-in
+     * @param  string  $tokenOrCode  Jeton QR code ou code de suivi unique
+     * @param  User|null  $operator  Hôte ou agent effectuant le check-in
      *
      * @throws HttpException 403 si le ticket n'appartient pas à l'organisation de l'opérateur
      */
@@ -40,7 +40,7 @@ class TicketCheckInService implements TicketCheckInServiceInterface
             return new TicketScanResultData(
                 success: false,
                 ticket: null,
-                message: "Ticket introuvable pour le code ou jeton fourni."
+                message: 'Ticket introuvable pour le code ou jeton fourni.'
             );
         }
 
@@ -72,7 +72,7 @@ class TicketCheckInService implements TicketCheckInServiceInterface
             return new TicketScanResultData(
                 success: true,
                 ticket: $ticket,
-                message: "Arrivée déjà enregistrée précédemment.",
+                message: 'Arrivée déjà enregistrée précédemment.',
                 alreadyCheckedIn: true
             );
         }
@@ -103,7 +103,7 @@ class TicketCheckInService implements TicketCheckInServiceInterface
             return new TicketScanResultData(
                 success: true,
                 ticket: $ticket,
-                message: "Arrivée validée avec succès. Présence confirmée sur site.",
+                message: 'Arrivée validée avec succès. Présence confirmée sur site.',
                 alreadyCheckedIn: false,
                 presenceConfirmed: $presenceConfirmed
             );
@@ -133,7 +133,7 @@ class TicketCheckInService implements TicketCheckInServiceInterface
         if (! $ticket) {
             return new TicketCheckInResult(
                 success: false,
-                message: "Ticket introuvable."
+                message: 'Ticket introuvable.'
             );
         }
 

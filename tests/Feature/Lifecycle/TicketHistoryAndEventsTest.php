@@ -26,10 +26,15 @@ class TicketHistoryAndEventsTest extends TestCase
     use RefreshDatabase;
 
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
+
     protected User $agent;
+
     protected TicketLifecycleService $lifecycleService;
 
     protected function setUp(): void

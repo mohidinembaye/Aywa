@@ -2,7 +2,6 @@
 
 namespace Tests\Unit\Estimation;
 
-use App\Contracts\Repositories\QueueRepositoryInterface;
 use App\Contracts\Repositories\TicketRepositoryInterface;
 use App\Enums\TicketStatus;
 use App\Models\Establishment;
@@ -21,9 +20,13 @@ class QueueEstimationServiceTest extends TestCase
     use RefreshDatabase;
 
     protected QueueEstimationService $estimationService;
+
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
 
     protected function setUp(): void
@@ -106,7 +109,7 @@ class QueueEstimationServiceTest extends TestCase
         for ($i = 1; $i <= 5; $i++) {
             Ticket::factory()->create([
                 'queue_id' => $this->queue->id,
-                'number' => 'S0' . $i,
+                'number' => 'S0'.$i,
                 'status' => TicketStatus::SERVED,
                 'joined_at' => Carbon::now('UTC')->subMinutes(60 + $i * 10),
                 'called_at' => Carbon::now('UTC')->subMinutes(50 + $i * 10),
@@ -167,7 +170,7 @@ class QueueEstimationServiceTest extends TestCase
         for ($i = 1; $i <= 4; $i++) {
             Ticket::factory()->create([
                 'queue_id' => $this->queue->id,
-                'number' => 'W0' . $i,
+                'number' => 'W0'.$i,
                 'status' => TicketStatus::WAITING,
                 'joined_at' => Carbon::now('UTC')->subMinutes(20 - $i),
             ]);
@@ -213,7 +216,7 @@ class QueueEstimationServiceTest extends TestCase
         for ($i = 1; $i <= 3; $i++) {
             Ticket::factory()->create([
                 'queue_id' => $this->queue->id,
-                'number' => 'N0' . $i,
+                'number' => 'N0'.$i,
                 'status' => TicketStatus::WAITING,
                 'joined_at' => Carbon::now('UTC')->subMinutes(15 - $i),
             ]);

@@ -20,8 +20,11 @@ class ApiTicketTest extends TestCase
     use RefreshDatabase;
 
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
 
     protected function setUp(): void

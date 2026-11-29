@@ -17,6 +17,7 @@ class TicketApiTest extends TestCase
     use RefreshDatabase;
 
     protected Service $service;
+
     protected Queue $queue;
 
     protected function setUp(): void

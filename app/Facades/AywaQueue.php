@@ -2,6 +2,7 @@
 
 namespace App\Facades;
 
+use App\Services\AywaQueueManager;
 use Illuminate\Support\Facades\Facade;
 
 /**
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Illuminate\Support\Collection getActiveTickets(string $queueId)
  * @method static \App\Models\Queue|null findQueue(string $id)
  *
- * @see \App\Services\AywaQueueManager
+ * @see AywaQueueManager
  */
 class AywaQueue extends Facade
 {

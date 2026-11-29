@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Route;
+
 /**
  * MenuRegistry - Point d'extension centralisé pour la navigation modulaire.
  *
@@ -21,8 +23,8 @@ class MenuRegistry
     /**
      * Enregistre un élément de menu dans une section donnée.
      *
-     * @param string $section Section cible ('host', 'agent', 'admin', 'public', etc.)
-     * @param array $item Définition de l'élément (key, label, url/route, icon, order, permission, etc.)
+     * @param  string  $section  Section cible ('host', 'agent', 'admin', 'public', etc.)
+     * @param  array  $item  Définition de l'élément (key, label, url/route, icon, order, permission, etc.)
      */
     public function register(string $section, array $item): void
     {
@@ -35,18 +37,15 @@ class MenuRegistry
 
     /**
      * Récupère tous les éléments d'une section, triés par 'order' croissant.
-     *
-     * @param string $section
-     * @return array
      */
     public function get(string $section): array
     {
         $sectionItems = array_values($this->items[$section] ?? []);
 
         foreach ($sectionItems as &$item) {
-            if (empty($item['url']) && !empty($item['route'])) {
+            if (empty($item['url']) && ! empty($item['route'])) {
                 try {
-                    $item['url'] = \Illuminate\Support\Facades\Route::has($item['route'])
+                    $item['url'] = Route::has($item['route'])
                         ? route($item['route'])
                         : $item['route'];
                 } catch (\Throwable) {
@@ -80,10 +79,6 @@ class MenuRegistry
 
     /**
      * Vérifie si un élément spécifique existe dans une section.
-     *
-     * @param string $section
-     * @param string $key
-     * @return bool
      */
     public function has(string $section, string $key): bool
     {

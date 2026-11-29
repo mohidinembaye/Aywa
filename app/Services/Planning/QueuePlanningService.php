@@ -26,10 +26,10 @@ class QueuePlanningService
         return QueuePlan::whereHas('service.establishment', function ($q) use ($organizationId) {
             $q->where('organization_id', $organizationId);
         })
-        ->with(['service.establishment'])
-        ->orderBy('day_of_week')
-        ->orderBy('opens_at')
-        ->get();
+            ->with(['service.establishment'])
+            ->orderBy('day_of_week')
+            ->orderBy('opens_at')
+            ->get();
     }
 
     /**
@@ -119,14 +119,14 @@ class QueuePlanningService
             ]
         );
 
-        if (!$queue->wasRecentlyCreated) {
+        if (! $queue->wasRecentlyCreated) {
             $queue->update([
                 'status' => $status,
             ]);
         }
 
         // Création des paramètres par défaut s'ils n'existent pas
-        if (!$queue->settings) {
+        if (! $queue->settings) {
             QueueSetting::create([
                 'queue_id' => $queue->id,
                 'presence_grace_period_seconds' => 300,

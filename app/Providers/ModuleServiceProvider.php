@@ -26,7 +26,7 @@ class ModuleServiceProvider extends ServiceProvider
     {
         // Enregistrement du registre de menus en singleton
         $this->app->singleton(MenuRegistry::class, function () {
-            return new MenuRegistry();
+            return new MenuRegistry;
         });
 
         // Découverte automatique des ServiceProviders modulaires
@@ -49,7 +49,7 @@ class ModuleServiceProvider extends ServiceProvider
     {
         $modulesProviderPath = app_path('Providers/Modules');
 
-        if (!File::isDirectory($modulesProviderPath)) {
+        if (! File::isDirectory($modulesProviderPath)) {
             return;
         }
 
@@ -60,7 +60,7 @@ class ModuleServiceProvider extends ServiceProvider
                 continue;
             }
 
-            $class = 'App\\Providers\\Modules\\' . $file->getFilenameWithoutExtension();
+            $class = 'App\\Providers\\Modules\\'.$file->getFilenameWithoutExtension();
 
             if (class_exists($class)) {
                 $this->app->register($class);
@@ -75,7 +75,7 @@ class ModuleServiceProvider extends ServiceProvider
     {
         $modulesRoutePath = base_path('routes/modules');
 
-        if (!File::isDirectory($modulesRoutePath)) {
+        if (! File::isDirectory($modulesRoutePath)) {
             return;
         }
 

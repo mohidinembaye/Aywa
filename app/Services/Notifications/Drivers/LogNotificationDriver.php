@@ -15,7 +15,7 @@ class LogNotificationDriver implements NotificationDriverInterface
     public function send(Ticket $ticket, string $destination, string $type, array $payload = []): bool
     {
         Log::info(sprintf(
-            "[LogNotificationDriver] Notification type [%s] simulée pour le ticket [%s] (%s) vers [%s]",
+            '[LogNotificationDriver] Notification type [%s] simulée pour le ticket [%s] (%s) vers [%s]',
             $type,
             $ticket->number,
             $ticket->tracking_code,

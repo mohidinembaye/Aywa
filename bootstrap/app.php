@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\EnsureSameOrganization;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,8 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // [AJOUT I4] Définition des alias de middleware pour le contrôle d'accès et l'isolation organisationnelle
         $middleware->alias([
-            'role' => \App\Http\Middleware\EnsureRole::class,
-            'same.org' => \App\Http\Middleware\EnsureSameOrganization::class,
+            'role' => EnsureRole::class,
+            'same.org' => EnsureSameOrganization::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -12,8 +12,6 @@ class TriggerQueueProgressiveAlerts
 
     /**
      * Handle queue progression events (called, served, absent, cancelled, created).
-     *
-     * @param object $event
      */
     public function handle(object $event): void
     {

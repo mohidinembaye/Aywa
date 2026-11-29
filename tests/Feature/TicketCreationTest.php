@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Data\CreateTicketData;
-use App\Enums\NotificationChannel;
 use App\Enums\TicketSource;
 use App\Enums\TicketStatus;
 use App\Enums\UserRole;
@@ -23,14 +22,23 @@ class TicketCreationTest extends TestCase
     use RefreshDatabase;
 
     protected Organization $orgA;
+
     protected Organization $orgB;
+
     protected Establishment $estA;
+
     protected Establishment $estB;
+
     protected Service $serviceA;
+
     protected Service $serviceB;
+
     protected Queue $queueA;
+
     protected Queue $queueB;
+
     protected User $hostA;
+
     protected User $hostB;
 
     protected function setUp(): void
@@ -245,7 +253,7 @@ class TicketCreationTest extends TestCase
 
         $this->assertNotEmpty($ticket->tracking_code);
         $this->assertStringStartsWith('AYWA-', $ticket->tracking_code);
-        
+
         // Règle 6 : Interdiction de déduire simplement le code du numéro (ex: A1 -> AYWA-A1)
         $this->assertFalse(
             str_contains($ticket->tracking_code, $ticket->number),

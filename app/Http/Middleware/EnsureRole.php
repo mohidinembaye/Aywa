@@ -26,10 +26,9 @@ class EnsureRole
     /**
      * Traite la requête entrante et vérifie que l'utilisateur possède l'un des rôles autorisés.
      *
-     * @param Request $request La requête HTTP en cours d'examen
-     * @param Closure $next Le gestionnaire suivant dans la chaîne de middlewares
-     * @param string ...$roles Liste des rôles autorisés ('admin', 'agent', 'host')
-     * @return Response
+     * @param  Request  $request  La requête HTTP en cours d'examen
+     * @param  Closure  $next  Le gestionnaire suivant dans la chaîne de middlewares
+     * @param  string  ...$roles  Liste des rôles autorisés ('admin', 'agent', 'host')
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
@@ -37,7 +36,7 @@ class EnsureRole
         $user = $request->user();
 
         // Si l'utilisateur n'est pas connecté, lever une erreur 401 ou rediriger vers la page de login
-        if (!$user) {
+        if (! $user) {
             // Pour les appels d'API ou les requêtes AJAX attendant du JSON : réponse 401 claire
             if ($request->expectsJson() || $request->is('api/*')) {
                 abort(401, 'Non authentifié. Veuillez vous connecter pour accéder à cette ressource.');
@@ -48,7 +47,7 @@ class EnsureRole
         }
 
         // 2. Vérification que le compte utilisateur est bien actif
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             // Déconnexion de la session courante si le compte a été désactivé
             Auth::guard('web')->logout();
 
@@ -67,7 +66,7 @@ class EnsureRole
             : (string) $user->role;
 
         // 4. Contrôle de correspondance avec la liste des rôles permis
-        if (!in_array($userRoleValue, $roles, true)) {
+        if (! in_array($userRoleValue, $roles, true)) {
             // Si le rôle ne figure pas parmi les rôles autorisés pour cette route : 403 Forbidden immédiat
             abort(403, "Accès interdit : votre rôle '{$userRoleValue}' ne vous autorise pas à accéder à cet espace.");
         }

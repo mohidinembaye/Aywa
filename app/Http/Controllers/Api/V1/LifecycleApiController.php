@@ -33,7 +33,7 @@ class LifecycleApiController extends Controller
         if (! $ticket) {
             return response()->json([
                 'status' => 'empty',
-                'message' => "Aucun ticket en attente dans la file.",
+                'message' => 'Aucun ticket en attente dans la file.',
             ], 200);
         }
 

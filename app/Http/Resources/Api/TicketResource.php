@@ -59,7 +59,7 @@ class TicketResource extends JsonResource
             'position' => $position,
             'waiting_ahead_count' => $waitingAheadCount,
             'estimated_wait_minutes' => $estimatedWaitMinutes,
-            'tracking_url' => url('/tickets/' . $this->tracking_code),
+            'tracking_url' => url('/tickets/'.$this->tracking_code),
         ];
     }
 }

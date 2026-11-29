@@ -22,15 +22,18 @@ class TicketServiceTest extends TestCase
     use RefreshDatabase;
 
     protected FakeTicketRepository $fakeRepo;
+
     protected TicketService $service;
+
     protected Service $serviceModel;
+
     protected Queue $queueModel;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->fakeRepo = new FakeTicketRepository();
+        $this->fakeRepo = new FakeTicketRepository;
         $this->service = new TicketService($this->fakeRepo);
 
         $org = Organization::create([

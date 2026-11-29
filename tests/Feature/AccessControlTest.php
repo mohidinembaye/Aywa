@@ -11,7 +11,6 @@ use App\Enums\TicketStatus;
 use App\Enums\UserRole;
 use App\Models\Establishment;
 use App\Models\Organization;
-use App\Models\PersonalAccessToken;
 use App\Models\Queue;
 use App\Models\QueuePlan;
 use App\Models\Service;
@@ -30,17 +29,29 @@ class AccessControlTest extends TestCase
     use RefreshDatabase;
 
     protected Organization $orgA;
+
     protected Organization $orgB;
+
     protected Establishment $estA;
+
     protected Establishment $estB;
+
     protected Service $serviceA;
+
     protected Service $serviceB;
+
     protected Queue $queueA;
+
     protected Queue $queueB;
+
     protected User $adminUser;
+
     protected User $agentA;
+
     protected User $agentB;
+
     protected User $hostA;
+
     protected User $hostB;
 
     protected function setUp(): void
@@ -280,7 +291,7 @@ class AccessControlTest extends TestCase
 
         // 3. Avec jeton expiré
         $tokenResult = $this->agentA->createToken('test-expire', ['*'], now()->subHour());
-        $responseExpired = $this->withHeader('Authorization', 'Bearer ' . $tokenResult->plainTextToken)
+        $responseExpired = $this->withHeader('Authorization', 'Bearer '.$tokenResult->plainTextToken)
             ->getJson(route('api.v1.auth.user'));
         $responseExpired->assertStatus(401);
     }
@@ -292,7 +303,7 @@ class AccessControlTest extends TestCase
     {
         $tokenResult = $this->agentA->createToken('temp-token');
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $tokenResult->plainTextToken)
+        $response = $this->withHeader('Authorization', 'Bearer '.$tokenResult->plainTextToken)
             ->postJson(route('api.v1.auth.logout'));
 
         $response->assertStatus(200);
@@ -390,7 +401,7 @@ class AccessControlTest extends TestCase
         $ticket = Ticket::create([
             'queue_id' => $this->queueA->id,
             'number' => 'C01',
-            'tracking_code' => 'AYWA-C01-' . Str::random(4),
+            'tracking_code' => 'AYWA-C01-'.Str::random(4),
             'source' => TicketSource::ONLINE,
             'status' => TicketStatus::WAITING,
             'joined_at' => now(),
@@ -426,7 +437,7 @@ class AccessControlTest extends TestCase
         $ticketA = Ticket::create([
             'queue_id' => $this->queueA->id,
             'number' => 'C02',
-            'tracking_code' => 'AYWA-C02-' . Str::random(4),
+            'tracking_code' => 'AYWA-C02-'.Str::random(4),
             'source' => TicketSource::ONLINE,
             'status' => TicketStatus::WAITING,
             'joined_at' => now(),
@@ -436,7 +447,7 @@ class AccessControlTest extends TestCase
         $ticketB = Ticket::create([
             'queue_id' => $this->queueB->id,
             'number' => 'M01',
-            'tracking_code' => 'AYWA-M01-' . Str::random(4),
+            'tracking_code' => 'AYWA-M01-'.Str::random(4),
             'source' => TicketSource::ONLINE,
             'status' => TicketStatus::WAITING,
             'joined_at' => now(),
@@ -479,7 +490,7 @@ class AccessControlTest extends TestCase
         $ticketA = Ticket::create([
             'queue_id' => $this->queueA->id,
             'number' => 'C99',
-            'tracking_code' => 'AYWA-C99-' . Str::random(4),
+            'tracking_code' => 'AYWA-C99-'.Str::random(4),
             'source' => TicketSource::ONLINE,
             'status' => TicketStatus::WAITING,
             'joined_at' => now(),

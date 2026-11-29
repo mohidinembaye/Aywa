@@ -20,9 +20,10 @@ class AuthService
     /**
      * Tente la connexion Web d'un utilisateur par session.
      *
-     * @param array{email: string, password: string} $credentials Identifiants
-     * @param bool $remember Conserver la session
+     * @param  array{email: string, password: string}  $credentials  Identifiants
+     * @param  bool  $remember  Conserver la session
      * @return User Utilisateur authentifié
+     *
      * @throws ValidationException
      */
     public function attemptWebLogin(array $credentials, bool $remember = false): User
@@ -31,14 +32,14 @@ class AuthService
         $user = User::where('email', $credentials['email'])->first();
 
         // 2. Vérification de l'existence et concordance du mot de passe
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => 'Ces identifiants ne correspondent à aucun compte enregistré.',
             ]);
         }
 
         // 3. Vérification du statut actif du compte
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             throw ValidationException::withMessages([
                 'email' => 'Votre compte est désactivé. Veuillez contacter votre administrateur.',
             ]);
@@ -53,10 +54,8 @@ class AuthService
     /**
      * Tente la connexion API et émet un jeton Bearer (Sanctum).
      *
-     * @param string $email
-     * @param string $password
-     * @param string|null $deviceName
      * @return array{user: User, token: string}
+     *
      * @throws ValidationException
      */
     public function attemptApiLogin(string $email, string $password, ?string $deviceName = null): array
@@ -64,12 +63,12 @@ class AuthService
         $user = User::where('email', $email)->first();
 
         // Si l'utilisateur n'existe pas ou le mot de passe est invalide
-        if (!$user || !Hash::check($password, $user->password)) {
+        if (! $user || ! Hash::check($password, $user->password)) {
             abort(401, 'Identifiants invalides.');
         }
 
         // Si le compte est désactivé
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             abort(403, 'Compte désactivé.');
         }
 

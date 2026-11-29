@@ -54,7 +54,7 @@ class QueueSettingsService
         return QueueSetting::whereHas('queue.service.establishment', function ($q) use ($organizationId) {
             $q->where('organization_id', $organizationId);
         })
-        ->with('queue.service.establishment')
-        ->get();
+            ->with('queue.service.establishment')
+            ->get();
     }
 }

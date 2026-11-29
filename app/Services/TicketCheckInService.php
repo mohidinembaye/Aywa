@@ -60,7 +60,7 @@ class TicketCheckInService implements TicketCheckInServiceInterface
      */
     protected function processCheckIn(?Ticket $ticket, string $hostUserId): TicketCheckInResult
     {
-        if (!$ticket) {
+        if (! $ticket) {
             return new TicketCheckInResult(
                 success: false,
                 message: 'Ticket introuvable.',
@@ -132,7 +132,7 @@ class TicketCheckInService implements TicketCheckInServiceInterface
             $segments = explode('/', trim($path, '/'));
             $lastSegment = end($segments);
 
-            if (!empty($lastSegment)) {
+            if (! empty($lastSegment)) {
                 return $lastSegment;
             }
         }

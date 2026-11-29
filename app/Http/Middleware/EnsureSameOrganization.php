@@ -28,9 +28,8 @@ class EnsureSameOrganization
     /**
      * Intercepte la requête et valide la concordance d'organisation pour chaque paramètre d'URL.
      *
-     * @param Request $request La requête HTTP entrante
-     * @param Closure $next Le gestionnaire suivant
-     * @return Response
+     * @param  Request  $request  La requête HTTP entrante
+     * @param  Closure  $next  Le gestionnaire suivant
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -38,7 +37,7 @@ class EnsureSameOrganization
         $user = $request->user();
 
         // Si aucun utilisateur n'est authentifié, retour d'une 401
-        if (!$user) {
+        if (! $user) {
             abort(401, 'Non authentifié. Veuillez vous connecter pour continuer.');
         }
 

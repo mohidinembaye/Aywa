@@ -26,9 +26,8 @@ class SendTicketNotificationJob implements ShouldQueue
     public array $backoff = [10, 30, 60];
 
     /**
-     * @param string $ticketId
-     * @param string $thresholdKey 'approaching', 'preparing', 'imminent', 'called'
-     * @param array $data Contextual information (position, estimated_wait_minutes, counter_name, etc.)
+     * @param  string  $thresholdKey  'approaching', 'preparing', 'imminent', 'called'
+     * @param  array  $data  Contextual information (position, estimated_wait_minutes, counter_name, etc.)
      */
     public function __construct(
         public string $ticketId,
@@ -46,10 +45,11 @@ class SendTicketNotificationJob implements ShouldQueue
         $ticket = $ticketRepository->findById($this->ticketId);
 
         if (! $ticket) {
-            Log::warning("SendTicketNotificationJob: Ticket introuvable", [
+            Log::warning('SendTicketNotificationJob: Ticket introuvable', [
                 'ticket_id' => $this->ticketId,
                 'threshold' => $this->thresholdKey,
             ]);
+
             return;
         }
 

@@ -24,7 +24,7 @@ class QrCodeService implements QrCodeServiceInterface
     {
         $renderer = new ImageRenderer(
             new RendererStyle($size),
-            new SvgImageBackEnd()
+            new SvgImageBackEnd
         );
 
         $writer = new Writer($renderer);
@@ -48,7 +48,7 @@ class QrCodeService implements QrCodeServiceInterface
     {
         $path = sprintf('qrcodes/%s.svg', $ticket->tracking_code);
 
-        if (!$this->storageService->exists($path, $disk)) {
+        if (! $this->storageService->exists($path, $disk)) {
             $svg = $this->generateForTicket($ticket);
             $this->storageService->put($path, $svg, $disk);
         }

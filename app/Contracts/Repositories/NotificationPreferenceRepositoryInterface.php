@@ -19,8 +19,7 @@ interface NotificationPreferenceRepositoryInterface
     /**
      * Marque un seuil ou statut comme ayant déjà été notifié (anti-doublon / idempotence).
      *
-     * @param string $ticketId
-     * @param string $thresholdKey 'approaching', 'preparing', 'imminent', 'called'
+     * @param  string  $thresholdKey  'approaching', 'preparing', 'imminent', 'called'
      */
     public function markNotified(string $ticketId, string $thresholdKey): void;
 }

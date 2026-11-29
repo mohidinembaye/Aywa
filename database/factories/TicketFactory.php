@@ -20,10 +20,11 @@ class TicketFactory extends Factory
         static $sequence = 100;
         $sequence++;
         $num = $sequence;
+
         return [
             'queue_id' => Queue::factory(),
-            'number' => 'A' . $num,
-            'tracking_code' => 'AYWA-A' . $num . '-' . strtoupper(Str::random(6)),
+            'number' => 'A'.$num,
+            'tracking_code' => 'AYWA-A'.$num.'-'.strtoupper(Str::random(6)),
             'source' => fake()->randomElement([TicketSource::ONLINE, TicketSource::ONSITE]),
             'status' => TicketStatus::WAITING,
             'joined_at' => Carbon::now('UTC'),

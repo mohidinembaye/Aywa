@@ -3,7 +3,7 @@
 namespace App\Http\Resources\Api;
 
 use App\Models\Queue;
-use App\Models\Ticket;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -31,7 +31,7 @@ class QueueResource extends JsonResource
             'service_name' => $service?->name,
             'establishment_name' => $establishment?->name,
             'organization_name' => $organization?->name,
-            'date' => $this->date instanceof \Carbon\CarbonInterface ? $this->date->format('Y-m-d') : (string) $this->date,
+            'date' => $this->date instanceof CarbonInterface ? $this->date->format('Y-m-d') : (string) $this->date,
             'status' => $this->status,
             'is_open' => $this->isOpen(),
             'opened_at' => $this->opened_at?->toIso8601String(),

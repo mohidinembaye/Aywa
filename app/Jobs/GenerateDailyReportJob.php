@@ -18,6 +18,7 @@ class GenerateDailyReportJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 3;
+
     public array $backoff = [10, 60, 300];
 
     public function __construct(
@@ -50,7 +51,7 @@ class GenerateDailyReportJob implements ShouldQueue
             ];
         }
 
-        Log::info("GenerateDailyReportJob: Rapport généré pour {$date} sur " . count($report) . " file(s).", [
+        Log::info("GenerateDailyReportJob: Rapport généré pour {$date} sur ".count($report).' file(s).', [
             'date' => $date,
             'queues_count' => count($report),
         ]);

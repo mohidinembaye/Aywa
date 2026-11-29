@@ -29,7 +29,7 @@ class TicketCheckInController extends Controller
             ? $checkInService->checkIn($code, (string) $hostUserId)
             : $checkInService->checkInByTrackingCode($code, (string) $hostUserId);
 
-        if (!$result->success) {
+        if (! $result->success) {
             $status = $result->ticket ? 422 : 404;
 
             return response()->json([
@@ -63,7 +63,7 @@ class TicketCheckInController extends Controller
     ): JsonResponse {
         $ticket = $ticketService->findTicket($identifier);
 
-        if (!$ticket) {
+        if (! $ticket) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Ticket introuvable.',

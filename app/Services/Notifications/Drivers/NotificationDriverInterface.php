@@ -14,11 +14,9 @@ interface NotificationDriverInterface
     /**
      * Envoie la notification vers la destination fournie.
      *
-     * @param Ticket $ticket
-     * @param string $destination Numéro de téléphone ou e-mail
-     * @param string $type Type d'alerte ('created', 'approaching', 'preparing', 'imminent', 'called')
-     * @param array $payload Données additionnelles (position, délai estimé, etc.)
-     * @return bool
+     * @param  string  $destination  Numéro de téléphone ou e-mail
+     * @param  string  $type  Type d'alerte ('created', 'approaching', 'preparing', 'imminent', 'called')
+     * @param  array  $payload  Données additionnelles (position, délai estimé, etc.)
      */
     public function send(Ticket $ticket, string $destination, string $type, array $payload = []): bool;
 }

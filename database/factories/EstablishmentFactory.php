@@ -14,11 +14,12 @@ class EstablishmentFactory extends Factory
 {
     public function definition(): array
     {
-        $name = fake()->city() . ' Agence Principale';
+        $name = fake()->city().' Agence Principale';
+
         return [
             'organization_id' => Organization::factory(),
             'name' => $name,
-            'slug' => Str::slug($name) . '-' . Str::random(4),
+            'slug' => Str::slug($name).'-'.Str::random(4),
             'city' => 'Dakar',
             'address' => fake()->streetAddress(),
             'phone' => '+221 33 821 00 00',

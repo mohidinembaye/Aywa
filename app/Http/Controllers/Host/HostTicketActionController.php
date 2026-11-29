@@ -103,11 +103,11 @@ class HostTicketActionController extends Controller
         if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json([
                 'status' => 'success',
-                'message' => 'Présence validée avec succès pour le ticket ' . $ticket->number,
+                'message' => 'Présence validée avec succès pour le ticket '.$ticket->number,
                 'ticket' => $ticket,
             ], 200);
         }
 
-        return back()->with('success', 'Présence validée pour le ticket ' . $ticket->number);
+        return back()->with('success', 'Présence validée pour le ticket '.$ticket->number);
     }
 }

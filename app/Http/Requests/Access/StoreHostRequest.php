@@ -24,7 +24,7 @@ class StoreHostRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
@@ -34,7 +34,7 @@ class StoreHostRequest extends FormRequest
         }
 
         // Seul un agent de l'organisation peut créer un hôte
-        if (!$user->isAgent()) {
+        if (! $user->isAgent()) {
             return false;
         }
 
@@ -42,7 +42,7 @@ class StoreHostRequest extends FormRequest
         $establishmentId = $this->input('establishment_id');
         if ($establishmentId) {
             $establishment = Establishment::find($establishmentId);
-            if (!$establishment || (string) $establishment->organization_id !== (string) $user->organization_id) {
+            if (! $establishment || (string) $establishment->organization_id !== (string) $user->organization_id) {
                 // Refus catégorique si l'établissement est externe ou inexistant (renvoie 403)
                 return false;
             }

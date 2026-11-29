@@ -7,7 +7,6 @@
 namespace App\Http\Controllers\Host;
 
 use App\Http\Controllers\Controller;
-use App\Models\Queue;
 use App\Services\Planning\QueuePlanningService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;

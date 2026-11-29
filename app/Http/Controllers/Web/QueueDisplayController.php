@@ -19,7 +19,7 @@ class QueueDisplayController extends Controller
     {
         $queueModel = AywaQueue::findQueue($queue);
 
-        if (!$queueModel) {
+        if (! $queueModel) {
             abort(404, 'File d\'attente introuvable.');
         }
 

@@ -10,7 +10,6 @@ use App\Enums\TicketStatus;
 use App\Events\TicketAbsent;
 use App\Events\TicketCalled;
 use App\Events\TicketCancelled;
-use App\Events\TicketCheckedIn;
 use App\Events\TicketCreated;
 use App\Events\TicketServed;
 use App\Events\TicketServing;
@@ -49,14 +48,14 @@ class TicketService
     {
         // 1. Vérification de l'existence du service
         $service = Service::find($input->serviceId);
-        if (!$service) {
+        if (! $service) {
             throw ValidationException::withMessages([
                 'service_id' => 'Le service demandé est introuvable.',
             ]);
         }
 
         // 2. Vérification que le service est actif
-        if (!$service->is_active) {
+        if (! $service->is_active) {
             throw ValidationException::withMessages([
                 'service_id' => 'Le service sélectionné est actuellement inactif.',
             ]);
@@ -69,7 +68,7 @@ class TicketService
             ->first();
 
         // 4. Vérification que la file est ouverte
-        if (!$queue || !$queue->isOpen()) {
+        if (! $queue || ! $queue->isOpen()) {
             throw ValidationException::withMessages([
                 'queue' => 'La file d\'attente pour ce service est actuellement fermée.',
             ]);
@@ -100,15 +99,15 @@ class TicketService
     {
         $queue = $this->queueRepository->findById($data->queueId);
 
-        if (!$queue) {
+        if (! $queue) {
             throw new DomainException('La file d\'attente demandée est introuvable.');
         }
 
-        if (!$queue->isOpen()) {
+        if (! $queue->isOpen()) {
             throw new DomainException('La file d\'attente est actuellement fermée ou suspendue.');
         }
 
-        if ($queue->service && !$queue->service->is_active) {
+        if ($queue->service && ! $queue->service->is_active) {
             throw new DomainException('Le service associé à cette file d\'attente est inactif.');
         }
 
@@ -146,7 +145,7 @@ class TicketService
     {
         $ticket = $this->ticketRepository->findByTrackingCode($trackingCode);
 
-        if (!$ticket) {
+        if (! $ticket) {
             throw ValidationException::withMessages([
                 'tracking_code' => 'Aucun ticket trouvé pour ce code de suivi.',
             ]);
@@ -242,11 +241,11 @@ class TicketService
     public function callNext(string $queueId, ?string $agentUserId = null): ?Ticket
     {
         $nextTicket = $this->ticketRepository->getNextWaitingTicket($queueId);
-        if (!$nextTicket) {
+        if (! $nextTicket) {
             return null;
         }
 
-        if (!$nextTicket->status->canTransitionTo(TicketStatus::CALLED)) {
+        if (! $nextTicket->status->canTransitionTo(TicketStatus::CALLED)) {
             throw new DomainException('Transition vers l\'état CALLED non autorisée pour ce ticket.');
         }
 
@@ -262,7 +261,7 @@ class TicketService
      */
     public function serve(Ticket $ticket, ?string $agentUserId = null): Ticket
     {
-        if (!$ticket->status->canTransitionTo(TicketStatus::SERVING)) {
+        if (! $ticket->status->canTransitionTo(TicketStatus::SERVING)) {
             throw new DomainException('Transition vers l\'état SERVING non autorisée depuis le statut actuel.');
         }
 
@@ -278,7 +277,7 @@ class TicketService
      */
     public function complete(Ticket $ticket, ?string $agentUserId = null): Ticket
     {
-        if (!$ticket->status->canTransitionTo(TicketStatus::SERVED)) {
+        if (! $ticket->status->canTransitionTo(TicketStatus::SERVED)) {
             throw new DomainException('Transition vers l\'état SERVED non autorisée depuis le statut actuel.');
         }
 
@@ -294,7 +293,7 @@ class TicketService
      */
     public function markAbsent(Ticket $ticket, ?string $agentUserId = null, ?string $reason = null): Ticket
     {
-        if (!$ticket->status->canTransitionTo(TicketStatus::ABSENT)) {
+        if (! $ticket->status->canTransitionTo(TicketStatus::ABSENT)) {
             throw new DomainException('Transition vers l\'état ABSENT non autorisée depuis le statut actuel.');
         }
 

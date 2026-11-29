@@ -23,9 +23,9 @@ class ServiceManagementService
         return Service::whereHas('establishment', function ($q) use ($organizationId) {
             $q->where('organization_id', $organizationId);
         })
-        ->with('establishment')
-        ->orderBy('name')
-        ->get();
+            ->with('establishment')
+            ->orderBy('name')
+            ->get();
     }
 
     /**
@@ -44,7 +44,7 @@ class ServiceManagementService
         $slug = Str::slug($data['name']);
         $count = Service::where('slug', $slug)->count();
         if ($count > 0) {
-            $slug .= '-' . Str::random(4);
+            $slug .= '-'.Str::random(4);
         }
 
         return Service::create([

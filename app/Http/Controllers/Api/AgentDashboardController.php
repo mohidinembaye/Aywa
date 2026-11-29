@@ -23,7 +23,7 @@ class AgentDashboardController extends Controller
     {
         $data = $queueService->getAgentDashboardData($queueId);
 
-        if (!$data) {
+        if (! $data) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'File d\'attente introuvable.',
@@ -56,7 +56,7 @@ class AgentDashboardController extends Controller
             ], 422);
         }
 
-        if (!$ticket) {
+        if (! $ticket) {
             return response()->json([
                 'status' => 'success',
                 'message' => 'Aucun ticket en attente dans cette file.',
@@ -74,7 +74,7 @@ class AgentDashboardController extends Controller
     {
         $ticket = $ticketService->findTicket($ticketId);
 
-        if (!$ticket) {
+        if (! $ticket) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Ticket introuvable.',
@@ -100,7 +100,7 @@ class AgentDashboardController extends Controller
     {
         $ticket = $ticketService->findTicket($ticketId);
 
-        if (!$ticket) {
+        if (! $ticket) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Ticket introuvable.',
@@ -126,7 +126,7 @@ class AgentDashboardController extends Controller
     {
         $ticket = $ticketService->findTicket($ticketId);
 
-        if (!$ticket) {
+        if (! $ticket) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Ticket introuvable.',

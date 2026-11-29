@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Lifecycle;
 
-use App\Contracts\Repositories\QueueRepositoryInterface;
 use App\Contracts\Repositories\TicketRepositoryInterface;
 use App\Enums\TicketStatus;
 use App\Models\Establishment;
@@ -10,6 +9,7 @@ use App\Models\Organization;
 use App\Models\Queue;
 use App\Models\Service;
 use App\Models\Ticket;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\Repositories\TestTicketRepository;
 use Tests\TestCase;
@@ -19,15 +19,18 @@ class UserPresenceScreensTest extends TestCase
     use RefreshDatabase;
 
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
 
         $this->app->bind(TicketRepositoryInterface::class, TestTicketRepository::class);
 

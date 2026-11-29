@@ -26,12 +26,13 @@ class FakeQueueRepository implements QueueRepositoryInterface
                 return $queue;
             }
         }
+
         return null;
     }
 
     public function createForService(string $serviceId, string $date): Queue
     {
-        $queue = new Queue();
+        $queue = new Queue;
         $queue->id = (string) Str::uuid();
         $queue->service_id = $serviceId;
         $queue->date = Carbon::parse($date);
@@ -39,6 +40,7 @@ class FakeQueueRepository implements QueueRepositoryInterface
         $queue->opened_at = Carbon::now('UTC');
 
         $this->queues[$queue->id] = $queue;
+
         return $queue;
     }
 
@@ -47,6 +49,7 @@ class FakeQueueRepository implements QueueRepositoryInterface
         return collect($this->queues)
             ->filter(function (Queue $q) use ($date) {
                 $qDate = $q->date instanceof Carbon ? $q->date->format('Y-m-d') : (string) $q->date;
+
                 return $qDate === $date && $q->status === 'open';
             })
             ->values();
@@ -61,9 +64,11 @@ class FakeQueueRepository implements QueueRepositoryInterface
     {
         return $default;
     }
+
     public function getServiceDefaultDurationMinutes(string $queueId, int $default = 15): int
     {
         $queue = $this->findById($queueId);
+
         return (int) ($queue?->service?->default_duration_minutes ?? $default);
     }
 
@@ -82,6 +87,7 @@ class FakeQueueRepository implements QueueRepositoryInterface
                 $count++;
             }
         }
+
         return $count;
     }
 
@@ -95,6 +101,7 @@ class FakeQueueRepository implements QueueRepositoryInterface
                 $count++;
             }
         }
+
         return $count;
     }
 
@@ -103,10 +110,10 @@ class FakeQueueRepository implements QueueRepositoryInterface
         $existing = $this->findForServiceAndDate($serviceId, $date);
         if ($existing) {
             $existing->status = 'open';
+
             return $existing;
         }
 
         return $this->createForService($serviceId, $date);
     }
 }
-

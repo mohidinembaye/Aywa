@@ -42,9 +42,8 @@ class HostManagementService
     /**
      * Crée un nouveau compte Hôte pour l'organisation de l'agent créateur.
      *
-     * @param User $creator Agent créateur
-     * @param array $data Données validées (name, email, password, establishment_id)
-     * @return User
+     * @param  User  $creator  Agent créateur
+     * @param  array  $data  Données validées (name, email, password, establishment_id)
      */
     public function createHost(User $creator, array $data): User
     {
@@ -73,7 +72,7 @@ class HostManagementService
             'establishment_id' => $data['establishment_id'] ?? $host->establishment_id,
         ];
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $updateData['password'] = Hash::make($data['password']);
         }
 
@@ -92,7 +91,7 @@ class HostManagementService
     public function toggleHostActive(User $host): User
     {
         $host->update([
-            'is_active' => !$host->is_active,
+            'is_active' => ! $host->is_active,
         ]);
 
         return $host;

@@ -23,8 +23,8 @@ class OpenDailyQueuesCommand extends Command
 
     public function handle(QueueRepositoryInterface $queueRepository): int
     {
-        $date = $this->option('date') 
-            ? Carbon::parse($this->option('date'))->toDateString() 
+        $date = $this->option('date')
+            ? Carbon::parse($this->option('date'))->toDateString()
             : Carbon::today('UTC')->toDateString();
 
         $this->info("=== AYWA : Ouverture automatique des files d'attente pour le {$date} ===");
@@ -32,6 +32,7 @@ class OpenDailyQueuesCommand extends Command
         if ($this->option('async')) {
             OpenDailyQueuesJob::dispatch($date);
             $this->info("Job OpenDailyQueuesJob distribué dans la file d'attente pour le {$date}.");
+
             return Command::SUCCESS;
         }
 
@@ -54,6 +55,7 @@ class OpenDailyQueuesCommand extends Command
                 $todayPlan = $plans->first(fn ($p) => (int) $p->day_of_week === $dayOfWeek && $p->is_active);
                 if (! $todayPlan) {
                     $skipped++;
+
                     continue;
                 }
             }

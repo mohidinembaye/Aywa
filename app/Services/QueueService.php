@@ -36,7 +36,7 @@ class QueueService
     public function getSnapshot(string $queueId): ?QueueSnapshotData
     {
         $queue = $this->findById($queueId);
-        if (!$queue) {
+        if (! $queue) {
             return null;
         }
 
@@ -46,9 +46,9 @@ class QueueService
         // Délégation exclusive au contrat TicketRepositoryInterface
         $activeTickets = $this->ticketRepository->getActiveTicketsForQueue($queueId);
 
-        $waitingTickets = $activeTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::WAITING)->values();
-        $currentlyCalled = $activeTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::CALLED)->sortByDesc('called_at')->first();
-        $currentlyServing = $activeTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::SERVING)->sortByDesc('serving_at')->first();
+        $waitingTickets = $activeTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::WAITING)->values();
+        $currentlyCalled = $activeTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::CALLED)->sortByDesc('called_at')->first();
+        $currentlyServing = $activeTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::SERVING)->sortByDesc('serving_at')->first();
 
         $durationPerTicket = $service?->default_duration_minutes ?? 5;
         $estimatedWaitTime = $waitingTickets->count() * $durationPerTicket;
@@ -73,16 +73,16 @@ class QueueService
     public function getAgentDashboardData(string $queueId): ?array
     {
         $queue = $this->findById($queueId);
-        if (!$queue) {
+        if (! $queue) {
             return null;
         }
 
         // Délégation exclusive au contrat TicketRepositoryInterface
         $activeTickets = $this->ticketRepository->getActiveTicketsForQueue($queueId);
 
-        $waitingTickets = $activeTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::WAITING)->values();
-        $calledTickets = $activeTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::CALLED)->values();
-        $servingTickets = $activeTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::SERVING)->values();
+        $waitingTickets = $activeTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::WAITING)->values();
+        $calledTickets = $activeTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::CALLED)->values();
+        $servingTickets = $activeTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::SERVING)->values();
 
         return [
             'queue' => $queue,

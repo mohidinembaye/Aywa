@@ -18,7 +18,7 @@ class OrganizationService
     public function getAll(?string $search = null, ?string $category = null, bool $onlyActive = true): Collection
     {
         if (! Schema::hasTable('organizations')) {
-            return new Collection();
+            return new Collection;
         }
 
         $query = Organization::query();
@@ -27,11 +27,11 @@ class OrganizationService
             $query->where('is_active', true);
         }
 
-        if (!empty($category) && $category !== 'all') {
+        if (! empty($category) && $category !== 'all') {
             $query->where('category', $category);
         }
 
-        if (!empty($search)) {
+        if (! empty($search)) {
             $search = trim($search);
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")

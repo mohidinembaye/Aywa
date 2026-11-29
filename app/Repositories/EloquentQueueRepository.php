@@ -2,7 +2,6 @@
 
 namespace App\Repositories;
 
-use App\Contracts\Repositories\QueueRepositoryInterface;
 use App\Models\Queue;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;

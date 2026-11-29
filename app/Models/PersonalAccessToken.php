@@ -87,6 +87,6 @@ class PersonalAccessToken extends Model
      */
     public function cant(string $ability): bool
     {
-        return !$this->can($ability);
+        return ! $this->can($ability);
     }
 }

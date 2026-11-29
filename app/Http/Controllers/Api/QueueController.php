@@ -19,7 +19,7 @@ class QueueController extends Controller
     {
         $queue = $queueService->findById($id);
 
-        if (!$queue) {
+        if (! $queue) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'File d\'attente introuvable.',
@@ -36,7 +36,7 @@ class QueueController extends Controller
     {
         $snapshot = $queueService->getSnapshot($id);
 
-        if (!$snapshot) {
+        if (! $snapshot) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'File d\'attente introuvable.',

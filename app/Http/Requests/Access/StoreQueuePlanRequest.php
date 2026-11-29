@@ -20,7 +20,7 @@ class StoreQueuePlanRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
@@ -28,7 +28,7 @@ class StoreQueuePlanRequest extends FormRequest
             return true;
         }
 
-        if (!$user->isAgent()) {
+        if (! $user->isAgent()) {
             return false;
         }
 
@@ -36,7 +36,7 @@ class StoreQueuePlanRequest extends FormRequest
         $serviceId = $this->input('service_id');
         if ($serviceId) {
             $service = Service::with('establishment')->find($serviceId);
-            if (!$service || !$service->establishment || (string) $service->establishment->organization_id !== (string) $user->organization_id) {
+            if (! $service || ! $service->establishment || (string) $service->establishment->organization_id !== (string) $user->organization_id) {
                 return false;
             }
         }

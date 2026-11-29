@@ -21,8 +21,6 @@ trait HasApiTokens
 {
     /**
      * Jeton d'accès actif pour la requête en cours.
-     *
-     * @var \App\Models\PersonalAccessToken|null
      */
     protected ?PersonalAccessToken $currentAccessToken = null;
 
@@ -37,9 +35,9 @@ trait HasApiTokens
     /**
      * Crée un nouveau jeton d'accès pour l'utilisateur.
      *
-     * @param string $name Nom identifiant le jeton ou l'appareil
-     * @param array<string> $abilities Liste des capacités accordées (défaut : toutes '*')
-     * @param DateTimeInterface|null $expiresAt Date d'expiration optionnelle
+     * @param  string  $name  Nom identifiant le jeton ou l'appareil
+     * @param  array<string>  $abilities  Liste des capacités accordées (défaut : toutes '*')
+     * @param  DateTimeInterface|null  $expiresAt  Date d'expiration optionnelle
      * @return object Objet contenant le modèle persistant et le jeton secret en clair
      */
     public function createToken(string $name, array $abilities = ['*'], ?DateTimeInterface $expiresAt = null): object

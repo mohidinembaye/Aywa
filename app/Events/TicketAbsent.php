@@ -15,6 +15,7 @@ class TicketAbsent implements ShouldBroadcast, ShouldDispatchAfterCommit
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public string|int|null $agentId = null;
+
     public ?string $reason = null;
 
     public function __construct(
@@ -33,13 +34,13 @@ class TicketAbsent implements ShouldBroadcast, ShouldDispatchAfterCommit
     }
 
     /**
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return array<int, Channel>
      */
     public function broadcastOn(): array
     {
         return [
-            new Channel('queues.' . $this->ticket->queue_id),
-            new Channel('tickets.' . $this->ticket->tracking_code),
+            new Channel('queues.'.$this->ticket->queue_id),
+            new Channel('tickets.'.$this->ticket->tracking_code),
         ];
     }
 

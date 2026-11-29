@@ -11,6 +11,7 @@ use App\Models\Service;
 use App\Models\Ticket;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Queue as QueueFacade;
 use Tests\TestCase;
 
@@ -53,8 +54,8 @@ class DailyReportCommandTest extends TestCase
             'joined_at' => Carbon::now('UTC')->subMinutes(10),
         ]);
 
-        \Illuminate\Support\Facades\Artisan::call("aywa:daily-report", ['--date' => $today]);
-        $output = \Illuminate\Support\Facades\Artisan::output();
+        Artisan::call('aywa:daily-report', ['--date' => $today]);
+        $output = Artisan::output();
 
         $this->assertStringContainsString('RAPPORT JOURNALIER AYWA', $output);
         $this->assertStringContainsString('Courrier Express', $output);

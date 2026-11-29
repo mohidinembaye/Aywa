@@ -20,7 +20,7 @@ class TicketStateMachineTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->stateMachine = new TicketStateMachine();
+        $this->stateMachine = new TicketStateMachine;
     }
 
     public function test_can_transition_from_waiting_to_called(): void

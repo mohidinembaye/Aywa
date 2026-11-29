@@ -43,4 +43,3 @@ Schedule::command('aywa:daily-report')
 Schedule::command('aywa:close-queues')
     ->dailyAt('23:59')
     ->withoutOverlapping();
-

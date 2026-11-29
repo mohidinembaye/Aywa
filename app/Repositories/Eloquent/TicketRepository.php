@@ -117,8 +117,8 @@ class TicketRepository implements TicketRepositoryInterface
                 ->count() + 1;
 
             $prefix = strtoupper((string) ($queue->prefix ?: 'A'));
-            $number = $prefix . str_pad((string) $dayCount, 2, '0', STR_PAD_LEFT);
-            $trackingCode = 'AYWA-' . $number . '-' . strtoupper(Str::random(3));
+            $number = $prefix.str_pad((string) $dayCount, 2, '0', STR_PAD_LEFT);
+            $trackingCode = 'AYWA-'.$number.'-'.strtoupper(Str::random(3));
 
             $ticket = Ticket::create([
                 'queue_id' => $queue->id,
@@ -210,6 +210,7 @@ class TicketRepository implements TicketRepositoryInterface
 
         return $calledTickets->filter(function (Ticket $ticket) use ($now, $defaultGraceSeconds) {
             $grace = $ticket->queue?->setting?->presence_grace_period_seconds ?? $defaultGraceSeconds;
+
             return $ticket->called_at->copy()->addSeconds($grace)->lessThanOrEqualTo($now);
         })->values();
     }

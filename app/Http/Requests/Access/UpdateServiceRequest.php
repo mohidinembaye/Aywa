@@ -20,16 +20,16 @@ class UpdateServiceRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
         $service = $this->route('service');
-        if (!$service instanceof Service) {
+        if (! $service instanceof Service) {
             $service = Service::find($service);
         }
 
-        if (!$service) {
+        if (! $service) {
             return false;
         }
 

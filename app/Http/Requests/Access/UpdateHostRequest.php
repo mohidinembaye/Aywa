@@ -21,21 +21,21 @@ class UpdateHostRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
         $host = $this->route('host');
-        if (!$host instanceof User) {
+        if (! $host instanceof User) {
             $host = User::find($host);
         }
 
-        if (!$host) {
+        if (! $host) {
             return false;
         }
 
         // Vérification par la Policy HostPolicy
-        if (!$user->can('update', $host)) {
+        if (! $user->can('update', $host)) {
             return false;
         }
 
@@ -43,7 +43,7 @@ class UpdateHostRequest extends FormRequest
         $establishmentId = $this->input('establishment_id');
         if ($establishmentId) {
             $establishment = Establishment::find($establishmentId);
-            if (!$establishment || (string) $establishment->organization_id !== (string) $user->organization_id) {
+            if (! $establishment || (string) $establishment->organization_id !== (string) $user->organization_id) {
                 return false;
             }
         }

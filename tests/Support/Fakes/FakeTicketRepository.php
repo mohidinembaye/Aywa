@@ -15,16 +15,17 @@ class FakeTicketRepository implements TicketRepositoryInterface
 {
     /** @var array<string, Ticket> */
     protected array $tickets = [];
+
     protected int $autoNumber = 40;
 
     public function create(CreateTicketData $data): Ticket
     {
         $this->autoNumber++;
-        $ticket = new Ticket();
+        $ticket = new Ticket;
         $ticket->id = (string) Str::uuid();
         $ticket->queue_id = $data->queueId;
-        $ticket->number = 'A' . $this->autoNumber;
-        $ticket->tracking_code = 'AYWA-' . $ticket->number . '-' . strtoupper(Str::random(3));
+        $ticket->number = 'A'.$this->autoNumber;
+        $ticket->tracking_code = 'AYWA-'.$ticket->number.'-'.strtoupper(Str::random(3));
         $ticket->source = $data->source;
         $ticket->status = TicketStatus::WAITING;
         $ticket->joined_at = Carbon::now('UTC');
@@ -47,13 +48,14 @@ class FakeTicketRepository implements TicketRepositoryInterface
                 return $ticket;
             }
         }
+
         return null;
     }
 
     public function getNextWaitingTicket(string $queueId): ?Ticket
     {
         $waiting = collect($this->tickets)
-            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::WAITING)
+            ->filter(fn (Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::WAITING)
             ->sortBy('joined_at')
             ->first();
 
@@ -73,6 +75,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
         }
 
         $this->tickets[$ticket->id] = $ticket;
+
         return $ticket;
     }
 
@@ -83,6 +86,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
                 if ($t->queue_id !== $queueId || $t->status !== TicketStatus::WAITING) {
                     return false;
                 }
+
                 return $t->joined_at->lessThan($joinedAt) || ($t->joined_at->equalTo($joinedAt) && $t->id < $ticketId);
             })
             ->count();
@@ -91,7 +95,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
     public function getActiveTicketsForQueue(string $queueId): Collection
     {
         return collect($this->tickets)
-            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && in_array($t->status, [TicketStatus::WAITING, TicketStatus::CALLED, TicketStatus::SERVING]))
+            ->filter(fn (Ticket $t) => $t->queue_id === $queueId && in_array($t->status, [TicketStatus::WAITING, TicketStatus::CALLED, TicketStatus::SERVING]))
             ->values();
     }
 
@@ -102,13 +106,14 @@ class FakeTicketRepository implements TicketRepositoryInterface
                 return $ticket;
             }
         }
+
         return null;
     }
 
     public function getCalledTicketsForQueue(string $queueId): Collection
     {
         return collect($this->tickets)
-            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::CALLED)
+            ->filter(fn (Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::CALLED)
             ->sortByDesc('called_at')
             ->values();
     }
@@ -116,7 +121,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
     public function getServingTicketsForQueue(string $queueId): Collection
     {
         return collect($this->tickets)
-            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVING)
+            ->filter(fn (Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVING)
             ->sortByDesc('serving_at')
             ->values();
     }
@@ -124,7 +129,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
     public function getRecentActivityForQueue(string $queueId, int $limit = 30): Collection
     {
         return collect($this->tickets)
-            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && in_array($t->status, [TicketStatus::CALLED, TicketStatus::SERVING, TicketStatus::SERVED, TicketStatus::ABSENT]))
+            ->filter(fn (Ticket $t) => $t->queue_id === $queueId && in_array($t->status, [TicketStatus::CALLED, TicketStatus::SERVING, TicketStatus::SERVED, TicketStatus::ABSENT]))
             ->values()
             ->take($limit);
     }
@@ -132,16 +137,16 @@ class FakeTicketRepository implements TicketRepositoryInterface
     public function getCountsByStatusForQueue(string $queueId): array
     {
         return [
-            'waiting' => collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::WAITING)->count(),
-            'called' => collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::CALLED)->count(),
-            'serving' => collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVING)->count(),
+            'waiting' => collect($this->tickets)->filter(fn (Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::WAITING)->count(),
+            'called' => collect($this->tickets)->filter(fn (Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::CALLED)->count(),
+            'serving' => collect($this->tickets)->filter(fn (Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVING)->count(),
         ];
     }
 
     public function getRecentlyServedTickets(string $queueId, int $limit = 10): Collection
     {
         return collect($this->tickets)
-            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVED && !empty($t->serving_at) && !empty($t->served_at))
+            ->filter(fn (Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::SERVED && ! empty($t->serving_at) && ! empty($t->served_at))
             ->sortByDesc('served_at')
             ->values()
             ->take($limit);
@@ -150,7 +155,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
     public function getWaitingTicketsForQueue(string $queueId): Collection
     {
         return collect($this->tickets)
-            ->filter(fn(Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::WAITING)
+            ->filter(fn (Ticket $t) => $t->queue_id === $queueId && $t->status === TicketStatus::WAITING)
             ->sortBy('joined_at')
             ->values();
     }
@@ -165,6 +170,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
                     return false;
                 }
                 $calledAt = $t->called_at instanceof Carbon ? $t->called_at : Carbon::parse($t->called_at);
+
                 return $calledAt->copy()->addSeconds($defaultGraceSeconds)->lessThanOrEqualTo($now);
             })
             ->values();
@@ -172,17 +178,17 @@ class FakeTicketRepository implements TicketRepositoryInterface
 
     public function getDailyMetricsForQueue(string $queueId, string $date): array
     {
-        $queueTickets = collect($this->tickets)->filter(fn(Ticket $t) => $t->queue_id === $queueId);
+        $queueTickets = collect($this->tickets)->filter(fn (Ticket $t) => $t->queue_id === $queueId);
 
         return [
             'total' => $queueTickets->count(),
-            'waiting' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::WAITING)->count(),
-            'called' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::CALLED)->count(),
-            'serving' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::SERVING)->count(),
-            'served' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::SERVED)->count(),
-            'absent' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::ABSENT)->count(),
-            'cancelled' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::CANCELLED)->count(),
-            'expired' => $queueTickets->filter(fn(Ticket $t) => $t->status === TicketStatus::EXPIRED)->count(),
+            'waiting' => $queueTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::WAITING)->count(),
+            'called' => $queueTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::CALLED)->count(),
+            'serving' => $queueTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::SERVING)->count(),
+            'served' => $queueTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::SERVED)->count(),
+            'absent' => $queueTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::ABSENT)->count(),
+            'cancelled' => $queueTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::CANCELLED)->count(),
+            'expired' => $queueTickets->filter(fn (Ticket $t) => $t->status === TicketStatus::EXPIRED)->count(),
             'avg_wait_minutes' => 5.0,
             'avg_service_minutes' => 10.0,
         ];
@@ -195,6 +201,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
             $key = sprintf('%02dh', $h);
             $hourly[$key] = 0;
         }
+
         return $hourly;
     }
 
@@ -207,7 +214,7 @@ class FakeTicketRepository implements TicketRepositoryInterface
                 $count++;
             }
         }
+
         return $count;
     }
 }
-

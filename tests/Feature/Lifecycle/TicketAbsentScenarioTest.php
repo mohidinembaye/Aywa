@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\Lifecycle\CheckIn\TicketCheckInService;
 use App\Services\Lifecycle\TicketLifecycleService;
 use App\Services\Lifecycle\TicketStateMachine;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Repositories\TestTicketRepository;
@@ -27,19 +28,26 @@ class TicketAbsentScenarioTest extends TestCase
     use RefreshDatabase;
 
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
+
     protected User $agent;
+
     protected TicketLifecycleService $lifecycleService;
+
     protected TicketStateMachine $stateMachine;
+
     protected TicketCheckInService $checkInService;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
         $this->app->bind(TicketRepositoryInterface::class, TestTicketRepository::class);
 
         $this->lifecycleService = $this->app->make(TicketLifecycleService::class);

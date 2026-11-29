@@ -20,16 +20,16 @@ class UpdateEstablishmentRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
         $establishment = $this->route('establishment');
-        if (!$establishment instanceof Establishment) {
+        if (! $establishment instanceof Establishment) {
             $establishment = Establishment::find($establishment);
         }
 
-        if (!$establishment) {
+        if (! $establishment) {
             return false;
         }
 

@@ -24,9 +24,13 @@ class TicketCheckInTest extends TestCase
     use RefreshDatabase;
 
     protected User $host;
+
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
 
     protected function setUp(): void
@@ -120,7 +124,7 @@ class TicketCheckInTest extends TestCase
         $this->assertEquals($this->host->id, $ticket->fresh()->checked_in_by);
 
         Event::assertDispatched(TicketCheckedIn::class, function (TicketCheckedIn $e) use ($ticket) {
-            return $e->ticket->id === $ticket->id && $e->hostUserId === (string) $this->host->id && !$e->presenceConfirmed;
+            return $e->ticket->id === $ticket->id && $e->hostUserId === (string) $this->host->id && ! $e->presenceConfirmed;
         });
     }
 

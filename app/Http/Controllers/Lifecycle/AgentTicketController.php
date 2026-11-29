@@ -106,6 +106,7 @@ class AgentTicketController extends Controller
 
         if (request()->wantsJson() || request()->is('api/*')) {
             $status = $ticket->status instanceof \BackedEnum ? $ticket->status->value : (string) $ticket->status;
+
             return response()->json([
                 'status' => 'success',
                 'data' => [

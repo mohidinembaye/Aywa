@@ -30,6 +30,7 @@ class ExpireTicketsCommand extends Command
         if ($this->option('async')) {
             ExpireCalledTicketsJob::dispatch($grace);
             $this->info("Job ExpireCalledTicketsJob distribué avec délai de grâce = {$grace}s.");
+
             return Command::SUCCESS;
         }
 
@@ -37,6 +38,7 @@ class ExpireTicketsCommand extends Command
 
         if ($tickets->isEmpty()) {
             $this->comment("Aucun ticket appelé n'a dépassé son délai de grâce.");
+
             return Command::SUCCESS;
         }
 

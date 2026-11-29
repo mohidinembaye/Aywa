@@ -27,13 +27,14 @@ class DailyReportCommand extends Command
         QueueRepositoryInterface $queueRepository,
         TicketRepositoryInterface $ticketRepository
     ): int {
-        $date = $this->option('date') 
-            ? Carbon::parse($this->option('date'))->toDateString() 
+        $date = $this->option('date')
+            ? Carbon::parse($this->option('date'))->toDateString()
             : Carbon::today('UTC')->toDateString();
 
         if ($this->option('async')) {
             GenerateDailyReportJob::dispatch($date);
             $this->info("Job GenerateDailyReportJob distribué pour la date du {$date}.");
+
             return Command::SUCCESS;
         }
 
@@ -49,6 +50,7 @@ class DailyReportCommand extends Command
 
         if ($queues->isEmpty()) {
             $this->comment("Aucune file d'attente enregistrée pour la date du {$date}.");
+
             return Command::SUCCESS;
         }
 
@@ -81,8 +83,8 @@ class DailyReportCommand extends Command
                 $m['served'],
                 $m['absent'],
                 ($m['cancelled'] + $m['expired']),
-                $m['avg_wait_minutes'] . ' min',
-                $m['avg_service_minutes'] . ' min',
+                $m['avg_wait_minutes'].' min',
+                $m['avg_service_minutes'].' min',
             ];
         }
 

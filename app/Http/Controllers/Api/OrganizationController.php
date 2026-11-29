@@ -34,7 +34,7 @@ class OrganizationController extends Controller
         $organization = $organizationService->findById($idOrSlug)
             ?? $organizationService->findBySlug($idOrSlug);
 
-        if (!$organization) {
+        if (! $organization) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Établissement non trouvé.',

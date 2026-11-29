@@ -7,10 +7,10 @@ use App\Contracts\Repositories\TicketRepositoryInterface;
 use App\Contracts\Services\QrCodeServiceInterface;
 use App\Contracts\Services\StorageServiceInterface;
 use App\Contracts\Services\TicketCheckInServiceInterface;
-use App\Repositories\EloquentQueueRepository;
+use App\Queue\Queries\NextTicketQuery;
+use App\Queue\Queries\QueuePositionQuery;
 use App\Repositories\EloquentTicketRepository;
 use App\Repositories\QueueRepository;
-use App\Repositories\TicketRepository;
 use App\Services\AywaQueueManager;
 use App\Services\QrCodeService;
 use App\Services\QueueService;
@@ -38,8 +38,8 @@ class AppServiceProvider extends ServiceProvider
             return new QueueService(
                 $app->make(QueueRepositoryInterface::class),
                 $app->make(TicketRepositoryInterface::class),
-                new \App\Queue\Queries\NextTicketQuery($app->make(TicketRepositoryInterface::class)),
-                new \App\Queue\Queries\QueuePositionQuery($app->make(TicketRepositoryInterface::class)),
+                new NextTicketQuery($app->make(TicketRepositoryInterface::class)),
+                new QueuePositionQuery($app->make(TicketRepositoryInterface::class)),
             );
         });
     }

@@ -20,7 +20,7 @@ class StoreServiceRequest extends FormRequest
     public function authorize(): bool
     {
         $user = $this->user();
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
@@ -28,7 +28,7 @@ class StoreServiceRequest extends FormRequest
             return true;
         }
 
-        if (!$user->isAgent()) {
+        if (! $user->isAgent()) {
             return false;
         }
 
@@ -36,7 +36,7 @@ class StoreServiceRequest extends FormRequest
         $establishmentId = $this->input('establishment_id');
         if ($establishmentId) {
             $establishment = Establishment::find($establishmentId);
-            if (!$establishment || (string) $establishment->organization_id !== (string) $user->organization_id) {
+            if (! $establishment || (string) $establishment->organization_id !== (string) $user->organization_id) {
                 return false;
             }
         }

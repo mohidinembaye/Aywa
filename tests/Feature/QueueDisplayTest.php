@@ -21,8 +21,11 @@ class QueueDisplayTest extends TestCase
     use RefreshDatabase;
 
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
 
     protected function setUp(): void
@@ -89,7 +92,7 @@ class QueueDisplayTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('queues.display');
-        $response->assertViewHas('queue', fn($q) => $q->id === $this->queue->id);
+        $response->assertViewHas('queue', fn ($q) => $q->id === $this->queue->id);
         $response->assertViewHas('snapshot');
     }
 

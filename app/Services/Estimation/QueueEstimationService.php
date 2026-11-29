@@ -8,7 +8,6 @@ use App\Contracts\Services\QueueEstimationServiceInterface;
 use App\Data\QueueWaitEstimateData;
 use App\Models\Ticket;
 use Carbon\Carbon;
-use Carbon\CarbonInterface;
 
 /**
  * Service d'estimation dynamique du temps d'attente pour les tickets et files d'attente.

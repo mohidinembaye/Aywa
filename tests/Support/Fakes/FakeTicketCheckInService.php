@@ -14,12 +14,12 @@ class FakeTicketCheckInService implements TicketCheckInServiceInterface
 
     public function checkInByTrackingCode(string $trackingCode, string $hostUserId): TicketCheckInResult
     {
-        if (!$this->ticketRepository) {
+        if (! $this->ticketRepository) {
             return new TicketCheckInResult(false, 'Service non configuré');
         }
 
         $ticket = $this->ticketRepository->findByTrackingCode($trackingCode);
-        if (!$ticket) {
+        if (! $ticket) {
             return new TicketCheckInResult(false, 'Ticket introuvable');
         }
 
@@ -45,12 +45,12 @@ class FakeTicketCheckInService implements TicketCheckInServiceInterface
 
     public function checkInByTicketId(string $ticketId, string $hostUserId): TicketCheckInResult
     {
-        if (!$this->ticketRepository) {
+        if (! $this->ticketRepository) {
             return new TicketCheckInResult(false, 'Service non configuré');
         }
 
         $ticket = $this->ticketRepository->findById($ticketId);
-        if (!$ticket) {
+        if (! $ticket) {
             return new TicketCheckInResult(false, 'Ticket introuvable');
         }
 

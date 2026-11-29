@@ -21,13 +21,13 @@ class TicketCheckedIn implements ShouldBroadcast, ShouldDispatchAfterCommit
     ) {}
 
     /**
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return array<int, Channel>
      */
     public function broadcastOn(): array
     {
         return [
-            new Channel('queues.' . $this->ticket->queue_id),
-            new Channel('tickets.' . $this->ticket->tracking_code),
+            new Channel('queues.'.$this->ticket->queue_id),
+            new Channel('tickets.'.$this->ticket->tracking_code),
         ];
     }
 

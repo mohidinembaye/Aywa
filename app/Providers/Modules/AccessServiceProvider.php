@@ -112,7 +112,7 @@ class AccessServiceProvider extends ServiceProvider
             $accessToken = PersonalAccessToken::where('token', $hashedToken)->first();
 
             // Si le jeton n'existe pas en base, échec de l'authentification
-            if (!$accessToken) {
+            if (! $accessToken) {
                 return null;
             }
 
@@ -125,7 +125,7 @@ class AccessServiceProvider extends ServiceProvider
             $user = $accessToken->tokenable;
 
             // Si l'utilisateur n'existe plus ou est désactivé, refus immédiat
-            if (!$user || !$user->is_active) {
+            if (! $user || ! $user->is_active) {
                 return null;
             }
 
@@ -167,12 +167,12 @@ class AccessServiceProvider extends ServiceProvider
 
         // 2. Gate manage-own-organization : réservée à l'agent pour piloter son organisation
         Gate::define('manage-own-organization', function (User $user): bool {
-            return $user->isAgent() && $user->is_active && !empty($user->organization_id);
+            return $user->isAgent() && $user->is_active && ! empty($user->organization_id);
         });
 
         // 3. Gate view-queue : accessible à l'hôte et à l'agent dans leur périmètre respectif
         Gate::define('view-queue', function (User $user, ?Queue $queue = null): bool {
-            if (!$user->is_active) {
+            if (! $user->is_active) {
                 return false;
             }
 
@@ -191,7 +191,7 @@ class AccessServiceProvider extends ServiceProvider
 
         // 4. Gate check-in-ticket : accessible à l'hôte et à l'agent pour valider l'arrivée d'un usager
         Gate::define('check-in-ticket', function (User $user, ?Ticket $ticket = null): bool {
-            if (!$user->is_active) {
+            if (! $user->is_active) {
                 return false;
             }
 
@@ -213,7 +213,7 @@ class AccessServiceProvider extends ServiceProvider
      */
     protected function registerMenus(): void
     {
-        if (!$this->app->bound(MenuRegistry::class)) {
+        if (! $this->app->bound(MenuRegistry::class)) {
             return;
         }
 

@@ -21,10 +21,10 @@ class CheckInTicketRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'token.required' => "Le code de suivi ou jeton QR code est obligatoire.",
-            'token.string' => "Le jeton doit être une chaîne de caractères valide.",
-            'token.min' => "Le jeton fourni est trop court.",
-            'token.max' => "Le jeton fourni est trop long.",
+            'token.required' => 'Le code de suivi ou jeton QR code est obligatoire.',
+            'token.string' => 'Le jeton doit être une chaîne de caractères valide.',
+            'token.min' => 'Le jeton fourni est trop court.',
+            'token.max' => 'Le jeton fourni est trop long.',
         ];
     }
 }

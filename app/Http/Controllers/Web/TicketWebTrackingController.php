@@ -18,7 +18,7 @@ class TicketWebTrackingController extends Controller
     {
         $ticket = $ticketService->findTicket($identifier);
 
-        if (!$ticket) {
+        if (! $ticket) {
             abort(404, 'Ticket introuvable.');
         }
 
