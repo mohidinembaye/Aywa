@@ -113,7 +113,7 @@ services:
       start_period: 5s
 
   minio:
-    image: quay.io/minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
     container_name: aywa_prod_minio
     restart: always
     environment:
@@ -125,7 +125,7 @@ services:
       - aywa-prod-net
     command: server /data --console-address ":9001"
     healthcheck:
-      test: ["CMD-SHELL", "mc ready local || exit 1"]
+      test: ["CMD", "mc", "ready", "local"]
       interval: 10s
       timeout: 5s
       retries: 5
