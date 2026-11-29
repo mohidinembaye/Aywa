@@ -32,7 +32,9 @@ services:
       APP_NAME: AYWA
       APP_ENV: production
       APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:-}
       APP_URL: ${APP_URL:-http://localhost}
+      RUN_MIGRATIONS: "true"
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: 3306
@@ -44,10 +46,21 @@ services:
       QUEUE_CONNECTION: redis
       CACHE_STORE: redis
       SESSION_DRIVER: redis
-      REVERB_SERVER_HOST: 0.0.0.0
-      REVERB_SERVER_PORT: 8080
+      MAIL_MAILER: ${MAIL_MAILER:-smtp}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-mohidinembaye@gmail.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-mohidinembaye@gmail.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-AYWA}
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minioadmin}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_BUCKET: ${AWS_BUCKET:-aywa-storage}
+      AWS_ENDPOINT: http://minio:9000
+      AWS_USE_PATH_STYLE_ENDPOINT: "true"
     volumes:
-      - .:/var/www/html
       - logsdata:/var/www/html/storage/logs
     depends_on:
       db:
@@ -99,29 +112,24 @@ services:
       retries: 5
       start_period: 5s
 
-  reverb:
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
-    container_name: aywa_prod_reverb
+  minio:
+    image: quay.io/minio/minio:latest
+    container_name: aywa_prod_minio
     restart: always
-    command: php artisan reverb:start --host=0.0.0.0 --port=8080
-    ports:
-      - "8080:8080"
     environment:
-      APP_ENV: production
-      REVERB_SERVER_HOST: 0.0.0.0
-      REVERB_SERVER_PORT: 8080
-      REVERB_APP_ID: ${REVERB_APP_ID:-aywa-app}
-      REVERB_APP_KEY: ${REVERB_APP_KEY:-aywa-key}
-      REVERB_APP_SECRET: ${REVERB_APP_SECRET:-aywa-secret}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    depends_on:
-      redis:
-        condition: service_healthy
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - minio_prod_data:/data
     networks:
       - aywa-prod-net
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD-SHELL", "mc ready local || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   audit-worker:
     build:
@@ -132,6 +140,8 @@ services:
     command: php artisan queue:work redis --queue=audit,security,notifications,default --sleep=2 --tries=3 --timeout=90
     environment:
       APP_ENV: production
+      APP_KEY: ${APP_KEY:-}
+      RUN_MIGRATIONS: "false"
       QUEUE_CONNECTION: redis
       REDIS_HOST: redis
       REDIS_PORT: 6379
@@ -141,6 +151,14 @@ services:
       DB_DATABASE: ${DB_DATABASE:-aywa_prod}
       DB_USERNAME: ${DB_USERNAME:-aywa}
       DB_PASSWORD: ${DB_PASSWORD:-aywa_secure_password}
+      MAIL_MAILER: ${MAIL_MAILER:-smtp}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-mohidinembaye@gmail.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-mohidinembaye@gmail.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-AYWA}
     depends_on:
       db:
         condition: service_healthy
@@ -158,6 +176,8 @@ services:
     command: sh -c "while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"
     environment:
       APP_ENV: production
+      APP_KEY: ${APP_KEY:-}
+      RUN_MIGRATIONS: "false"
       QUEUE_CONNECTION: redis
       REDIS_HOST: redis
       REDIS_PORT: 6379
@@ -178,6 +198,7 @@ services:
 volumes:
   mysql_prod_data:
   redis_prod_data:
+  minio_prod_data:
   logsdata:
 
 networks:
