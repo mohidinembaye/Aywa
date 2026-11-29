@@ -20,7 +20,6 @@ use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 
 class AywaDatabaseSeeder extends Seeder
 {
@@ -307,8 +306,8 @@ class AywaDatabaseSeeder extends Seeder
         NotificationPreference::updateOrCreate(
             ['ticket_id' => $t43->id],
             [
-                'channel' => NotificationChannel::SMS,
-                'destination' => '+221770000043',
+                'channel' => NotificationChannel::EMAIL,
+                'destination' => 'bob.ndiaye@aywa.test',
             ]
         );
         TicketHistory::create([

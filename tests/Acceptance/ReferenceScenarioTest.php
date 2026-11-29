@@ -153,8 +153,8 @@ class ReferenceScenarioTest extends TestCase
 
         $ticket42Response = $this->post('/tickets', [
             'service_id' => $this->service->id,
-            'channel' => 'whatsapp',
-            'destination' => '+221771112233',
+            'channel' => 'email',
+            'destination' => 'alice@aywa.sn',
         ]);
         $ticket42Response->assertRedirect();
 
@@ -164,15 +164,15 @@ class ReferenceScenarioTest extends TestCase
         $this->assertNotNull($ticket42->tracking_code);
 
         // ---------------------------------------------------------------------
-        // ÉTAPE 4 : Création sur place de A43 (Bob Ndiaye) par l'hôte (Choix SMS)
+        // ÉTAPE 4 : Création sur place de A43 (Bob Ndiaye) par l'hôte (Choix E-mail)
         // ---------------------------------------------------------------------
         $this->travelTo(Carbon::parse($today->toDateString().' 09:05:00'));
         $this->actingAs($host);
 
         $ticket43Response = $this->post('/host/tickets', [
             'service_id' => $this->service->id,
-            'channel' => 'sms',
-            'destination' => '+221783334455',
+            'channel' => 'email',
+            'destination' => 'bob@aywa.sn',
         ]);
         $ticket43Response->assertRedirect();
 
@@ -183,7 +183,7 @@ class ReferenceScenarioTest extends TestCase
 
         $this->assertEquals('onsite', $ticket43->source->value);
         $this->assertEquals('waiting', $ticket43->status->value);
-        $this->assertEquals('sms', $ticket43->notificationPreference?->channel->value);
+        $this->assertEquals('email', $ticket43->notificationPreference?->channel->value);
 
         // ---------------------------------------------------------------------
         // ÉTAPE 5 : Prise en ligne de A44 (Charlie Faye)
@@ -303,8 +303,8 @@ class ReferenceScenarioTest extends TestCase
         $this->travelTo(Carbon::parse($today->toDateString().' 09:30:00'));
         $ticket45Response = $this->post('/tickets', [
             'service_id' => $this->service->id,
-            'channel' => 'whatsapp',
-            'destination' => '+221771112233',
+            'channel' => 'email',
+            'destination' => 'alice@aywa.sn',
         ]);
         $ticket45Response->assertRedirect();
 

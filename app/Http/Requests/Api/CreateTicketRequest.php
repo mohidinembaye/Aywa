@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests\Api;
 
-use App\Enums\NotificationChannel;
-use App\Enums\TicketSource;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,14 +19,14 @@ class CreateTicketRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             'queue_id' => ['required', 'string', 'uuid', 'exists:queues,id'],
             'source' => ['nullable', 'string', Rule::in(['online', 'onsite'])],
-            'channel' => ['nullable', 'string', Rule::in(['none', 'email', 'sms', 'whatsapp'])],
+            'channel' => ['nullable', 'string', Rule::in(['none', 'email'])],
             'destination' => ['nullable', 'string', 'max:255'],
         ];
     }

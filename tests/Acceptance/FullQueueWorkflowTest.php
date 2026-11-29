@@ -128,8 +128,8 @@ class FullQueueWorkflowTest extends TestCase
     {
         $response = $this->post('/tickets', [
             'service_id' => $this->service1->id,
-            'channel' => 'sms',
-            'destination' => '+221770001122',
+            'channel' => 'email',
+            'destination' => 'usager1@aywa.sn',
         ]);
 
         $response->assertRedirect();
@@ -147,8 +147,8 @@ class FullQueueWorkflowTest extends TestCase
     {
         $response = $this->actingAs($this->host1)->post('/host/tickets', [
             'service_id' => $this->service1->id,
-            'channel' => 'sms',
-            'destination' => '+221780003344',
+            'channel' => 'email',
+            'destination' => 'usager2@aywa.sn',
         ]);
 
         $response->assertRedirect();
@@ -349,8 +349,8 @@ class FullQueueWorkflowTest extends TestCase
 
         $this->post('/tickets', [
             'service_id' => $this->service1->id,
-            'channel' => 'sms',
-            'destination' => '+221770001122',
+            'channel' => 'email',
+            'destination' => 'usager3@aywa.sn',
         ]);
 
         $t3 = Ticket::where('queue_id', $this->queue1->id)
@@ -378,21 +378,21 @@ class FullQueueWorkflowTest extends TestCase
     }
 
     /**
-     * S12 : Préférences de notification multicanales (SMS / WhatsApp / Email).
+     * S12 : Préférences de notification par e-mail.
      */
     public function test_s12_notification_preferences_and_delivery(): void
     {
         $this->post('/tickets', [
             'service_id' => $this->service1->id,
-            'channel' => 'sms',
-            'destination' => '+221779998877',
+            'channel' => 'email',
+            'destination' => 's12@aywa.sn',
         ]);
 
         $ticket = Ticket::where('queue_id', $this->queue1->id)->latest('joined_at')->firstOrFail();
         $this->assertDatabaseHas('notification_preferences', [
             'ticket_id' => $ticket->id,
-            'channel' => 'sms',
-            'destination' => '+221779998877',
+            'channel' => 'email',
+            'destination' => 's12@aywa.sn',
         ]);
     }
 
@@ -428,8 +428,8 @@ class FullQueueWorkflowTest extends TestCase
     {
         $response = $this->postJson('/api/v1/tickets', [
             'service_id' => $this->service1->id,
-            'channel' => 'sms',
-            'destination' => '+221701112233',
+            'channel' => 'email',
+            'destination' => 'api@aywa.sn',
         ]);
 
         $response->assertStatus(201);

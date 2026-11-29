@@ -4,19 +4,15 @@ namespace Tests\Feature\Estimation;
 
 use App\Contracts\Repositories\NotificationPreferenceRepositoryInterface;
 use App\Contracts\Services\TicketAlertServiceInterface;
-use App\Enums\NotificationChannel;
 use App\Enums\TicketStatus;
-use App\Events\TicketCalled;
 use App\Jobs\SendTicketNotificationJob;
-use App\Models\Desk;
-use App\Models\NotificationPreference;
+use App\Models\Establishment;
 use App\Models\Organization;
 use App\Models\Queue;
 use App\Models\Service;
 use App\Models\Ticket;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue as QueueFacade;
 use Tests\TestCase;
 
@@ -25,7 +21,9 @@ class ProgressiveAlertsTest extends TestCase
     use RefreshDatabase;
 
     protected Queue $queue;
+
     protected TicketAlertServiceInterface $alertService;
+
     protected NotificationPreferenceRepositoryInterface $prefRepo;
 
     protected function setUp(): void
@@ -33,7 +31,7 @@ class ProgressiveAlertsTest extends TestCase
         parent::setUp();
 
         $org = Organization::factory()->create();
-        $establishment = \App\Models\Establishment::factory()->create(['organization_id' => $org->id]);
+        $establishment = Establishment::factory()->create(['organization_id' => $org->id]);
         $service = Service::factory()->create([
             'establishment_id' => $establishment->id,
             'default_duration_minutes' => 5,
@@ -59,7 +57,7 @@ class ProgressiveAlertsTest extends TestCase
             'joined_at' => Carbon::now('UTC'),
         ]);
 
-        $this->prefRepo->savePreference($ticket1->id, 'whatsapp', '+221770000001');
+        $this->prefRepo->savePreference($ticket1->id, 'email', 'user1@aywa.sn');
 
         $count = $this->alertService->checkAndDispatchProgressiveAlerts($this->queue->id);
 
@@ -82,8 +80,8 @@ class ProgressiveAlertsTest extends TestCase
         for ($i = 1; $i <= 3; $i++) {
             Ticket::factory()->create([
                 'queue_id' => $this->queue->id,
-                'number' => 'P0' . $i,
-                'tracking_code' => 'AYWA-P0' . $i . '-AAA',
+                'number' => 'P0'.$i,
+                'tracking_code' => 'AYWA-P0'.$i.'-AAA',
                 'status' => TicketStatus::WAITING,
                 'joined_at' => Carbon::now('UTC')->addSeconds($i),
             ]);
@@ -128,7 +126,7 @@ class ProgressiveAlertsTest extends TestCase
             'joined_at' => Carbon::now('UTC')->addSeconds(11),
         ]);
 
-        $this->prefRepo->savePreference($ticket11->id, 'sms', '+221771112233');
+        $this->prefRepo->savePreference($ticket11->id, 'email', 'user11@aywa.sn');
 
         $this->alertService->checkAndDispatchProgressiveAlerts($this->queue->id);
 
@@ -169,7 +167,7 @@ class ProgressiveAlertsTest extends TestCase
             'joined_at' => Carbon::now('UTC'),
         ]);
 
-        $this->prefRepo->savePreference($ticket->id, 'whatsapp', '+221780001122');
+        $this->prefRepo->savePreference($ticket->id, 'email', 'called@aywa.sn');
 
         $this->alertService->dispatchCalledAlert($ticket, 'Guichet 2');
 

@@ -5,17 +5,17 @@ namespace Tests\Feature\Estimation;
 use App\Contracts\Repositories\NotificationPreferenceRepositoryInterface;
 use App\Contracts\Repositories\TicketRepositoryInterface;
 use App\Contracts\Services\NotificationGatewayInterface;
-use App\Enums\NotificationChannel;
 use App\Enums\TicketStatus;
 use App\Events\TicketCalled;
 use App\Jobs\SendTicketNotificationJob;
+use App\Mail\TicketNotificationMail;
+use App\Models\Establishment;
 use App\Models\Organization;
 use App\Models\Queue;
 use App\Models\Service;
 use App\Models\Ticket;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue as QueueFacade;
 use Tests\TestCase;
@@ -25,7 +25,9 @@ class NonBlockingQueueNotificationTest extends TestCase
     use RefreshDatabase;
 
     protected Queue $queue;
+
     protected TicketRepositoryInterface $ticketRepo;
+
     protected NotificationPreferenceRepositoryInterface $prefRepo;
 
     protected function setUp(): void
@@ -33,7 +35,7 @@ class NonBlockingQueueNotificationTest extends TestCase
         parent::setUp();
 
         $org = Organization::factory()->create();
-        $establishment = \App\Models\Establishment::factory()->create(['organization_id' => $org->id]);
+        $establishment = Establishment::factory()->create(['organization_id' => $org->id]);
         $service = Service::factory()->create([
             'establishment_id' => $establishment->id,
             'default_duration_minutes' => 5,
@@ -59,7 +61,7 @@ class NonBlockingQueueNotificationTest extends TestCase
             'joined_at' => Carbon::now('UTC'),
         ]);
 
-        $this->prefRepo->savePreference($ticket->id, 'whatsapp', '+221770001122');
+        $this->prefRepo->savePreference($ticket->id, 'email', 'usager@aywa.sn');
 
         $startTime = microtime(true);
 
@@ -81,9 +83,7 @@ class NonBlockingQueueNotificationTest extends TestCase
 
     public function test_job_execution_delegates_to_notification_gateway(): void
     {
-        Http::fake([
-            'gate.whapi.cloud/*' => Http::response(['sent' => true], 200),
-        ]);
+        Mail::fake();
 
         $ticket = Ticket::factory()->create([
             'queue_id' => $this->queue->id,
@@ -93,17 +93,16 @@ class NonBlockingQueueNotificationTest extends TestCase
             'joined_at' => Carbon::now('UTC'),
         ]);
 
-        $this->prefRepo->savePreference($ticket->id, 'whatsapp', '+221778889900');
+        $this->prefRepo->savePreference($ticket->id, 'email', 'usager@aywa.sn');
 
         $job = new SendTicketNotificationJob($ticket->id, 'called', ['counter_name' => 'Guichet 1']);
 
         $gateway = app(NotificationGatewayInterface::class);
         $job->handle($this->ticketRepo, $gateway);
 
-        // Assert HTTP call was sent by the WhatsApp driver
-        Http::assertSent(function ($request) {
-            return str_contains($request->url(), 'gate.whapi.cloud/messages/text')
-                && $request['to'] === '221778889900';
+        // Assert email was sent by the Email driver
+        Mail::assertSent(TicketNotificationMail::class, function ($mail) {
+            return $mail->hasTo('usager@aywa.sn');
         });
 
         // Preference should be marked notified_called

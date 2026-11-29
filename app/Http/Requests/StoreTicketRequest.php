@@ -28,10 +28,8 @@ class StoreTicketRequest extends FormRequest
         $channel = $this->input('channel');
 
         $destinationRules = ['nullable', 'string', 'max:100'];
-        if (in_array($channel, [NotificationChannel::EMAIL->value, NotificationChannel::SMS->value, NotificationChannel::WHATSAPP->value], true)) {
-            $destinationRules[] = 'required';
-        }
         if ($channel === NotificationChannel::EMAIL->value) {
+            $destinationRules[] = 'required';
             $destinationRules[] = 'email';
         }
 

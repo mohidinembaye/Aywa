@@ -8,8 +8,6 @@ use App\Models\Ticket;
 use App\Services\Notifications\Drivers\EmailNotificationDriver;
 use App\Services\Notifications\Drivers\LogNotificationDriver;
 use App\Services\Notifications\Drivers\NotificationDriverInterface;
-use App\Services\Notifications\Drivers\SmsNotificationDriver;
-use App\Services\Notifications\Drivers\WhatsAppNotificationDriver;
 use Illuminate\Support\Facades\Log;
 
 class NotificationGatewayManager implements NotificationGatewayInterface
@@ -20,13 +18,9 @@ class NotificationGatewayManager implements NotificationGatewayInterface
     public function __construct(
         protected NotificationPreferenceRepositoryInterface $preferenceRepository,
         EmailNotificationDriver $emailDriver,
-        WhatsAppNotificationDriver $whatsappDriver,
-        SmsNotificationDriver $smsDriver,
         LogNotificationDriver $logDriver
     ) {
         $this->registerDriver($emailDriver);
-        $this->registerDriver($whatsappDriver);
-        $this->registerDriver($smsDriver);
         $this->registerDriver($logDriver);
     }
 
@@ -42,6 +36,7 @@ class NotificationGatewayManager implements NotificationGatewayInterface
 
         if (! $preference) {
             Log::info("[NotificationGateway] Aucune préférence enregistrée pour le ticket {$ticket->number}.");
+
             return false;
         }
 
@@ -58,6 +53,7 @@ class NotificationGatewayManager implements NotificationGatewayInterface
 
         if (! $driver) {
             Log::warning("[NotificationGateway] Aucun driver disponible pour le canal : {$channel}");
+
             return false;
         }
 

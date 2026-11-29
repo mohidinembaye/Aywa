@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Estimation;
 
-use App\Enums\NotificationChannel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,9 +21,9 @@ class UpdateNotificationPreferencesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'channel' => ['required', 'string', Rule::in(['email', 'sms', 'whatsapp', 'none'])],
+            'channel' => ['required', 'string', Rule::in(['email', 'none'])],
             'destination' => [
-                Rule::requiredIf(fn () => in_array($this->input('channel'), ['email', 'sms', 'whatsapp'])),
+                Rule::requiredIf(fn () => $this->input('channel') === 'email'),
                 'nullable',
                 'string',
                 'max:100',

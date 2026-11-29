@@ -12,7 +12,7 @@
         Paramètres des files d'attente
     </h1>
     <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
-        Ajustez le délai de grâce de présence et les seuils d'alerte SMS/notification pour les files actives de votre organisation.
+        Ajustez le délai de grâce de présence et les seuils d'alerte e-mail/notification pour les files actives de votre organisation.
     </p>
 </div>
 

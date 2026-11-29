@@ -2023,7 +2023,7 @@ a {
               </div>
               <div class="wa-item">
                 <div class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
-                <div><strong>Alertes multicanales intelligentes</strong><div class="small muted">Choix libre entre WhatsApp, SMS ou Email.</div></div>
+                <div><strong>Alertes e-mail intelligentes</strong><div class="small muted">Notifications progressives envoyées directement par e-mail.</div></div>
               </div>
             </div>
             <button class="btn btn-primary btn-lg" onclick="navigate('orgs')" style="margin-top:var(--sp-4);">Découvrir les lieux</button>
@@ -3121,16 +3121,14 @@ function renderCreate() {
         <div class="field mb-4" style="text-align:left;">
           <label class="field-label">Canal de notification souhaité</label>
           <select class="input" id="createChannel">
-            <option value="whatsapp" selected>📱 WhatsApp (Recommandé)</option>
-            <option value="sms">💬 SMS Direct</option>
-            <option value="email">✉️ E-mail</option>
+            <option value="email" selected>✉️ E-mail (Recommandé)</option>
             <option value="none">Ne pas recevoir de notification (Suivi web uniquement)</option>
           </select>
         </div>
 
         <div class="field mb-6" style="text-align:left;">
-          <label class="field-label">Votre contact (Téléphone ou E-mail)</label>
-          <input type="text" class="input" id="createContact" placeholder="+221 77 000 00 00 ou vous@exemple.sn">
+          <label class="field-label">Votre adresse e-mail</label>
+          <input type="email" class="input" id="createContact" placeholder="vous@exemple.sn">
         </div>
 
         <button class="btn btn-primary btn-block btn-lg" onclick="confirmCreate()">
@@ -3150,7 +3148,7 @@ function confirmCreate() {
   const { orgId, serviceId } = pendingCreate;
   const channelEl = document.getElementById('createChannel');
   const contactEl = document.getElementById('createContact');
-  const channel = channelEl ? channelEl.value : 'whatsapp';
+  const channel = channelEl ? channelEl.value : 'email';
   const contact = contactEl ? contactEl.value.trim() : '';
 
   const ticket = createTicket(orgId, serviceId, 'online', { channel, contact });
@@ -4014,9 +4012,7 @@ function renderHostCreate(c, org) {
             <label class="field-label">Mode de réception du ticket</label>
             <select class="input" id="hostChannelSel">
               <option value="none">📄 Impression ticket papier uniquement</option>
-              <option value="sms">💬 SMS + Ticket papier</option>
-              <option value="whatsapp">📱 WhatsApp + Ticket papier</option>
-              <option value="email">✉️ E-mail</option>
+              <option value="email">✉️ E-mail + Ticket papier</option>
             </select>
           </div>
 
@@ -4927,7 +4923,7 @@ function renderAdminActivity(c) {
   const acts = [
     { who: 'Fatou Diagne (Hôte)', action: 'a validé l\'arrivée par QR code de A42', time: 'Il y a 30s', icon: '📷' },
     { who: 'Aminata Diop (Agent)', action: 'a appelé le ticket A41', time: 'Il y a 1 min', icon: '🔔' },
-    { who: 'Système', action: 'a émis une alerte WhatsApp pour le ticket A40', time: 'Il y a 2 min', icon: '💬' },
+    { who: 'Système', action: 'a émis une alerte e-mail pour le ticket A40', time: 'Il y a 2 min', icon: '✉️' },
     { who: 'Cheikh Ndiaye', action: 'a clôturé la prise en charge de A124', time: 'Il y a 5 min', icon: '✓' }
   ];
   c.innerHTML = `
@@ -4989,10 +4985,10 @@ function renderAdminSettings(c) {
         <input type="number" class="input" value="5">
       </div>
       <div class="field mb-6">
-        <label class="field-label">Fournisseur SMS / WhatsApp</label>
+        <label class="field-label">Serveur d'envoi e-mail (SMTP)</label>
         <select class="input">
-          <option>Orange API Sénégal (Actif)</option>
-          <option>Twilio Gateway</option>
+          <option>Gmail SMTP (mohidinembaye@gmail.com)</option>
+          <option>Relais SMTP personnalisé</option>
         </select>
       </div>
       <button class="btn btn-primary" onclick="toast('success','Enregistré','Paramètres globaux sauvegardés.')">Enregistrer</button>

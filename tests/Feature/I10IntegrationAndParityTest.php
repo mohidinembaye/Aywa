@@ -32,9 +32,13 @@ class I10IntegrationAndParityTest extends TestCase
     use RefreshDatabase;
 
     protected User $agent;
+
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
 
     protected function setUp(): void
@@ -115,8 +119,8 @@ class I10IntegrationAndParityTest extends TestCase
         $apiResponse = $this->postJson('/api/v1/tickets', [
             'queue_id' => $this->queue->id,
             'source' => 'online',
-            'channel' => 'sms',
-            'destination' => $sensitivePhone,
+            'channel' => 'email',
+            'destination' => $sensitiveEmail ?? 'usager@aywa.sn',
         ]);
         $apiResponse->assertStatus(201);
         $t1Data = $apiResponse->json('data');
@@ -199,10 +203,10 @@ class I10IntegrationAndParityTest extends TestCase
             $channels = $event->broadcastOn();
 
             return $event->ticket->id === $called->id
-                && in_array('queues.' . $this->queue->id, array_map(fn($c) => $c->name, $channels))
+                && in_array('queues.'.$this->queue->id, array_map(fn ($c) => $c->name, $channels))
                 && $payload['ticket_number'] === 'B1'
-                && !isset($payload['destination'])
-                && !isset($payload['email']);
+                && ! isset($payload['destination'])
+                && ! isset($payload['email']);
         });
 
         // -------------------------------------------------------------

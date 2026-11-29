@@ -210,18 +210,9 @@
                 <p class="trk-lead">Recevez des alertes progressives lorsque votre tour approche (à 20, 5 et 1 usager avant vous).</p>
                 <fieldset class="trk-opts">
                     <label class="trk-opt">
-                        <input type="radio" name="channel" value="whatsapp" {{ $selectedChannel === 'whatsapp' ? 'checked' : '' }}>
-                        <span>WhatsApp</span>
-                        <em class="trk-tag">Conseillé</em>
-                    </label>
-                    <label class="trk-opt is-off">
-                        <input type="radio" name="channel" value="sms" disabled>
-                        <span>SMS</span>
-                        <em class="trk-tag soon">Bientôt disponible</em>
-                    </label>
-                    <label class="trk-opt">
                         <input type="radio" name="channel" value="email" {{ $selectedChannel === 'email' ? 'checked' : '' }}>
                         <span>E-mail</span>
+                        <em class="trk-tag">Conseillé</em>
                     </label>
                     <label class="trk-opt">
                         <input type="radio" name="channel" value="none" {{ $selectedChannel === 'none' ? 'checked' : '' }}>
@@ -229,8 +220,8 @@
                     </label>
                 </fieldset>
                 <div class="trk-field">
-                    <label for="contact">Coordonnée de contact (numéro ou e-mail)</label>
-                    <input id="contact" name="destination" type="text" value="{{ $destinationVal }}" placeholder="{{ $selectedChannel === 'email' ? 'Adresse email (ex: usager@domaine.sn)' : 'Numéro WhatsApp (ex: +221770000000)' }}">
+                    <label for="contact">Adresse e-mail de notification</label>
+                    <input id="contact" name="destination" type="email" value="{{ $destinationVal }}" placeholder="Adresse email (ex: usager@domaine.sn)">
                     @error('destination')
                         <div style="color:var(--danger);font-size:.85rem;margin-top:4px;">{{ $message }}</div>
                     @enderror

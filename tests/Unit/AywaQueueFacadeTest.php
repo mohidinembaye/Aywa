@@ -26,9 +26,13 @@ class AywaQueueFacadeTest extends TestCase
     use RefreshDatabase;
 
     protected User $agent;
+
     protected Organization $organization;
+
     protected Establishment $establishment;
+
     protected Service $service;
+
     protected Queue $queue;
 
     protected function setUp(): void
@@ -101,8 +105,8 @@ class AywaQueueFacadeTest extends TestCase
         $dto = new CreateTicketData(
             queueId: $this->queue->id,
             source: TicketSource::ONLINE,
-            channel: NotificationChannel::SMS,
-            destination: '+221770000000',
+            channel: NotificationChannel::EMAIL,
+            destination: 'usager@aywa.sn',
         );
 
         $ticket = AywaQueue::takeTicket($dto);

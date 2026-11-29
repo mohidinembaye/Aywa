@@ -11,6 +11,7 @@ use App\Models\Queue;
 use App\Models\Service;
 use App\Models\Ticket;
 use Carbon\Carbon;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,13 +20,14 @@ class TicketTrackingViewTest extends TestCase
     use RefreshDatabase;
 
     protected Queue $queue;
+
     protected Service $service;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
 
         $org = Organization::factory()->create();
         $establishment = Establishment::factory()->create(['organization_id' => $org->id]);
@@ -84,8 +86,8 @@ class TicketTrackingViewTest extends TestCase
         ]);
 
         $response = $this->post(route('tickets.tracking.preferences', $ticket->tracking_code), [
-            'channel' => 'whatsapp',
-            'destination' => '+221771234567',
+            'channel' => 'email',
+            'destination' => 'usager@aywa.sn',
         ]);
 
         $response->assertRedirect(route('tickets.tracking.show', $ticket->tracking_code));
@@ -95,11 +97,11 @@ class TicketTrackingViewTest extends TestCase
         $pref = $prefRepo->findByTicketId($ticket->id);
 
         $this->assertNotNull($pref);
-        $this->assertEquals(NotificationChannel::WHATSAPP, $pref->channel);
-        $this->assertEquals('+221771234567', $pref->destination);
+        $this->assertEquals(NotificationChannel::EMAIL, $pref->channel);
+        $this->assertEquals('usager@aywa.sn', $pref->destination);
     }
 
-    public function test_validation_fails_when_destination_missing_for_whatsapp_channel(): void
+    public function test_validation_fails_when_destination_missing_for_email_channel(): void
     {
         $ticket = Ticket::factory()->create([
             'queue_id' => $this->queue->id,
@@ -107,7 +109,7 @@ class TicketTrackingViewTest extends TestCase
         ]);
 
         $response = $this->post(route('tickets.tracking.preferences', $ticket->tracking_code), [
-            'channel' => 'whatsapp',
+            'channel' => 'email',
             'destination' => '',
         ]);
 

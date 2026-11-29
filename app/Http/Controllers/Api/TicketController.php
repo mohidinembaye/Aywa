@@ -33,10 +33,8 @@ class TicketController extends Controller
     {
         $channel = $request->input('channel', 'none');
         $destinationRules = ['nullable', 'string', 'max:255'];
-        if (in_array($channel, ['email', 'sms', 'whatsapp'], true)) {
-            $destinationRules[] = 'required';
-        }
         if ($channel === 'email') {
+            $destinationRules[] = 'required';
             $destinationRules[] = 'email';
         }
 
@@ -44,7 +42,7 @@ class TicketController extends Controller
             'queue_id' => ['nullable', 'string', 'uuid'],
             'service_id' => ['nullable', 'string'],
             'source' => ['nullable', 'string', Rule::in(['online', 'onsite'])],
-            'channel' => ['nullable', 'string', Rule::in(['none', 'email', 'sms', 'whatsapp'])],
+            'channel' => ['nullable', 'string', Rule::in(['none', 'email'])],
             'destination' => $destinationRules,
         ], [
             'destination.required' => 'Les coordonnées de contact sont obligatoires lorsque ce canal est choisi.',
@@ -61,15 +59,15 @@ class TicketController extends Controller
         $notifChannel = NotificationChannel::tryFrom($validated['channel'] ?? 'none') ?? NotificationChannel::NONE;
         $destination = $validated['destination'] ?? null;
 
-        if (!empty($validated['queue_id'])) {
+        if (! empty($validated['queue_id'])) {
             $queue = Queue::with('service')->find($validated['queue_id']);
-            if (!$queue) {
+            if (! $queue) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'La file d\'attente spécifiée n\'existe pas.',
                 ], 422);
             }
-            if (!$queue->isOpen()) {
+            if (! $queue->isOpen()) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'La file d\'attente est actuellement fermée ou suspendue.',
@@ -94,12 +92,12 @@ class TicketController extends Controller
             }
         } else {
             $service = Service::find($validated['service_id']);
-            if (!$service) {
+            if (! $service) {
                 throw ValidationException::withMessages([
                     'service_id' => ['Le service demandé est introuvable.'],
                 ]);
             }
-            if (!$service->is_active) {
+            if (! $service->is_active) {
                 throw ValidationException::withMessages([
                     'service_id' => ['Le service sélectionné est actuellement inactif.'],
                 ]);
@@ -117,7 +115,7 @@ class TicketController extends Controller
         }
 
         $ticket->loadMissing(['queue.service.establishment', 'notificationPreference']);
-        $trackingUrl = url('/tickets/' . $ticket->tracking_code);
+        $trackingUrl = url('/tickets/'.$ticket->tracking_code);
 
         $service = $ticket->queue?->service;
         $waitingAheadCount = Ticket::where('queue_id', $ticket->queue_id)
@@ -171,7 +169,7 @@ class TicketController extends Controller
             ? Ticket::with(['queue.service.establishment', 'notificationPreference'])->find($identifier)
             : $this->ticketService->findByTrackingCode($identifier);
 
-        if (!$ticket) {
+        if (! $ticket) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Ticket introuvable pour ce code de suivi.',
@@ -212,7 +210,7 @@ class TicketController extends Controller
             ? Ticket::with(['queue.service', 'queue.setting'])->find($identifier)
             : $this->ticketService->findByTrackingCode($identifier);
 
-        if (!$ticket) {
+        if (! $ticket) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Ticket introuvable.',
