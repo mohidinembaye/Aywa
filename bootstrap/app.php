@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Faire confiance au reverse proxy HTTPS (Koyeb / Nginx)
+        $middleware->trustProxies(at: '*');
+
         // [AJOUT I4] Exclure les routes API de la validation CSRF pour permettre la connexion par jeton (Sanctum)
         $middleware->validateCsrfTokens(except: [
             'api/*',
