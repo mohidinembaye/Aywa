@@ -69,7 +69,7 @@ MAIL_FROM_ADDRESS=mohidinembaye@gmail.com
 MAIL_FROM_NAME=AYWA
 
 RUN_MIGRATIONS=true
-RUN_SEED=true
+RUN_SEED=auto
 ```
 
-*(Après le premier déploiement réussi, vous pouvez repasser `RUN_SEED=false`.)*
+*(Avec `RUN_SEED=auto`, les seeders s'exécutent automatiquement si la table `users` est vide au premier démarrage, sans risque de doublon aux redémarrages suivants.)*

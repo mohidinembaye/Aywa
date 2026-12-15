@@ -14,13 +14,46 @@ mkdir -p /var/www/html/storage/framework/cache/data \
 
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Exécuter les migrations (et le seeder si RUN_SEED=true)
+# Lien symbolique storage -> public/storage
+php artisan storage:link >/dev/null 2>&1 || true
+
+# Exécution des migrations avec tentatives (résilience réseau au démarrage)
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
-    php artisan migrate --force || echo "[koyeb] Attention: migrate a échoué (vérifiez la connexion DB)."
+    MIGRATE_OK=0
+    for i in 1 2 3; do
+        if php artisan migrate --force; then
+            MIGRATE_OK=1
+            break
+        fi
+        echo "[koyeb] Nouvelle tentative de migration dans 3s ($i/3)..."
+        sleep 3
+    done
+
+    if [ "$MIGRATE_OK" -ne 1 ]; then
+        echo "[koyeb] ERREUR: les migrations ont échoué. Vérifiez DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD et MYSQL_ATTR_SSL_CA."
+    fi
 fi
 
-if [ "${RUN_SEED:-false}" = "true" ]; then
-    php artisan db:seed --force || echo "[koyeb] Attention: seed a échoué ou déjà exécuté."
+# Exécution automatique du seeder si la base est vide (RUN_SEED=auto par défaut) ou si RUN_SEED=true
+SEED_MODE="${RUN_SEED:-auto}"
+if [ "$SEED_MODE" = "true" ]; then
+    php artisan db:seed --force || echo "[koyeb] Attention: db:seed a échoué."
+elif [ "$SEED_MODE" = "auto" ]; then
+    USER_COUNT=$(php -r "
+        require '/var/www/html/vendor/autoload.php';
+        \$app = require '/var/www/html/bootstrap/app.php';
+        \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        try {
+            echo Illuminate\Support\Facades\Schema::hasTable('users') ? App\Models\User::count() : '-1';
+        } catch (Throwable \$e) {
+            echo '-1';
+        }
+    " 2>/dev/null || echo "-1")
+
+    if [ "$USER_COUNT" = "0" ]; then
+        echo "[koyeb] Base vide détectée : exécution automatique de php artisan db:seed --force..."
+        php artisan db:seed --force || echo "[koyeb] Attention: db:seed a échoué."
+    fi
 fi
 
 # Mise en cache Laravel en production
