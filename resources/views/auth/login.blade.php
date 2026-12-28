@@ -248,17 +248,18 @@
                 </button>
             </form>
 
-            <!-- Aides de test rapide pour le développement -->
-            <div class="demo-helpers">
-                <h4>Comptes de test rapide</h4>
-                <div class="demo-buttons">
-                    <button type="button" class="btn-demo" onclick="fillCreds('admin@aywa.sn', 'password')">Admin</button>
-                    <button type="button" class="btn-demo" onclick="fillCreds('agent.banque@horizon.sn', 'password')">Agent Banque</button>
-                    <button type="button" class="btn-demo" onclick="fillCreds('hote.plateau@horizon.sn', 'password')">Hôte Banque</button>
-                    <button type="button" class="btn-demo" onclick="fillCreds('agent.clinique@clinique.sn', 'password')">Agent Clinique</button>
-                    <button type="button" class="btn-demo" onclick="fillCreds('hote.clinique@clinique.sn', 'password')">Hôte Clinique</button>
+            @if(config('app.demo_login_enabled'))
+                <div class="demo-helpers">
+                    <h4>Comptes de test rapide</h4>
+                    <div class="demo-buttons">
+                        <button type="button" class="btn-demo" onclick="fillCreds('admin@aywa.sn', @js(config('app.demo_admin_password')))">Admin</button>
+                        <button type="button" class="btn-demo" onclick="fillCreds('agent.banque@horizon.sn', 'password')">Agent Banque</button>
+                        <button type="button" class="btn-demo" onclick="fillCreds('hote.plateau@horizon.sn', 'password')">Hôte Banque</button>
+                        <button type="button" class="btn-demo" onclick="fillCreds('agent.clinique@clinique.sn', 'password')">Agent Clinique</button>
+                        <button type="button" class="btn-demo" onclick="fillCreds('hote.clinique@clinique.sn', 'password')">Hôte Clinique</button>
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
     </div>
 

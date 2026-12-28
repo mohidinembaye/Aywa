@@ -74,6 +74,30 @@ REVERB_HOST=reverb
 REVERB_PORT=8080
 ```
 
+### Déploiement Render avec Supabase (PostgreSQL)
+
+Le service Web Render doit utiliser le `Dockerfile` à la racine du dépôt. Les images PHP incluent le pilote `pdo_pgsql`; le profil `compose.prod.yaml` reste configuré pour MySQL.
+
+Dans les variables d'environnement Render, configurez les valeurs suivantes à partir de **Supabase > Connect > Session pooler** (ou de la connexion indiquée comme compatible avec votre hébergeur). Ne publiez pas le mot de passe :
+
+```ini
+DB_CONNECTION=pgsql
+DB_HOST=<hôte Supabase>
+DB_PORT=<port indiqué par Supabase>
+DB_DATABASE=postgres
+DB_USERNAME=<utilisateur indiqué par Supabase>
+DB_PASSWORD=<mot de passe de la base Supabase>
+DB_SSLMODE=require
+RUN_MIGRATIONS=true
+RUN_SEED=auto
+DEMO_LOGIN_ENABLED=true
+DEMO_ADMIN_PASSWORD=<mot de passe admin unique et robuste>
+```
+
+Configurez également `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` (générée avec `php artisan key:generate --show`) et `APP_URL` avec l'URL HTTPS fournie par Render. Le port HTTP est fourni automatiquement par Render.
+
+L'entrypoint lance les migrations puis les seeders si `RUN_SEED=true`, ou seulement si la table `users` est vide avec `RUN_SEED=auto`. Les comptes démo agent/hôte utilisent le mot de passe `password`; le mot de passe admin est défini par `DEMO_ADMIN_PASSWORD`. Avec `DEMO_LOGIN_ENABLED=true`, la page de connexion préremplit les cinq comptes, y compris le mot de passe admin : ces identifiants sont donc publics. Réservez cette base Supabase aux données de démonstration, jamais aux données réelles. Après le déploiement, vérifiez les journaux Render et l'état des migrations.
+
 ### Étape 3 : Lancement de la stack
 ```bash
 docker compose -f compose.prod.yaml up -d --build

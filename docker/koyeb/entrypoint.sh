@@ -30,31 +30,37 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     done
 
     if [ "$MIGRATE_OK" -ne 1 ]; then
-        echo "[koyeb] ERREUR: les migrations ont échoué. Vérifiez DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD et MYSQL_ATTR_SSL_CA."
+        echo "[koyeb] ERREUR: les migrations ont échoué. Vérifiez DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD et DB_SSLMODE." >&2
+        exit 1
     fi
 fi
 
 # Exécution automatique du seeder si la base est vide (RUN_SEED=auto par défaut) ou si RUN_SEED=true
 SEED_MODE="${RUN_SEED:-auto}"
-if [ "$SEED_MODE" = "true" ]; then
-    php artisan db:seed --force || echo "[koyeb] Attention: db:seed a échoué."
-elif [ "$SEED_MODE" = "auto" ]; then
-    USER_COUNT=$(php -r "
+case "$SEED_MODE" in
+    true)
+        php artisan db:seed --force
+        ;;
+    auto)
+        USER_COUNT=$(php -r "
         require '/var/www/html/vendor/autoload.php';
         \$app = require '/var/www/html/bootstrap/app.php';
         \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-        try {
-            echo Illuminate\Support\Facades\Schema::hasTable('users') ? App\Models\User::count() : '-1';
-        } catch (Throwable \$e) {
-            echo '-1';
-        }
-    " 2>/dev/null || echo "-1")
+        echo App\Models\User::count();
+    ")
 
-    if [ "$USER_COUNT" = "0" ]; then
-        echo "[koyeb] Base vide détectée : exécution automatique de php artisan db:seed --force..."
-        php artisan db:seed --force || echo "[koyeb] Attention: db:seed a échoué."
-    fi
-fi
+        if [ "$USER_COUNT" = "0" ]; then
+            echo "[koyeb] Base vide détectée : exécution automatique de php artisan db:seed --force..."
+            php artisan db:seed --force
+        fi
+        ;;
+    false)
+        ;;
+    *)
+        echo "[koyeb] ERREUR: RUN_SEED doit valoir true, false ou auto." >&2
+        exit 1
+        ;;
+esac
 
 # Mise en cache Laravel en production
 if [ "${APP_ENV:-production}" = "production" ]; then

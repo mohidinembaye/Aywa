@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 
 class AywaDatabaseSeeder extends Seeder
 {
@@ -202,13 +203,18 @@ class AywaDatabaseSeeder extends Seeder
 
         // 3. COMPTES UTILISATEURS DE DÉMONSTRATION (conforme au cahier des charges)
         $defaultPassword = Hash::make('password');
+        $demoAdminPassword = config('app.demo_admin_password');
+
+        if (app()->isProduction() && (! is_string($demoAdminPassword) || $demoAdminPassword === '')) {
+            throw new RuntimeException('DEMO_ADMIN_PASSWORD doit être défini pour créer le compte administrateur de démonstration en production.');
+        }
 
         // Admin Plateforme
         User::updateOrCreate(
             ['email' => 'admin@aywa.sn'],
             [
                 'name' => 'Administrateur AYWA',
-                'password' => $defaultPassword,
+                'password' => Hash::make($demoAdminPassword ?: 'password'),
                 'role' => UserRole::ADMIN,
                 'organization_id' => null,
                 'establishment_id' => null,

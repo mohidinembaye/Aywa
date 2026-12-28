@@ -7,6 +7,7 @@ RUN apk add --no-cache \
     git \
     unzip \
     libzip-dev \
+    libpq \
     mysql-client
 
 # Extensions PHP requises par AYWA
@@ -15,6 +16,10 @@ RUN docker-php-ext-install \
     bcmath \
     pcntl \
     opcache
+
+RUN apk add --no-cache --virtual .pgsql-build-deps $PHPIZE_DEPS postgresql-dev \
+    && docker-php-ext-install pdo_pgsql \
+    && apk del .pgsql-build-deps
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
     && pecl install redis \
