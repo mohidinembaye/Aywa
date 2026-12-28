@@ -26,6 +26,7 @@ class HomeController extends Controller
     public function index(): View
     {
         $organizations = $this->organizationService->getAll();
+        $organizations->loadMissing('establishments.services');
         $categories = $this->organizationService->getCategories();
         $menus = $this->menuRegistry->all();
 

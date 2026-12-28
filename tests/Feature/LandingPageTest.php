@@ -17,13 +17,12 @@ class LandingPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Votre tour');
         $response->assertSee('approche.');
-        $response->assertSee('L\'attente change de rythme', false);
+        $response->assertSee('Cinq étapes. Aucune minute debout.');
         $response->assertSee('Prenez');
         $response->assertSee('Suivez');
         $response->assertSee('Vivez');
         $response->assertSee('Recevez');
         $response->assertSee('Venez');
-        $response->assertSee('Liberté totale');
-        $response->assertSee('Prêt à transformer', false);
+        $response->assertSee('Votre canal, votre langue.');
     }
 }

@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Establishment;
 use App\Models\Organization;
+use App\Models\Queue;
+use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -49,8 +52,24 @@ class CatalogTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('CBAO Agence Kermel');
         $response->assertSee('Hôpital Principal de Dakar');
+        $response->assertSee('Fermé');
+        $response->assertSee('Voir les services');
+    }
+
+    public function test_open_service_can_be_selected_from_catalog(): void
+    {
+        $organization = Organization::where('slug', 'cbao-agence-kermel')->firstOrFail();
+        $establishment = Establishment::factory()->for($organization)->create();
+        $service = Service::factory()->for($establishment)->create();
+        Queue::factory()->for($service)->create([
+            'date' => now()->toDateString(),
+        ]);
+
+        $response = $this->get('/catalog');
+
+        $response->assertStatus(200);
         $response->assertSee('Ouvert');
-        $response->assertSee('Rejoindre la file');
+        $response->assertSee(route('tickets.create', ['service_id' => $service->id]), false);
     }
 
     /**

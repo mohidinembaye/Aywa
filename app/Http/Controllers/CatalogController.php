@@ -17,6 +17,7 @@ class CatalogController extends Controller
         $category = $request->query('category');
 
         $organizations = $organizationService->getAll($search, $category);
+        $organizations->loadMissing('establishments.services.queues');
         $categories = $organizationService->getCategories();
 
         return view('catalog.index', [

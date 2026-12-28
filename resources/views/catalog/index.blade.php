@@ -1,99 +1,166 @@
 @extends('layouts.app')
 
-@section('title', 'AYWA — Catalogue des Établissements')
+@section('title', 'Catalogue des organisations — AYWA')
+@section('description', 'Trouvez une organisation, un établissement et un service ouvert, puis prenez votre ticket sans compte.')
 
 @section('content')
-<section class="section" style="padding-top: 3rem; min-height: 80vh;">
-    <div class="container">
-        <!-- En-tête Catalogue -->
-        <div class="catalog-header">
-            <span class="eyebrow" style="color:var(--primary);">Catalogue Universel</span>
-            <h1 class="display-lg">Où souhaitez-vous être servi ?</h1>
-            <p class="lead">Recherchez votre établissement à Dakar et prenez votre place en un clic.</p>
-            
-            <!-- Barre de Recherche -->
-            <form action="{{ url('/catalog') }}" method="GET" class="search-bar-container">
-                <i class="ri-search-line search-icon" aria-hidden="true"></i>
-                <input 
-                    type="text" 
-                    name="search" 
-                    class="search-input" 
-                    placeholder="Rechercher par nom, quartier ou service..." 
-                    value="{{ request('search') }}"
-                >
-                @if(request('category'))
-                    <input type="hidden" name="category" value="{{ request('category') }}">
-                @endif
-            </form>
+@php
+  $catalogPhotos = [
+      'finance' => [
+          'url' => 'https://images.pexels.com/photos/19893582/pexels-photo-19893582.jpeg?auto=compress&cs=tinysrgb&w=800&h=1000&fit=crop',
+          'alt' => 'Comptoir d’accueil moderne',
+      ],
+      'sante' => [
+          'url' => 'https://images.pexels.com/photos/10829709/pexels-photo-10829709.jpeg?auto=compress&cs=tinysrgb&w=800&h=1000&fit=crop',
+          'alt' => 'Salle d’attente lumineuse de clinique',
+      ],
+      'education' => [
+          'url' => 'https://images.unsplash.com/photo-1576495199011-eb94736d05d6?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85&w=800&h=1000&fit=crop',
+          'alt' => 'Hall universitaire',
+      ],
+      'public' => [
+          'url' => 'https://images.pexels.com/photos/8465066/pexels-photo-8465066.jpeg?auto=compress&cs=tinysrgb&w=800&h=1000&fit=crop',
+          'alt' => 'Agent accueillant un usager',
+      ],
+  ];
 
-            <!-- Filtres par catégorie -->
-            <div class="category-chips">
-                @foreach($categories as $cat)
-                    <a href="{{ url('/catalog') }}?category={{ $cat['id'] }}{{ request('search') ? '&search=' . urlencode(request('search')) : '' }}" 
-                       class="chip {{ (request('category', 'all') === $cat['id']) ? 'active' : '' }}">
-                        {{ $cat['label'] }} ({{ $cat['count'] }})
-                    </a>
-                @endforeach
-            </div>
-        </div>
+  $catalogPhotoFor = function (?string $sector) use ($catalogPhotos): array {
+      $sectorName = mb_strtolower((string) $sector);
 
-        <!-- Grille des Organisations -->
-        @if($organizations->isEmpty())
-            <div class="text-center" style="padding: 4rem 1rem; background: var(--white); border-radius: var(--r-lg); border: 1px dashed var(--border-subtle); margin-top: 2rem;">
-                <i class="ri-store-2-line" style="font-size: 3rem; color: var(--slate-400); margin-bottom: 1rem; display: block;"></i>
-                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Aucun établissement trouvé</h3>
-                <p class="muted" style="max-width: 450px; margin: 0 auto 1.5rem;">
-                    Aucun résultat ne correspond à vos critères de recherche. Essayez d'élargir vos filtres ou de réinitialiser la recherche.
-                </p>
-                <a href="{{ url('/catalog') }}" class="btn btn-outline btn-sm">
-                    <i class="ri-refresh-line mr-1"></i> Réinitialiser les filtres
-                </a>
-            </div>
-        @else
-            <div class="catalog-grid">
-                @foreach($organizations as $org)
-                    <article class="catalog-card">
-                        <div>
-                            <div class="card-top">
-                                <span class="card-category">{{ $org->category_label ?? ucfirst($org->category) }}</span>
-                                <span class="status-badge">Ouvert</span>
-                            </div>
+      return match (true) {
+          (bool) preg_match('/banqu|financ|assur|micro|caisse/', $sectorName) => $catalogPhotos['finance'],
+          (bool) preg_match('/sant|clin|h[ôo]pit|pharma|m[ée]dic/', $sectorName) => $catalogPhotos['sante'],
+          (bool) preg_match('/[ée]duc|univ|[ée]col|formation|campus/', $sectorName) => $catalogPhotos['education'],
+          default => $catalogPhotos['public'],
+      };
+  };
+@endphp
 
-                            <h3 class="card-title">{{ $org->name }}</h3>
+<section class="section catalog-page">
+  <div class="container">
+    <header class="section-head">
+      <span class="eyebrow">Partout avec vous</span>
+      <h1 class="display-lg">Là où il y a une file, il y a AYWA.</h1>
+      <p class="muted">Banque, santé, éducation, service public : le même contrat, une file unique et traçable.</p>
+    </header>
 
-                            <div class="card-meta">
-                                <i class="ri-map-pin-2-line" style="color:var(--primary);"></i>
-                                <span>{{ $org->address }}, {{ $org->city }}</span>
-                            </div>
-
-                            @if($org->phone)
-                                <div class="card-meta" style="font-size: 0.8rem;">
-                                    <i class="ri-phone-line" style="color:var(--slate-400);"></i>
-                                    <span>{{ $org->phone }}</span>
-                                </div>
-                            @endif
-
-                            <div class="card-stats">
-                                <div class="stat-item">
-                                    <div class="stat-value">~{{ $org->estimated_wait_time }} min</div>
-                                    <div class="stat-label">Attente estimée</div>
-                                </div>
-                                <div class="stat-item">
-                                    <div class="stat-value">{{ $org->active_tickets_count }}</div>
-                                    <div class="stat-label">En attente</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <button type="button" class="btn btn-primary" style="width: 100%; border-radius: var(--r-md);" onclick="alert('Prise de ticket pour {{ addslashes($org->name) }} activée dans l\'Incrément suivant.');">
-                                <i class="ri-ticket-2-line"></i> Rejoindre la file
-                            </button>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
+    <form method="GET" action="{{ route('catalog.index') }}" class="stack u-mb-8">
+      <div class="cluster">
+        <label class="u-sr-only" for="catalog-search">Rechercher un établissement ou un service</label>
+        <input class="input" id="catalog-search" type="search" name="search" value="{{ $search }}" placeholder="Rechercher un établissement ou un service">
+        @if ($currentCategory !== 'all')
+          <input type="hidden" name="category" value="{{ $currentCategory }}">
         @endif
-    </div>
+        <button type="submit" class="btn btn-primary">
+          <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#search"></use></svg>
+          Rechercher
+        </button>
+      </div>
+    </form>
+
+    <nav class="cluster u-mb-8" aria-label="Filtrer par secteur">
+      @foreach ($categories as $category)
+        <a class="btn btn-sm {{ $currentCategory === $category['id'] ? 'btn-primary' : 'btn-secondary' }}"
+           href="{{ route('catalog.index', array_filter(['category' => $category['id'], 'search' => $search])) }}">
+          {{ $category['label'] }} <span class="mono tiny">{{ $category['count'] }}</span>
+        </a>
+      @endforeach
+    </nav>
+
+    @if ($organizations->isEmpty())
+      <div class="empty surface">
+        <span class="empty-icon"><svg class="icon icon-32" aria-hidden="true"><use href="/icons.svg#building-2"></use></svg></span>
+        <h2>Aucune organisation disponible</h2>
+        <p>Les organisations apparaîtront ici dès leur activation.</p>
+      </div>
+    @else
+      <div class="orgs-grid catalog-orgs-grid" data-reveal-group aria-label="Organisations partenaires">
+        @foreach ($organizations as $org)
+          @php
+            $sectorName = $org->category_label ?: ucfirst($org->category);
+            $photo = $catalogPhotoFor($sectorName);
+            $services = $org->establishments->flatMap->services;
+            $hasOpenService = $services->contains(fn ($service) => $service->is_active && $service->queues->contains(fn ($queue) => $queue->date?->isToday() && $queue->isOpen()));
+          @endphp
+          <a class="org-card catalog-org-card" href="#catalog-services-{{ $org->uid }}" data-reveal>
+            <img src="{{ $photo['url'] }}" width="800" height="1000" loading="lazy" decoding="async" alt="{{ $photo['alt'] }} — {{ $org->name }}">
+            <span class="org-card-content">
+              <span class="org-card-top">
+                <span class="org-card-cat">{{ $sectorName ?: 'Organisation' }}</span>
+                <span class="org-card-status {{ $hasOpenService ? '' : 'closed' }}">
+                  <span class="dot" aria-hidden="true"></span>{{ $hasOpenService ? 'Ouvert' : 'Fermé' }}
+                </span>
+              </span>
+              <span class="org-card-bottom">
+                <span class="catalog-org-name">{{ $org->name }}</span>
+                <span class="org-card-loc">
+                  <svg class="icon icon-14" aria-hidden="true"><use href="/icons.svg#building"></use></svg>
+                  {{ $org->establishments->count() }} établissement{{ $org->establishments->count() > 1 ? 's' : '' }} · {{ $services->count() }} service{{ $services->count() > 1 ? 's' : '' }}
+                </span>
+                <span class="org-card-stats">
+                  <span><strong>{{ $org->establishments->count() }}</strong><span>Sites</span></span>
+                  <span><strong>{{ $services->count() }}</strong><span>Services</span></span>
+                </span>
+                <span class="catalog-org-link">Voir les services <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#arrow-right"></use></svg></span>
+              </span>
+            </span>
+          </a>
+        @endforeach
+      </div>
+
+      <div class="catalog-service-directory">
+        @foreach ($organizations as $org)
+          @php $sectorName = $org->category_label ?: ucfirst($org->category); @endphp
+          <section class="catalog-directory-organization" id="catalog-services-{{ $org->uid }}">
+            <header class="catalog-directory-head">
+              <div>
+                <span class="eyebrow">{{ $sectorName ?: 'Organisation partenaire' }}</span>
+                <h2>{{ $org->name }}</h2>
+              </div>
+              <a href="#contenu" class="btn btn-ghost btn-sm">Retour aux organisations</a>
+            </header>
+
+            @forelse ($org->establishments as $establishment)
+              <section class="catalog-directory-establishment">
+                <header class="catalog-directory-establishment-head">
+                  <div>
+                    <h3><svg class="icon icon-20" aria-hidden="true"><use href="/icons.svg#map-pin"></use></svg>{{ $establishment->name }}</h3>
+                    <p class="muted small">{{ $establishment->city }}</p>
+                  </div>
+                </header>
+                <div class="catalog-services">
+                  @forelse ($establishment->services as $service)
+                    @php $isServiceOpen = $service->is_active && $service->queues->contains(fn ($queue) => $queue->date?->isToday() && $queue->isOpen()); @endphp
+                    <article class="catalog-service card card-tight">
+                      <div class="catalog-service-status-row">
+                        <span class="mono tiny muted">Service · {{ $service->prefix }}</span>
+                        <span class="badge {{ $isServiceOpen ? 'badge-success' : 'badge-neutral' }}"><span class="dot" aria-hidden="true"></span>{{ $isServiceOpen ? 'Ouvert' : 'Fermé' }}</span>
+                      </div>
+                      <div>
+                        <h4>{{ $service->name }}</h4>
+                        <p class="muted small">{{ $service->description ?: 'Service AYWA' }}</p>
+                      </div>
+                      @if ($isServiceOpen)
+                        <a href="{{ route('tickets.create', ['service_id' => $service->id]) }}" class="btn btn-primary btn-sm">
+                          <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#ticket-plus"></use></svg>
+                          Prendre un ticket
+                        </a>
+                      @else
+                        <span class="catalog-service-unavailable">La prise de ticket reprendra à l’ouverture.</span>
+                      @endif
+                    </article>
+                  @empty
+                    <p class="muted small">Aucun service disponible pour cet établissement.</p>
+                  @endforelse
+                </div>
+              </section>
+            @empty
+              <div class="empty"><p>Aucun établissement disponible pour cette organisation.</p></div>
+            @endforelse
+          </section>
+        @endforeach
+      </div>
+    @endif
+  </div>
 </section>
 @endsection
