@@ -39,6 +39,18 @@
   $topbarDark = trim($__env->yieldContent('topbar', 'light')) === 'dark';
   $isHomePage = request()->routeIs('home');
   $isPublicLogin = request()->routeIs('login');
+
+  $spaceAction = null;
+  if (auth()->check()) {
+      $authUser = auth()->user();
+      if ($authUser->isAdmin()) {
+          $spaceAction = ['route' => 'admin.dashboard', 'label' => 'Administration', 'icon' => 'shield-check', 'btn' => 'btn-secondary'];
+      } elseif ($authUser->isHost()) {
+          $spaceAction = ['route' => 'host.queue', 'label' => 'Espace Hôte', 'icon' => 'user-check', 'btn' => 'btn-secondary'];
+      } elseif ($authUser->isAgent()) {
+          $spaceAction = ['route' => 'agent.dashboard', 'label' => 'Espace Agent', 'icon' => 'ticket', 'btn' => 'btn-primary'];
+      }
+  }
 @endphp
 <body class="{{ $isPublicLogin ? '' : 'has-bottom-nav' }}">
   <a class="skip-link" href="#contenu">Aller au contenu principal</a>
@@ -56,10 +68,17 @@
           <a class="nav-item" href="#concept">Le concept</a>
           <a class="nav-item" href="#distance">À distance</a>
           <a class="nav-item" href="{{ route('catalog.index') }}">Catalogue</a>
-          <a class="btn btn-glass btn-sm home-login-link" href="{{ route('login') }}">
-            <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#key-round"></use></svg>
-            Connexion
-          </a>
+          @if ($spaceAction)
+            <a class="btn btn-glass btn-sm home-login-link" href="{{ route($spaceAction['route']) }}">
+              <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#{{ $spaceAction['icon'] }}"></use></svg>
+              {{ $spaceAction['label'] }}
+            </a>
+          @else
+            <a class="btn btn-glass btn-sm home-login-link" href="{{ route('login') }}">
+              <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#key-round"></use></svg>
+              Connexion
+            </a>
+          @endif
         </nav>
 
         <div class="topbar-actions">
@@ -86,7 +105,7 @@
           Retour au site public
         </a>
       @else
-      <nav class="nav-links public-primary-nav" aria-label="Navigation principale">
+      <nav class="nav-links public-primary-nav hide-mobile" aria-label="Navigation principale">
         <a class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Accueil</a>
         <a class="nav-item {{ request()->routeIs('catalog.index') ? 'active' : '' }}" href="{{ route('catalog.index') }}" @if (request()->routeIs('catalog.index')) aria-current="page" @endif>Catalogue</a>
         <a class="nav-item {{ request()->routeIs('tickets.create') ? 'active' : '' }}" href="{{ route('tickets.create') }}" @if (request()->routeIs('tickets.create')) aria-current="page" @endif>Prendre un ticket</a>
@@ -120,29 +139,17 @@
           <svg class="icon" data-icon="off" aria-hidden="true"><use href="/icons.svg#volume-x"></use></svg>
         </button>
 
-        @auth
-          @if (auth()->user()->isAdmin())
-            <a class="btn btn-secondary btn-sm" href="{{ route('admin.dashboard') }}">
-              <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#shield-check"></use></svg>
-              Administration
-            </a>
-          @elseif (auth()->user()->isHost())
-            <a class="btn btn-secondary btn-sm" href="{{ route('host.queue') }}">
-              <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#user-check"></use></svg>
-              Espace Hôte
-            </a>
-          @else
-            <a class="btn btn-primary btn-sm" href="{{ route('agent.dashboard') }}">
-              <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#ticket"></use></svg>
-              Espace Agent
-            </a>
-          @endif
+        @if ($spaceAction)
+          <a class="btn {{ $spaceAction['btn'] }} btn-sm" href="{{ route($spaceAction['route']) }}">
+            <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#{{ $spaceAction['icon'] }}"></use></svg>
+            {{ $spaceAction['label'] }}
+          </a>
         @else
           <a class="btn btn-primary btn-sm" href="{{ route('login') }}">
             <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#briefcase"></use></svg>
             Accès professionnel
           </a>
-        @endauth
+        @endif
       </nav>
 
       @endif
@@ -209,11 +216,8 @@
         <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#search"></use></svg>
         Suivre
       </button>
-      @auth
-        @php
-          $staffRoute = auth()->user()->isAdmin() ? 'admin.dashboard' : (auth()->user()->isHost() ? 'host.queue' : 'agent.dashboard');
-        @endphp
-        <a class="bnav-item {{ request()->routeIs('admin.*', 'admin.', 'host.*', 'agent.*') ? 'active' : '' }}" href="{{ route($staffRoute) }}">
+      @if ($spaceAction)
+        <a class="bnav-item {{ request()->routeIs('admin.*', 'host.*', 'agent.*') ? 'active' : '' }}" href="{{ route($spaceAction['route']) }}">
           <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#briefcase"></use></svg>
           Espace
         </a>
@@ -222,7 +226,7 @@
           <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#user"></use></svg>
           Pro
         </a>
-      @endauth
+      @endif
     </div>
   </nav>
   @endunless

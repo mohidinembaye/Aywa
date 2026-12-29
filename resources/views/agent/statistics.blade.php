@@ -1,6 +1,7 @@
 @extends('layouts.agent')
 
 @section('title', 'Statistiques et affluence — Espace Agent AYWA')
+@section('header_title', 'Statistiques et affluence')
 
 @section('content')
 @php

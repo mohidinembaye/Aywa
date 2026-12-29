@@ -3,6 +3,7 @@
 @extends('layouts.agent')
 
 @section('title', 'Services / Guichets — Espace Agent AYWA')
+@section('header_title', 'Services & Guichets')
 
 @section('content')
 <div class="aywa-page-head">

@@ -5,6 +5,7 @@
 @extends('layouts.agent')
 
 @section('title', 'Planification des files — Espace Agent AYWA')
+@section('header_title', 'Planification des files')
 
 @section('content')
 <div style="margin-bottom: 28px;">

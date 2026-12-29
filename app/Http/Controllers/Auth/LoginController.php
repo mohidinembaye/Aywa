@@ -83,7 +83,7 @@ class LoginController extends Controller
         }
 
         if ($user->isHost()) {
-            return redirect()->intended(route('host.dashboard'));
+            return redirect()->intended(route('host.queue'));
         }
 
         // Par défaut

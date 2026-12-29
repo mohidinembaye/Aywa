@@ -159,7 +159,7 @@
 
         .current-ticket-number {
             font-family: var(--font-display);
-            font-size: 8rem;
+            font-size: clamp(4.5rem, 11vw, 9rem);
             font-weight: 800;
             line-height: 1;
             letter-spacing: -0.04em;
@@ -324,7 +324,7 @@
             100% { transform: scale(1); filter: brightness(1); }
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1024px) {
             .kiosk-header {
                 padding: 1.25rem 1.5rem;
                 gap: 1rem;
@@ -335,7 +335,7 @@
                 padding: 1.5rem;
             }
             .current-ticket-number {
-                font-size: clamp(4rem, 12vw, 6rem);
+                font-size: clamp(4rem, 12vw, 6.5rem);
             }
             .kiosk-footer {
                 gap: 0.75rem 1.5rem;

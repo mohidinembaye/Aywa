@@ -5,6 +5,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Créer un Agent — Administration AYWA')
+@section('header_title', 'Nouvel Agent')
 
 @section('content')
 <div style="max-width: 600px; margin: 0 auto;">

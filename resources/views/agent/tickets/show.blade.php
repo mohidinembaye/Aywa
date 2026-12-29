@@ -1,6 +1,7 @@
 @extends('layouts.agent')
 
 @section('title', "Ticket {$ticket->number} — Espace Agent AYWA")
+@section('header_title', "Détail ticket {$ticket->number}")
 
 @section('content')
 @php

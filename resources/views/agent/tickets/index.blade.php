@@ -1,6 +1,7 @@
 @extends('layouts.agent')
 
 @section('title', 'Guichet & Tickets — Espace Agent AYWA')
+@section('header_title', 'Guichet & Tickets')
 
 @section('content')
 <header class="panel-head agent-page-head">

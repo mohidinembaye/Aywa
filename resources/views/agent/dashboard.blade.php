@@ -1,6 +1,7 @@
 @extends('layouts.agent')
 
 @section('title', 'Tableau de bord — Espace Agent AYWA')
+@section('header_title', 'Tableau de bord')
 
 @section('content')
 <header class="panel-head agent-dashboard-head">

@@ -5,6 +5,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Supervision des Agents — Administration AYWA')
+@section('header_title', 'Supervision des Agents')
 
 @section('content')
 <div class="aywa-page-head">

@@ -5,9 +5,10 @@
 @extends('layouts.agent')
 
 @section('title', 'Gestion des Agents — Espace Agent AYWA')
+@section('header_title', 'Gestion des Agents')
 
 @section('content')
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="aywa-page-head">
     <div>
         <h1 style="font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; margin: 0 0 6px 0;">
             Agents de l'organisation

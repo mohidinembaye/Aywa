@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="section" style="padding-top: 3rem; min-height: 80vh;">
-    <div class="container" style="max-width: 600px; margin: 0 auto;">
+    <div class="container-narrow">
 
         @if(session('success'))
             <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 1rem; border-radius: var(--r-md); margin-bottom: 1.5rem; display:flex; align-items:center; gap:0.5rem;">
@@ -111,8 +111,8 @@
         </article>
 
         <!-- Lien de partage -->
-        <div class="text-center mt-4">
-            <a href="{{ route('tickets.create') }}" class="btn btn-outline btn-sm">
+        <div class="u-text-c u-mt-4">
+            <a href="{{ route('tickets.create') }}" class="btn btn-secondary btn-sm">
                 <i class="ri-add-line"></i> Prendre un autre ticket
             </a>
         </div>

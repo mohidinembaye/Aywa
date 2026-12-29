@@ -40,6 +40,7 @@ class AdminServiceProvider extends ServiceProvider
                 'url' => '/admin',
                 'icon' => 'ri-dashboard-line',
                 'order' => 10,
+                'active_routes' => ['admin.dashboard'],
             ]);
 
             $menu->register('admin', [
@@ -48,6 +49,7 @@ class AdminServiceProvider extends ServiceProvider
                 'url' => '/admin/activity',
                 'icon' => 'ri-pulse-line',
                 'order' => 40,
+                'active_routes' => ['admin.activity*'],
             ]);
 
             $menu->register('admin', [
@@ -56,6 +58,7 @@ class AdminServiceProvider extends ServiceProvider
                 'url' => '/admin/audit',
                 'icon' => 'ri-file-list-3-line',
                 'order' => 50,
+                'active_routes' => ['admin.audit*'],
             ]);
 
             $menu->register('admin', [
@@ -64,6 +67,7 @@ class AdminServiceProvider extends ServiceProvider
                 'url' => '/admin/settings',
                 'icon' => 'ri-settings-4-line',
                 'order' => 60,
+                'active_routes' => ['admin.settings*'],
             ]);
         }
     }

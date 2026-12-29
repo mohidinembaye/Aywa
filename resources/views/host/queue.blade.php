@@ -5,6 +5,7 @@
 @extends('layouts.host')
 
 @section('title', 'État de la file — Espace Hôte AYWA')
+@section('header_title', 'État de la file')
 
 @section('content')
 <div style="margin-bottom: 28px;">

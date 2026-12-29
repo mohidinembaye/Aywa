@@ -5,6 +5,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Onboarder une Organisation — Administration AYWA')
+@section('header_title', 'Nouvelle organisation')
 
 @section('content')
 <div style="max-width: 720px; margin: 0 auto;">

@@ -5,6 +5,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Vue globale — Administration AYWA')
+@section('header_title', 'Vue globale')
 
 @section('content')
 <div style="margin-bottom: 28px;">

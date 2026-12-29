@@ -228,6 +228,16 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/agent/dashboard',
             'icon' => 'ri-dashboard-3-line',
             'order' => 10,
+            'active_routes' => ['agent.dashboard'],
+        ]);
+
+        $registry->register('agent', [
+            'key' => 'tickets',
+            'label' => 'Guichet & Tickets',
+            'route' => 'agent.tickets.index',
+            'icon' => 'ri-ticket-line',
+            'order' => 20,
+            'active_routes' => ['agent.tickets.*'],
         ]);
 
         $registry->register('agent', [
@@ -236,6 +246,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/agent/establishments',
             'icon' => 'ri-building-line',
             'order' => 40,
+            'active_routes' => ['agent.establishments.*'],
         ]);
 
         $registry->register('agent', [
@@ -244,6 +255,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/agent/services',
             'icon' => 'ri-customer-service-line',
             'order' => 50,
+            'active_routes' => ['agent.services.*'],
         ]);
 
         $registry->register('agent', [
@@ -252,6 +264,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/agent/hosts',
             'icon' => 'ri-user-shared-line',
             'order' => 60,
+            'active_routes' => ['agent.hosts.*'],
         ]);
 
         $registry->register('agent', [
@@ -260,6 +273,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/agent/agents',
             'icon' => 'ri-team-line',
             'order' => 70,
+            'active_routes' => ['agent.agents.*'],
         ]);
 
         $registry->register('agent', [
@@ -268,6 +282,16 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/agent/planning',
             'icon' => 'ri-calendar-schedule-line',
             'order' => 80,
+            'active_routes' => ['agent.planning.*'],
+        ]);
+
+        $registry->register('agent', [
+            'key' => 'statistics',
+            'label' => 'Statistiques',
+            'route' => 'agent.statistics',
+            'icon' => 'ri-pulse-line',
+            'order' => 85,
+            'active_routes' => ['agent.statistics'],
         ]);
 
         $registry->register('agent', [
@@ -276,6 +300,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/agent/settings',
             'icon' => 'ri-settings-3-line',
             'order' => 90,
+            'active_routes' => ['agent.settings.*'],
         ]);
 
         // ==========================================
@@ -287,6 +312,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/host/queue',
             'icon' => 'ri-list-check',
             'order' => 10,
+            'active_routes' => ['host.queue', 'host.dashboard'],
         ]);
 
         $registry->register('host', [
@@ -295,6 +321,7 @@ class AccessServiceProvider extends ServiceProvider
             'route' => 'host.tickets.create',
             'icon' => 'ri-ticket-line',
             'order' => 3,
+            'active_routes' => ['host.tickets.*'],
         ]);
 
         // ==========================================
@@ -306,6 +333,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/admin/organizations',
             'icon' => 'ri-building-4-line',
             'order' => 20,
+            'active_routes' => ['admin.organizations.*'],
         ]);
 
         $registry->register('admin', [
@@ -314,6 +342,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/admin/agents',
             'icon' => 'ri-shield-user-line',
             'order' => 30,
+            'active_routes' => ['admin.agents.*'],
         ]);
     }
 }
