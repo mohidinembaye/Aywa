@@ -14,7 +14,6 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class EloquentTicketRepository implements TicketRepositoryInterface
 {
@@ -40,9 +39,10 @@ class EloquentTicketRepository implements TicketRepositoryInterface
                 $number = $prefix.$sequence;
             }
 
-            // Génération d'un tracking_code aléatoire, non devinable et indépendant du numéro
+            // Secret aléatoire de 256 bits, indépendant du numéro.
             do {
-                $trackingCode = 'AYWA-'.strtoupper(Str::random(4)).'-'.strtoupper(Str::random(4));
+                $random = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+                $trackingCode = 'AYWA-'.$random;
             } while (Ticket::where('tracking_code', $trackingCode)->exists());
 
             $ticket = Ticket::create([

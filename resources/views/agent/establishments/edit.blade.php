@@ -3,6 +3,7 @@
 @extends('layouts.agent')
 
 @section('title', 'Modifier l\'établissement — Espace Agent AYWA')
+@section('header_title', 'Modifier l\'établissement')
 
 @section('content')
 <div style="max-width: 600px; margin: 0 auto;">

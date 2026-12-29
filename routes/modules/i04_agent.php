@@ -10,7 +10,6 @@ use App\Http\Controllers\Agent\AgentHostController;
 use App\Http\Controllers\Agent\AgentPlanningController;
 use App\Http\Controllers\Agent\AgentServiceController;
 use App\Http\Controllers\Agent\AgentSettingController;
-use App\Http\Controllers\Agent\AgentUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:agent', 'same.org'])
@@ -54,16 +53,6 @@ Route::middleware(['auth', 'role:agent', 'same.org'])
             ->name('hosts.store');
         Route::post('/hosts/{host}/toggle-status', [AgentHostController::class, 'toggleStatus'])
             ->name('hosts.toggle-status');
-
-        // Gestion des Agents de l'organisation
-        Route::get('/agents', [AgentUserController::class, 'index'])
-            ->name('agents.index');
-        Route::get('/agents/create', [AgentUserController::class, 'create'])
-            ->name('agents.create');
-        Route::post('/agents', [AgentUserController::class, 'store'])
-            ->name('agents.store');
-        Route::post('/agents/{agent}/toggle-status', [AgentUserController::class, 'toggleStatus'])
-            ->name('agents.toggle-status');
 
         // Planification des files (plans hebdomadaires et files du jour)
         Route::get('/planning', [AgentPlanningController::class, 'index'])

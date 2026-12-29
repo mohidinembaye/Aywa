@@ -57,7 +57,7 @@ class EnsureSameOrganization
 
         foreach ($params as $key => $value) {
             // Vérification pour un paramètre d'organisation explicite
-            if ($key === 'organization') {
+            if (in_array($key, ['organization', 'organization_id', 'organizationId'], true)) {
                 $orgId = $value instanceof Organization ? $value->id : (string) $value;
                 if ($orgId !== (string) $user->organization_id) {
                     abort(403, 'Accès interdit : vous ne pouvez pas accéder aux données d\'une autre organisation.');
@@ -65,7 +65,7 @@ class EnsureSameOrganization
             }
 
             // Vérification pour un établissement
-            if ($key === 'establishment' || $key === 'establishment_id') {
+            if (in_array($key, ['establishment', 'establishment_id', 'establishmentId'], true)) {
                 $establishment = $value instanceof Establishment ? $value : Establishment::find($value);
                 if ($establishment && (string) $establishment->organization_id !== (string) $user->organization_id) {
                     abort(403, 'Accès interdit : cet établissement appartient à une autre organisation.');
@@ -78,7 +78,7 @@ class EnsureSameOrganization
             }
 
             // Vérification pour un service
-            if ($key === 'service' || $key === 'service_id') {
+            if (in_array($key, ['service', 'service_id', 'serviceId'], true)) {
                 $service = $value instanceof Service ? $value : Service::with('establishment')->find($value);
                 if ($service && $service->establishment) {
                     if ((string) $service->establishment->organization_id !== (string) $user->organization_id) {
@@ -92,7 +92,7 @@ class EnsureSameOrganization
             }
 
             // Vérification pour une file d'attente
-            if ($key === 'queue' || $key === 'queue_id') {
+            if (in_array($key, ['queue', 'queue_id', 'queueId'], true)) {
                 $queue = $value instanceof Queue ? $value : Queue::with('service.establishment')->find($value);
                 if ($queue && $queue->service && $queue->service->establishment) {
                     if ((string) $queue->service->establishment->organization_id !== (string) $user->organization_id) {
@@ -106,7 +106,7 @@ class EnsureSameOrganization
             }
 
             // Vérification pour un ticket
-            if ($key === 'ticket' || $key === 'ticket_id') {
+            if (in_array($key, ['ticket', 'ticket_id', 'ticketId'], true)) {
                 $ticket = $value instanceof Ticket ? $value : Ticket::with('queue.service.establishment')->find($value);
                 if ($ticket && $ticket->queue && $ticket->queue->service && $ticket->queue->service->establishment) {
                     if ((string) $ticket->queue->service->establishment->organization_id !== (string) $user->organization_id) {
@@ -138,23 +138,46 @@ class EnsureSameOrganization
             }
         }
 
-        // 5. Vérification des données soumises dans le corps de la requête (POST/PUT/PATCH)
-        // Empêche un agent de créer ou lier un objet (ex: hôte, service) à un établissement d'une autre entreprise
-        if ($request->has('establishment_id')) {
-            $estId = $request->input('establishment_id');
-            if ($estId) {
-                $establishment = Establishment::find($estId);
+        // 5. Vérification des données soumises dans le corps (camelCase ou snake_case).
+        foreach ([
+            'organization_id', 'organizationId',
+            'establishment_id', 'establishmentId',
+            'service_id', 'serviceId',
+            'queue_id', 'queueId',
+            'ticket_id', 'ticketId',
+        ] as $key) {
+            if (! $request->has($key) || ! $request->input($key)) {
+                continue;
+            }
+
+            $value = $request->input($key);
+            if (str_starts_with($key, 'organization')) {
+                if ((string) $value !== (string) $user->organization_id) {
+                    abort(403, 'Accès interdit : vous ne pouvez pas créer de données rattachées à une autre organisation.');
+                }
+            } elseif (str_starts_with($key, 'establishment')) {
+                $establishment = Establishment::find($value);
                 if ($establishment && (string) $establishment->organization_id !== (string) $user->organization_id) {
                     abort(403, 'Accès interdit : tentative d\'assignation d\'un établissement hors organisation.');
                 }
-            }
-        }
-
-        // Empêche toute tentative d'injection d'un faux organization_id dans la charge utile
-        if ($request->has('organization_id')) {
-            $submittedOrgId = $request->input('organization_id');
-            if ($submittedOrgId && (string) $submittedOrgId !== (string) $user->organization_id) {
-                abort(403, 'Accès interdit : vous ne pouvez pas créer de données rattachées à une autre organisation.');
+            } elseif (str_starts_with($key, 'service')) {
+                $service = Service::with('establishment')->find($value);
+                if ($service && $service->establishment
+                    && (string) $service->establishment->organization_id !== (string) $user->organization_id) {
+                    abort(403, 'Accès interdit : ce service appartient à une autre organisation.');
+                }
+            } elseif (str_starts_with($key, 'queue')) {
+                $queue = Queue::with('service.establishment')->find($value);
+                if ($queue && $queue->service && $queue->service->establishment
+                    && (string) $queue->service->establishment->organization_id !== (string) $user->organization_id) {
+                    abort(403, 'Accès interdit : cette file d\'attente appartient à une autre organisation.');
+                }
+            } elseif (str_starts_with($key, 'ticket')) {
+                $ticket = Ticket::with('queue.service.establishment')->find($value);
+                if ($ticket && $ticket->queue && $ticket->queue->service && $ticket->queue->service->establishment
+                    && (string) $ticket->queue->service->establishment->organization_id !== (string) $user->organization_id) {
+                    abort(403, 'Accès interdit : ce ticket appartient à une autre organisation.');
+                }
             }
         }
 

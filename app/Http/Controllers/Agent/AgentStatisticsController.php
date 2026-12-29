@@ -42,6 +42,11 @@ class AgentStatisticsController extends Controller
 
         $selectedQueue = $selectedQueueId ? $this->queueRepository->findById($selectedQueueId) : null;
 
+        if ($selectedQueue && $organizationId
+            && (string) $selectedQueue->service?->establishment?->organization_id !== (string) $organizationId) {
+            abort(403, 'Accès interdit : file d\'attente hors organisation.');
+        }
+
         $metrics = $selectedQueue
             ? $this->ticketRepository->getDailyMetricsForQueue($selectedQueue->id, $date)
             : [

@@ -20,10 +20,14 @@ Route::prefix('api/v1')->group(function () {
     Route::get('/queues/{id}', [QueueController::class, 'show'])->name('api.v1.queues.show');
     Route::get('/queues/{id}/snapshot', [QueueController::class, 'snapshot'])->name('api.v1.queues.snapshot');
 
-    // Endpoints Tableau de Bord Agent
-    Route::get('/agent/queues/{queueId}/dashboard', [AgentDashboardController::class, 'dashboard'])->name('api.v1.agent.dashboard');
-    Route::post('/agent/queues/{queueId}/call-next', [AgentDashboardController::class, 'callNext'])->name('api.v1.agent.call-next');
-    Route::post('/agent/tickets/{ticketId}/serve', [AgentDashboardController::class, 'serve'])->name('api.v1.agent.serve');
-    Route::post('/agent/tickets/{ticketId}/complete', [AgentDashboardController::class, 'complete'])->name('api.v1.agent.complete');
-    Route::post('/agent/tickets/{ticketId}/mark-absent', [AgentDashboardController::class, 'markAbsent'])->name('api.v1.agent.mark-absent');
+    // Endpoints Tableau de Bord Agent (authentification + cloisonnement organisation)
+    Route::middleware(['auth:web,api', 'role:agent', 'same.org'])
+        ->prefix('agent')
+        ->group(function () {
+            Route::get('/queues/{queueId}/dashboard', [AgentDashboardController::class, 'dashboard'])->name('api.v1.agent.dashboard');
+            Route::post('/queues/{queueId}/call-next', [AgentDashboardController::class, 'callNext'])->name('api.v1.agent.call-next');
+            Route::post('/tickets/{ticketId}/serve', [AgentDashboardController::class, 'serve'])->name('api.v1.agent.serve');
+            Route::post('/tickets/{ticketId}/complete', [AgentDashboardController::class, 'complete'])->name('api.v1.agent.complete');
+            Route::post('/tickets/{ticketId}/mark-absent', [AgentDashboardController::class, 'markAbsent'])->name('api.v1.agent.mark-absent');
+        });
 });

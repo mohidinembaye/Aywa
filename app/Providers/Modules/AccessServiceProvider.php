@@ -268,15 +268,6 @@ class AccessServiceProvider extends ServiceProvider
         ]);
 
         $registry->register('agent', [
-            'key' => 'agents',
-            'label' => 'Agents',
-            'url' => '/agent/agents',
-            'icon' => 'ri-team-line',
-            'order' => 70,
-            'active_routes' => ['agent.agents.*'],
-        ]);
-
-        $registry->register('agent', [
             'key' => 'planning',
             'label' => 'Planification',
             'url' => '/agent/planning',

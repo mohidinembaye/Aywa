@@ -3,6 +3,7 @@
 @extends('layouts.agent')
 
 @section('title', 'Nouveau service — Espace Agent AYWA')
+@section('header_title', 'Nouveau service')
 
 @section('content')
 <div style="max-width: 600px; margin: 0 auto;">

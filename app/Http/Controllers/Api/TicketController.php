@@ -15,7 +15,6 @@ use App\Services\TicketService;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -165,9 +164,7 @@ class TicketController extends Controller
      */
     public function show(string $identifier): JsonResponse
     {
-        $ticket = Str::isUuid($identifier)
-            ? Ticket::with(['queue.service.establishment', 'notificationPreference'])->find($identifier)
-            : $this->ticketService->findByTrackingCode($identifier);
+        $ticket = $this->ticketService->findByTrackingCode($identifier);
 
         if (! $ticket) {
             return response()->json([
@@ -206,9 +203,7 @@ class TicketController extends Controller
      */
     public function position(string $identifier): JsonResponse
     {
-        $ticket = Str::isUuid($identifier)
-            ? Ticket::with(['queue.service', 'queue.setting'])->find($identifier)
-            : $this->ticketService->findByTrackingCode($identifier);
+        $ticket = $this->ticketService->findByTrackingCode($identifier);
 
         if (! $ticket) {
             return response()->json([

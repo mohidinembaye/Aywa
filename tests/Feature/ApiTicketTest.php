@@ -5,12 +5,14 @@ namespace Tests\Feature;
 use App\Enums\NotificationChannel;
 use App\Enums\TicketSource;
 use App\Enums\TicketStatus;
+use App\Enums\UserRole;
 use App\Models\Establishment;
 use App\Models\Organization;
 use App\Models\Queue;
 use App\Models\QueueSetting;
 use App\Models\Service;
 use App\Models\Ticket;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -311,6 +313,16 @@ class ApiTicketTest extends TestCase
      */
     public function test_agent_dashboard_and_lifecycle_transitions(): void
     {
+        $agent = User::create([
+            'name' => 'Agent API',
+            'email' => 'agent-api@aywa.test',
+            'password' => 'password',
+            'role' => UserRole::AGENT,
+            'organization_id' => $this->organization->id,
+            'is_active' => true,
+        ]);
+        $this->actingAs($agent);
+
         $t1 = Ticket::create([
             'queue_id' => $this->queue->id,
             'number' => 'C01',

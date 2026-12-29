@@ -5,6 +5,7 @@
 @extends('layouts.agent')
 
 @section('title', 'Ajouter un Hôte — Espace Agent AYWA')
+@section('header_title', 'Ajouter un Hôte')
 
 @section('content')
 <div style="max-width: 600px; margin: 0 auto;">

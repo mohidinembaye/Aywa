@@ -517,7 +517,6 @@ class AccessControlTest extends TestCase
         $this->assertContains('establishments', $agentKeys);
         $this->assertContains('services', $agentKeys);
         $this->assertContains('hosts', $agentKeys);
-        $this->assertContains('agents', $agentKeys);
         $this->assertContains('planning', $agentKeys);
         $this->assertContains('settings', $agentKeys);
 
