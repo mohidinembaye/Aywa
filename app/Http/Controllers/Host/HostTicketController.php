@@ -26,7 +26,11 @@ class HostTicketController extends Controller
     {
         $user = $request->user();
 
-        $servicesQuery = Service::with('establishment.organization')->where('is_active', true);
+        $servicesQuery = Service::with('establishment.organization')
+            ->where('is_active', true)
+            ->whereHas('queues', fn ($query) => $query
+                ->whereDate('date', now('UTC')->toDateString())
+                ->where('status', 'open'));
 
         // Si l'hôte est authentifié, on filtre sur son organisation
         if ($user && $user->organization_id) {

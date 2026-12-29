@@ -20,6 +20,8 @@ class ModuleExtensionTest extends TestCase
                 'module' => 'dummy',
                 'status' => 'active',
             ]);
+
+        $this->assertFalse(app(MenuRegistry::class)->has('agent', 'dummy_module'));
     }
 
     /**

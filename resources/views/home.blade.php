@@ -210,14 +210,17 @@
             $sectorName = $org->category_label ?: ucfirst($org->category);
             $photo = $photoFor($sectorName);
             $sites = $org->establishments->count();
-            $services = $org->establishments->flatMap->services->count();
+            $organizationServices = $org->establishments->flatMap->services;
+            $services = $organizationServices->count();
+            $hasOpenService = $queuesAvailable && $organizationServices->contains(fn ($service) => $service->is_active
+                && $service->queues->contains(fn ($queue) => $queue->date?->toDateString() === now('UTC')->toDateString() && $queue->isOpen()));
           @endphp
           <article class="org-card" data-reveal>
             <img src="{{ $photo['url'] }}" width="800" height="1000" loading="lazy" decoding="async" alt="{{ $photo['alt'] }}">
             <div class="org-card-content">
               <div class="org-card-top">
                 <span class="org-card-cat">{{ $sectorName ?: 'Service' }}</span>
-                <span class="org-card-status"><span class="dot" aria-hidden="true"></span> Ouvert</span>
+                <span class="org-card-status {{ $hasOpenService ? '' : 'closed' }}"><span class="dot" aria-hidden="true"></span> {{ $hasOpenService ? 'Ouvert' : 'Fermé' }}</span>
               </div>
               <div class="org-card-bottom">
                 <h3>{{ $org->name }}</h3>

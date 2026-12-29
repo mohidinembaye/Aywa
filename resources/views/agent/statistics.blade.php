@@ -1,213 +1,120 @@
-@extends('layouts.app')
+@extends('layouts.agent')
 
-@section('title', "Statistiques & Affluence Journalière · Espace Agent")
+@section('title', 'Statistiques et affluence — Espace Agent AYWA')
 
 @section('content')
-<div style="max-width: 1200px; margin: 32px auto; padding: 0 20px;">
+@php
+    $completionRate = $metrics['total'] > 0 ? round(($metrics['served'] / $metrics['total']) * 100, 1) : 0;
+    $hourlyArrivals = collect($hourlyArrivals)->sortKeys();
+    $maxHourly = $hourlyArrivals->isNotEmpty() ? max($hourlyArrivals->max(), 1) : 1;
+    $statusRows = [
+        ['En attente', 'Usagers enregistrés dans la file, en attente d’appel', $metrics['waiting'], 'badge-info'],
+        ['Appelé', 'Usagers appelés au guichet, pendant le délai de grâce', $metrics['called'], 'badge-warn'],
+        ['En service', 'Prise en charge active par un agent', $metrics['serving'], 'badge-info'],
+        ['Servi', 'Traitement achevé au guichet', $metrics['served'], 'badge-success'],
+        ['Absent', 'Usager non présenté après appel', $metrics['absent'], 'badge-danger'],
+        ['Expiré', 'Délai de présence dépassé', $metrics['expired'], 'badge-danger'],
+        ['Annulé', 'Désistement volontaire de l’usager', $metrics['cancelled'], ''],
+    ];
+@endphp
 
-    <!-- En-tête -->
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px;">
-        <div>
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
-                <h1 style="font-size: 1.75rem; font-weight: 800; color: #0F172A; margin: 0;">
-                    Statistiques & Affluence
-                </h1>
-                <span style="font-size: 0.75rem; font-weight: 700; background: #E0E7FF; color: #4338CA; padding: 4px 10px; border-radius: 9999px;">
-                    Incrément 9
-                </span>
-            </div>
-            <p style="font-size: 0.9rem; color: #64748B; margin: 0;">
-                Indicateurs de performance, volume de traitement et affluence horaire.
-            </p>
-        </div>
-
-        <div style="display: flex; gap: 10px;">
-            <a href="{{ route('agent.tickets.index') }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 10px; background: #F1F5F9; color: #334155; font-weight: 600; font-size: 0.88rem; text-decoration: none; border: 1px solid #E2E8F0;">
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                Retour au Guichet
-            </a>
-        </div>
+<header class="panel-head agent-page-head">
+    <div>
+        <h1>Statistiques &amp; Affluence</h1>
+        <p>Indicateurs de performance, volume de traitement et fréquentation horaire.</p>
     </div>
+    <a href="{{ route('agent.tickets.index') }}" class="btn btn-secondary btn-sm">
+        <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#arrow-left"></use></svg>
+        Retour au guichet
+    </a>
+</header>
 
-    <!-- Barre de filtres (File & Date) -->
-    <div style="background: #ffffff; border-radius: 14px; border: 1px solid #E2E8F0; padding: 16px 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-        <form method="GET" action="{{ route('agent.statistics') }}" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;">
-            <div style="flex: 1; min-width: 240px;">
-                <label for="queue_id" style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 6px;">
-                    File d'attente :
-                </label>
-                <select id="queue_id" name="queue_id" style="width: 100%; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-size: 0.9rem; color: #0F172A; background: #FFFFFF;" onchange="this.form.submit()">
-                    @forelse($queues as $q)
-                        <option value="{{ $q->id }}" {{ $selectedQueue && $selectedQueue->id === $q->id ? 'selected' : '' }}>
-                            {{ $q->service?->establishment?->name ?? 'Établissement' }} — {{ $q->service?->name ?? 'Service' }} ({{ $q->date?->format('d/m/Y') }})
-                        </option>
-                    @empty
-                        <option value="">Aucune file disponible</option>
-                    @endforelse
-                </select>
-            </div>
+<section class="card agent-stat-filter-card">
+    <form method="GET" action="{{ route('agent.statistics') }}" class="agent-stat-filter">
+        <div class="field agent-stat-filter-queue">
+            <label class="field-label" for="queue_id">File d’attente</label>
+            <select class="select" id="queue_id" name="queue_id" onchange="this.form.submit()">
+                @forelse ($queues as $queue)
+                    <option value="{{ $queue->id }}" @selected($selectedQueue && $selectedQueue->id === $queue->id)>
+                        {{ $queue->service?->establishment?->name ?? 'Établissement' }} — {{ $queue->service?->name ?? 'Service' }} ({{ $queue->date?->format('d/m/Y') }})
+                    </option>
+                @empty
+                    <option value="">Aucune file disponible</option>
+                @endforelse
+            </select>
+        </div>
+        <div class="field agent-stat-filter-date">
+            <label class="field-label" for="date">Date</label>
+            <input class="input" type="date" id="date" name="date" value="{{ $selectedDate }}" onchange="this.form.submit()">
+        </div>
+        <button type="submit" class="btn btn-primary">Actualiser</button>
+    </form>
+</section>
 
-            <div style="width: 180px;">
-                <label for="date" style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 6px;">
-                    Date :
-                </label>
-                <input type="date" id="date" name="date" value="{{ $selectedDate }}" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-size: 0.9rem; color: #0F172A;" onchange="this.form.submit()">
-            </div>
+<section class="agent-statistics-grid" aria-label="Indicateurs de performance">
+    <article class="agent-stat-card">
+        <h2>Total de tickets émis</h2>
+        <strong class="agent-stat-value">{{ $metrics['total'] }}</strong>
+        <p>En attente : <strong>{{ $metrics['waiting'] }}</strong></p>
+    </article>
+    <article class="agent-stat-card">
+        <h2>Usagers servis</h2>
+        <strong class="agent-stat-value is-success">{{ $metrics['served'] }}</strong>
+        <p>Taux de complétion : <strong>{{ $completionRate }} %</strong></p>
+    </article>
+    <article class="agent-stat-card">
+        <h2>Absents et expirés</h2>
+        <strong class="agent-stat-value is-danger">{{ $metrics['absent'] + $metrics['expired'] }}</strong>
+        <p>Dont annulés par l’usager : <strong>{{ $metrics['cancelled'] }}</strong></p>
+    </article>
+    <article class="agent-stat-card">
+        <h2>Durées moyennes</h2>
+        <strong class="agent-stat-value agent-stat-value-sm">{{ $metrics['avg_wait_minutes'] }} min</strong>
+        <p>Attente · <strong>{{ $metrics['avg_service_minutes'] }} min</strong> de service</p>
+    </article>
+</section>
 
-            <div>
-                <button type="submit" style="padding: 10px 20px; border-radius: 8px; background: #0F172A; color: #FFFFFF; font-weight: 700; font-size: 0.88rem; border: none; cursor: pointer;">
-                    Actualiser
-                </button>
+<section class="card agent-statistics-card">
+    <header class="card-head">
+        <h2>Répartition Horaire de l’affluence</h2>
+    </header>
+    <div class="agent-hour-chart" role="img" aria-label="Tickets enregistrés par heure">
+        @forelse ($hourlyArrivals as $hour => $count)
+            @php $barHeight = max(round(($count / $maxHourly) * 100), 4); @endphp
+            <div class="agent-hour-column" title="{{ $hour }} : {{ $count }} ticket(s)">
+                <span class="agent-hour-count">{{ $count ?: '' }}</span>
+                <span class="agent-hour-bar {{ $count === 0 ? 'is-empty' : '' }}" style="--bar-height: {{ $barHeight }}%"></span>
+                <span class="agent-hour-label">{{ $hour }}</span>
             </div>
-        </form>
+        @empty
+            <p class="agent-work-empty">Aucune donnée horaire d’affluence enregistrée pour cette journée.</p>
+        @endforelse
     </div>
+</section>
 
-    <!-- Grille des 4 KPI clés -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px;">
-        <!-- KPI 1 : Total tickets -->
-        <div style="background: #ffffff; border-radius: 14px; border: 1px solid #E2E8F0; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #64748B; margin-bottom: 8px;">
-                Total Tickets Émis
-            </div>
-            <div style="font-size: 2.2rem; font-weight: 800; color: #0F172A; line-height: 1;">
-                {{ $metrics['total'] }}
-            </div>
-            <div style="font-size: 0.82rem; color: #64748B; margin-top: 8px;">
-                En attente active : <strong style="color: #2563EB;">{{ $metrics['waiting'] }}</strong>
-            </div>
-        </div>
-
-        <!-- KPI 2 : Usagers servis -->
-        <div style="background: #ffffff; border-radius: 14px; border: 1px solid #E2E8F0; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #059669; margin-bottom: 8px;">
-                Usagers Servis
-            </div>
-            <div style="font-size: 2.2rem; font-weight: 800; color: #059669; line-height: 1;">
-                {{ $metrics['served'] }}
-            </div>
-            @php
-                $completionRate = $metrics['total'] > 0 ? round(($metrics['served'] / $metrics['total']) * 100, 1) : 0;
-            @endphp
-            <div style="font-size: 0.82rem; color: #64748B; margin-top: 8px;">
-                Taux de complétion : <strong>{{ $completionRate }}%</strong>
-            </div>
-        </div>
-
-        <!-- KPI 3 : Absents & Pertes -->
-        <div style="background: #ffffff; border-radius: 14px; border: 1px solid #E2E8F0; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #DC2626; margin-bottom: 8px;">
-                Absents / Expirés
-            </div>
-            <div style="font-size: 2.2rem; font-weight: 800; color: #DC2626; line-height: 1;">
-                {{ $metrics['absent'] + $metrics['expired'] }}
-            </div>
-            <div style="font-size: 0.82rem; color: #64748B; margin-top: 8px;">
-                Dont annulés usager : <strong>{{ $metrics['cancelled'] }}</strong>
-            </div>
-        </div>
-
-        <!-- KPI 4 : Durées moyennes -->
-        <div style="background: #ffffff; border-radius: 14px; border: 1px solid #E2E8F0; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #D97706; margin-bottom: 8px;">
-                Temps Moyens
-            </div>
-            <div style="font-size: 1.5rem; font-weight: 800; color: #0F172A; line-height: 1.2;">
-                ⏳ {{ $metrics['avg_wait_minutes'] }} min <span style="font-size: 0.8rem; color: #64748B; font-weight: 600;">(attente)</span>
-            </div>
-            <div style="font-size: 0.88rem; font-weight: 700; color: #475569; margin-top: 6px;">
-                ⏱️ {{ $metrics['avg_service_minutes'] }} min <span style="font-size: 0.8rem; color: #64748B; font-weight: 500;">(service guichet)</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Graphique d'affluence horaire (8h à 18h) -->
-    <div style="background: #ffffff; border-radius: 16px; border: 1px solid #E2E8F0; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-        <h2 style="font-size: 1.15rem; font-weight: 800; color: #0F172A; margin: 0 0 16px 0;">
-            📊 Répartition Horaire de l'Affluence
-        </h2>
-
-        @php
-            $maxHourly = !empty($hourlyArrivals) ? max(max(array_values($hourlyArrivals)), 1) : 1;
-        @endphp
-
-        <div style="display: flex; align-items: flex-end; gap: 12px; height: 180px; padding: 16px 0 8px; border-bottom: 2px solid #E2E8F0; overflow-x: auto;">
-            @forelse($hourlyArrivals as $hour => $count)
-                @php
-                    $pct = round(($count / $maxHourly) * 100);
-                    $barHeight = max($pct, 4);
-                @endphp
-                <div style="flex: 1; min-width: 40px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
-                    <span style="font-size: 0.72rem; font-weight: 700; color: #475569; margin-bottom: 4px;">
-                        {{ $count > 0 ? $count : '' }}
-                    </span>
-                    <div style="width: 100%; max-width: 28px; height: {{ $barHeight }}%; background: {{ $count > 0 ? '#2563EB' : '#E2E8F0' }}; border-radius: 6px 6px 0 0; transition: height 0.3s ease;"></div>
-                    <span style="font-size: 0.72rem; color: #64748B; margin-top: 8px; font-weight: 600;">
-                        {{ $hour }}
-                    </span>
-                </div>
-            @empty
-                <p style="font-size: 0.88rem; color: #94A3B8; text-align: center; width: 100%;">
-                    Aucune donnée horaire d'affluence enregistrée pour cette journée.
-                </p>
-            @endforelse
-        </div>
-    </div>
-
-    <!-- Tableau détaillé par statut -->
-    <div style="background: #ffffff; border-radius: 16px; border: 1px solid #E2E8F0; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-        <h2 style="font-size: 1.15rem; font-weight: 800; color: #0F172A; margin: 0 0 16px 0;">
-            📋 Décompte Détaillé par Statut
-        </h2>
-
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
-                <thead>
-                    <tr style="border-bottom: 2px solid #E2E8F0; color: #64748B;">
-                        <th style="padding: 10px 16px;">Statut</th>
-                        <th style="padding: 10px 16px;">Description</th>
-                        <th style="padding: 10px 16px; text-align: right;">Nombre de Tickets</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr style="border-bottom: 1px solid #F1F5F9;">
-                        <td style="padding: 12px 16px; font-weight: 700; color: #2563EB;">En attente</td>
-                        <td style="padding: 12px 16px; color: #64748B;">Usagers enregistrés dans la file, en attente d'appel</td>
-                        <td style="padding: 12px 16px; text-align: right; font-weight: 800;">{{ $metrics['waiting'] }}</td>
-                    </tr>
-                    <tr style="border-bottom: 1px solid #F1F5F9;">
-                        <td style="padding: 12px 16px; font-weight: 700; color: #D97706;">Appelé</td>
-                        <td style="padding: 12px 16px; color: #64748B;">Usagers actuellement appelés au guichet (délai de grâce)</td>
-                        <td style="padding: 12px 16px; text-align: right; font-weight: 800;">{{ $metrics['called'] }}</td>
-                    </tr>
-                    <tr style="border-bottom: 1px solid #F1F5F9;">
-                        <td style="padding: 12px 16px; font-weight: 700; color: #7C3AED;">En service</td>
-                        <td style="padding: 12px 16px; color: #64748B;">Prise en charge active en cours par un agent</td>
-                        <td style="padding: 12px 16px; text-align: right; font-weight: 800;">{{ $metrics['serving'] }}</td>
-                    </tr>
-                    <tr style="border-bottom: 1px solid #F1F5F9;">
-                        <td style="padding: 12px 16px; font-weight: 700; color: #059669;">Servi</td>
-                        <td style="padding: 12px 16px; color: #64748B;">Traitement achevé au guichet avec succès</td>
-                        <td style="padding: 12px 16px; text-align: right; font-weight: 800;">{{ $metrics['served'] }}</td>
-                    </tr>
-                    <tr style="border-bottom: 1px solid #F1F5F9;">
-                        <td style="padding: 12px 16px; font-weight: 700; color: #DC2626;">Absent</td>
-                        <td style="padding: 12px 16px; color: #64748B;">Non présenté au guichet après appel de l'agent</td>
-                        <td style="padding: 12px 16px; text-align: right; font-weight: 800;">{{ $metrics['absent'] }}</td>
-                    </tr>
-                    <tr style="border-bottom: 1px solid #F1F5F9;">
-                        <td style="padding: 12px 16px; font-weight: 700; color: #9333EA;">Expiré</td>
-                        <td style="padding: 12px 16px; color: #64748B;">Délai de présence dépassé automatiquement par le scheduler</td>
-                        <td style="padding: 12px 16px; text-align: right; font-weight: 800;">{{ $metrics['expired'] }}</td>
-                    </tr>
+<section class="card agent-statistics-card">
+    <header class="card-head">
+        <h2>Décompte détaillé par statut</h2>
+    </header>
+    <div class="table-wrap">
+        <table class="table agent-statistics-table">
+            <thead>
+                <tr>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="cell-actions">Tickets</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($statusRows as [$label, $description, $count, $badgeClass])
                     <tr>
-                        <td style="padding: 12px 16px; font-weight: 700; color: #64748B;">Annulé</td>
-                        <td style="padding: 12px 16px; color: #64748B;">Désistement volontaire de la place par l'usager</td>
-                        <td style="padding: 12px 16px; text-align: right; font-weight: 800;">{{ $metrics['cancelled'] }}</td>
+                        <td><span class="badge {{ $badgeClass }}">{{ $label }}</span></td>
+                        <td>{{ $description }}</td>
+                        <td class="cell-actions agent-ticket-count">{{ $count }}</td>
                     </tr>
-                </tbody>
-            </table>
-        </div>
+                @endforeach
+            </tbody>
+        </table>
     </div>
-
-</div>
+</section>
 @endsection

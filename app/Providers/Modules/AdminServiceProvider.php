@@ -35,7 +35,7 @@ class AdminServiceProvider extends ServiceProvider
             $menu = $this->app->make(MenuRegistry::class);
 
             $menu->register('admin', [
-                'key' => 'admin_dashboard',
+                'key' => 'dashboard',
                 'label' => 'Vue globale',
                 'url' => '/admin',
                 'icon' => 'ri-dashboard-line',
@@ -47,7 +47,7 @@ class AdminServiceProvider extends ServiceProvider
                 'label' => 'Activité',
                 'url' => '/admin/activity',
                 'icon' => 'ri-pulse-line',
-                'order' => 20,
+                'order' => 40,
             ]);
 
             $menu->register('admin', [
@@ -55,7 +55,7 @@ class AdminServiceProvider extends ServiceProvider
                 'label' => 'Audit',
                 'url' => '/admin/audit',
                 'icon' => 'ri-file-list-3-line',
-                'order' => 30,
+                'order' => 50,
             ]);
 
             $menu->register('admin', [
@@ -63,7 +63,7 @@ class AdminServiceProvider extends ServiceProvider
                 'label' => 'Paramètres',
                 'url' => '/admin/settings',
                 'icon' => 'ri-settings-4-line',
-                'order' => 40,
+                'order' => 60,
             ]);
         }
     }

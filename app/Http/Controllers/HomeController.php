@@ -27,6 +27,10 @@ class HomeController extends Controller
     {
         $organizations = $this->organizationService->getAll();
         $organizations->loadMissing('establishments.services');
+        $queuesAvailable = Schema::hasTable('queues');
+        if ($queuesAvailable) {
+            $organizations->loadMissing('establishments.services.queues');
+        }
         $categories = $this->organizationService->getCategories();
         $menus = $this->menuRegistry->all();
 
@@ -42,15 +46,14 @@ class HomeController extends Controller
             'total_today' => 0,
         ];
 
-        if (Schema::hasTable('queues')) {
+        if ($queuesAvailable) {
             $activeQueue = Queue::with([
                 'service.establishment.organization',
                 'tickets' => fn ($q) => $q->orderBy('id', 'asc'),
-            ])->where('status', 'opened')->first()
-            ?? Queue::with([
-                'service.establishment.organization',
-                'tickets' => fn ($q) => $q->orderBy('id', 'asc'),
-            ])->first();
+            ])
+                ->whereDate('date', Carbon::today('UTC')->toDateString())
+                ->where('status', 'open')
+                ->first();
         }
 
         if (Schema::hasTable('users')) {
@@ -81,6 +84,7 @@ class HomeController extends Controller
 
         return view('home', [
             'organizations' => $organizations,
+            'queuesAvailable' => $queuesAvailable,
             'categories' => $categories,
             'menus' => $menus,
             'activeQueue' => $activeQueue,

@@ -241,19 +241,34 @@ function closeDrawer(id = 'notifDrawer') {
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
+  const toggle = document.querySelector('.sidebar-toggle');
   if (!sidebar) {
     return;
   }
   const open = sidebar.classList.toggle('open');
   if (overlay) {
     overlay.classList.toggle('open', open);
+    overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
+  toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  toggle?.setAttribute('aria-label', open ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
   sidebar.setAttribute('aria-hidden', open ? 'false' : 'true');
+  sidebar.inert = !open && window.matchMedia('(max-width: 900px)').matches;
 }
 
 function closeSidebar() {
-  document.getElementById('sidebar')?.classList.remove('open');
-  document.getElementById('sidebarOverlay')?.classList.remove('open');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const isMobile = window.matchMedia('(max-width: 900px)').matches;
+  sidebar?.classList.remove('open');
+  overlay?.classList.remove('open');
+  sidebar?.setAttribute('aria-hidden', isMobile ? 'true' : 'false');
+  if (sidebar) {
+    sidebar.inert = isMobile;
+  }
+  overlay?.setAttribute('aria-hidden', 'true');
+  document.querySelector('.sidebar-toggle')?.setAttribute('aria-expanded', 'false');
+  document.querySelector('.sidebar-toggle')?.setAttribute('aria-label', 'Ouvrir le menu de navigation');
 }
 
 /* -------------------------------------------------- Suivi (modale public) */
@@ -303,6 +318,19 @@ function chooseLanguage(code, label) {
 /* ------------------------------------------------------------ Initialisation */
 document.addEventListener('DOMContentLoaded', () => {
   document.documentElement.classList.remove('no-js');
+
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar) {
+    const syncSidebarAccessibility = () => {
+      const isMobile = window.matchMedia('(max-width: 900px)').matches;
+      const isOpen = sidebar.classList.contains('open');
+      sidebar.setAttribute('aria-hidden', isMobile && !isOpen ? 'true' : 'false');
+      sidebar.inert = isMobile && !isOpen;
+      document.querySelector('.sidebar-toggle')?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    };
+    syncSidebarAccessibility();
+    window.addEventListener('resize', syncSidebarAccessibility, { passive: true });
+  }
 
   // Synchronise l'état du bouton sonore et de la langue au chargement.
   const soundBtns = document.querySelectorAll('[data-action="toggle-sound"]');

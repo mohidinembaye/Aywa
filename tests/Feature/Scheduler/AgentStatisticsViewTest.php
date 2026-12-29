@@ -7,6 +7,7 @@ use App\Models\Establishment;
 use App\Models\Organization;
 use App\Models\Queue;
 use App\Models\Service;
+use App\Models\Ticket;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,6 +43,14 @@ class AgentStatisticsViewTest extends TestCase
             'date' => Carbon::today('UTC')->toDateString(),
             'status' => 'open',
         ]);
+        Ticket::factory()->create([
+            'queue_id' => $queue->id,
+            'joined_at' => Carbon::today('UTC')->setTime(6, 30),
+        ]);
+        Ticket::factory()->create([
+            'queue_id' => $queue->id,
+            'joined_at' => Carbon::today('UTC')->setTime(7, 30),
+        ]);
 
         $agent = User::factory()->create([
             'organization_id' => $organization->id,
@@ -53,6 +62,12 @@ class AgentStatisticsViewTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Statistiques & Affluence');
         $response->assertSee('Répartition Horaire');
+
+        $html = $response->getContent();
+        $response->assertSee('06h : 1 ticket(s)');
+        $response->assertSee('07h : 1 ticket(s)');
+        $this->assertLessThan(strpos($html, '07h : 1 ticket(s)'), strpos($html, '06h : 1 ticket(s)'));
+        $this->assertLessThan(strpos($html, '08h : 0 ticket(s)'), strpos($html, '07h : 1 ticket(s)'));
     }
 
     public function test_api_statistics_returns_json_payload(): void

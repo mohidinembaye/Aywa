@@ -3,89 +3,79 @@
 @section('title', 'AYWA — Prendre un ticket')
 
 @section('content')
-<section class="section" style="padding-top: 3rem; min-height: 80vh;">
-    <div class="container" style="max-width: 640px; margin: 0 auto;">
-        
-        <div class="text-center mb-4">
-            <span class="eyebrow" style="color:var(--primary); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Sans création de compte</span>
-            <h1 class="display-sm" style="font-size: 2rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">Prendre un ticket</h1>
-            <p class="muted" style="color:var(--text-muted);">Sélectionnez votre service et recevez immédiatement votre numéro et votre code de suivi.</p>
-        </div>
+<section class="section ticket-form-page">
+    <div class="container-narrow">
+        <header class="ticket-form-intro">
+            <span class="eyebrow">Sans création de compte</span>
+            <h1 class="display-sm">Prendre un ticket</h1>
+            <p class="muted">Sélectionnez votre service et recevez immédiatement votre numéro et votre code de suivi.</p>
+        </header>
 
-        @if($errors->any())
-            <div style="background: #FEE2E2; border: 1px solid #FCA5A5; color: #991B1B; padding: 1rem; border-radius: var(--r-md); margin-bottom: 1.5rem;">
-                <strong style="display:block; margin-bottom:0.25rem;"><i class="ri-error-warning-line"></i> Veuillez corriger les erreurs suivantes :</strong>
-                <ul style="margin: 0; padding-left: 1.25rem;">
-                    @foreach($errors->all() as $error)
+        @if ($errors->any())
+            <div class="ticket-form-errors" role="alert">
+                <strong>Veuillez corriger les erreurs suivantes :</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
 
-        <div style="background: var(--white); border: 1px solid var(--border-subtle); border-radius: var(--r-lg); padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
-            <form action="{{ route('tickets.store') }}" method="POST">
+        <div class="card ticket-form-card">
+            <form action="{{ route('tickets.store') }}" method="POST" class="stack">
                 @csrf
                 <input type="hidden" name="source" value="online">
 
-                <!-- Choix du Service -->
-                <div style="margin-bottom: 1.5rem;">
-                    <label for="service_id" style="display:block; font-weight: 600; margin-bottom: 0.5rem; color:var(--text-main);">
-                        Service demandé <span style="color:var(--primary);">*</span>
-                    </label>
-                    <select name="service_id" id="service_id" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--slate-300); border-radius: var(--r-md); font-family: var(--font-body); font-size: 1rem; background: var(--slate-50);" required>
-                        <option value="">-- Sélectionnez un service --</option>
-                        @foreach($services as $srv)
-                            <option value="{{ $srv->id }}" {{ (old('service_id', $selectedService?->id) === $srv->id) ? 'selected' : '' }}>
-                                {{ $srv->establishment?->name }} — {{ $srv->name }} (Préfixe {{ $srv->prefix }})
+                <div class="field">
+                    <label class="field-label" for="service_id">Service demandé</label>
+                    <select class="select" name="service_id" id="service_id" required @disabled($services->isEmpty())>
+                        <option value="">Sélectionnez un service ouvert</option>
+                        @foreach ($services as $service)
+                            <option value="{{ $service->id }}" @selected(old('service_id', $selectedService?->id) === $service->id)>
+                                {{ $service->establishment?->name }} — {{ $service->name }} ({{ $service->prefix }})
                             </option>
                         @endforeach
                     </select>
+                    @if ($services->isEmpty())
+                        <p class="ticket-form-empty" role="status">
+                            Aucun service n’est ouvert pour le moment.
+                            <a href="{{ route('catalog.index') }}">Consulter le catalogue</a>
+                        </p>
+                    @endif
                 </div>
 
-                <!-- Canal d'alerte facultatif -->
-                <div style="margin-bottom: 1.5rem;">
-                    <label style="display:block; font-weight: 600; margin-bottom: 0.5rem; color:var(--text-main);">
-                        Canal d'alerte <span style="font-weight: normal; color:var(--text-muted); font-size: 0.85rem;">(Facultatif)</span>
-                    </label>
-                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
-                        @foreach($channels as $channel)
-                            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--slate-200); border-radius: var(--r-md); cursor: pointer; background: var(--slate-50);">
+                <fieldset class="ticket-channel-fieldset">
+                    <legend class="field-label">Canal d’alerte <span class="muted">(facultatif)</span></legend>
+                    <div class="channel-options">
+                        @foreach ($channels as $channel)
+                            <label class="ticket-channel-option">
                                 <input type="radio" name="channel" value="{{ $channel->value }}" {{ old('channel', 'none') === $channel->value ? 'checked' : '' }} onchange="toggleDestinationInput(this.value)">
-                                <span style="font-size: 0.9rem; text-transform: capitalize;">{{ $channel->label() }}</span>
+                                <span>{{ $channel->label() }}</span>
                             </label>
                         @endforeach
                     </div>
-                </div>
+                </fieldset>
 
-                <!-- Coordonnées destination -->
-                <div id="destinationContainer" style="margin-bottom: 1.5rem; display: {{ old('channel', 'none') !== 'none' ? 'block' : 'none' }};">
-                    <label for="destination" style="display:block; font-weight: 600; margin-bottom: 0.5rem; color:var(--text-main);">
-                        Coordonnées pour l'alerte <span style="color:var(--primary);">*</span>
-                    </label>
-                    <input 
-                        type="text" 
-                        name="destination" 
-                        id="destination" 
-                        value="{{ old('destination') }}" 
-                        placeholder="Ex: usager@example.sn ou +221770000000"
-                        style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--slate-300); border-radius: var(--r-md); font-family: var(--font-body); font-size: 1rem;"
-                    >
-                    <small style="display:block; margin-top:0.25rem; color:var(--text-muted);">
+                <div id="destinationContainer" class="field" @if (old('channel', 'none') === 'none') hidden @endif>
+                    <label class="field-label" for="destination">Coordonnées pour l’alerte</label>
+                    <input class="input" type="text" name="destination" id="destination" value="{{ old('destination') }}" placeholder="Ex. usager@example.sn ou +221770000000">
+                    <small class="hint">
                         Contact minimal : utilisé uniquement pour les notifications de votre ticket.
                     </small>
                 </div>
 
-                <!-- Soumission -->
-                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1.05rem; font-weight: 600; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                    <i class="ri-ticket-2-line"></i> Valider et obtenir mon ticket
+                <button type="submit" class="btn btn-primary btn-block" @disabled($services->isEmpty())>
+                    <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#ticket-check"></use></svg>
+                    Valider et obtenir mon ticket
                 </button>
             </form>
         </div>
 
-        <div class="text-center mt-4">
-            <a href="{{ url('/catalog') }}" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">
-                <i class="ri-arrow-left-line"></i> Retour au catalogue des établissements
+        <div class="ticket-form-back">
+            <a href="{{ route('catalog.index') }}">
+                <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#arrow-left"></use></svg>
+                Retour au catalogue des établissements
             </a>
         </div>
     </div>
@@ -97,10 +87,10 @@
         const container = document.getElementById('destinationContainer');
         const input = document.getElementById('destination');
         if (channelValue === 'none') {
-            container.style.display = 'none';
+            container.hidden = true;
             input.value = '';
         } else {
-            container.style.display = 'block';
+            container.hidden = false;
             if (channelValue === 'email') {
                 input.placeholder = 'Ex: usager@example.sn';
             } else {

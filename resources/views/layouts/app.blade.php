@@ -22,9 +22,12 @@
   @yield('styles')
   @stack('styles')
 </head>
-@php $topbarDark = trim($__env->yieldContent('topbar', 'light')) === 'dark'; @endphp
-@php $isHomePage = request()->routeIs('home'); @endphp
-<body>
+@php
+  $topbarDark = trim($__env->yieldContent('topbar', 'light')) === 'dark';
+  $isHomePage = request()->routeIs('home');
+  $isPublicLogin = request()->routeIs('login');
+@endphp
+<body class="{{ $isPublicLogin ? '' : 'has-bottom-nav' }}">
   <a class="skip-link" href="#contenu">Aller au contenu principal</a>
 
   <header class="topbar {{ $topbarDark ? '' : 'topbar-light' }} {{ $isHomePage ? 'topbar-home' : '' }}" id="topbar">
@@ -32,7 +35,7 @@
       <a class="brand" href="{{ route('home') }}" aria-label="AYWA, retour à l'accueil">
         <span class="brand-mark" aria-hidden="true">A</span>
         <span class="brand-name">AYW<span class="accent">A</span></span>
-        @unless ($isHomePage)<span class="brand-tag">Pro</span>@endunless
+        @if ($isPublicLogin)<span class="brand-tag">Pro</span>@endif
       </a>
 
       @if ($isHomePage)
@@ -64,11 +67,16 @@
             Prendre un ticket
           </a>
         </div>
+      @elseif ($isPublicLogin)
+        <a class="btn btn-ghost btn-sm public-login-return" href="{{ route('home') }}">
+          <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#arrow-left"></use></svg>
+          Retour au site public
+        </a>
       @else
-      <nav class="nav-links hide-mobile" aria-label="Navigation principale">
-        <a class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Accueil</a>
-        <a class="nav-item {{ request()->routeIs('catalog.index') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Catalogue</a>
-        <a class="nav-item {{ request()->routeIs('tickets.create') ? 'active' : '' }}" href="{{ route('tickets.create') }}">Prendre un ticket</a>
+      <nav class="nav-links public-primary-nav" aria-label="Navigation principale">
+        <a class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Accueil</a>
+        <a class="nav-item {{ request()->routeIs('catalog.index') ? 'active' : '' }}" href="{{ route('catalog.index') }}" @if (request()->routeIs('catalog.index')) aria-current="page" @endif>Catalogue</a>
+        <a class="nav-item {{ request()->routeIs('tickets.create') ? 'active' : '' }}" href="{{ route('tickets.create') }}" @if (request()->routeIs('tickets.create')) aria-current="page" @endif>Prendre un ticket</a>
         <button type="button" class="nav-item" onclick="openTrackModal()">Suivre mon ticket</button>
 
         <span class="lang-menu" id="langMenu">
@@ -103,7 +111,7 @@
           @if (auth()->user()->isAdmin())
             <a class="btn btn-secondary btn-sm" href="{{ route('admin.dashboard') }}">
               <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#shield-check"></use></svg>
-              Espace Admin
+              Administration
             </a>
           @elseif (auth()->user()->isHost())
             <a class="btn btn-secondary btn-sm" href="{{ route('host.queue') }}">
@@ -118,16 +126,12 @@
           @endif
         @else
           <a class="btn btn-primary btn-sm" href="{{ route('login') }}">
-            <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#log-out"></use></svg>
+            <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#briefcase"></use></svg>
             Accès professionnel
           </a>
         @endauth
       </nav>
 
-      <a class="btn btn-primary btn-sm hide-tablet" href="{{ route('tickets.create') }}">
-        <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#ticket"></use></svg>
-        Ticket
-      </a>
       @endif
     </div>
   </header>
@@ -136,6 +140,7 @@
     @yield('content')
   </main>
 
+  @unless ($isPublicLogin)
   <footer class="site-foot">
     <div class="container">
       <div class="site-foot-grid">
@@ -159,9 +164,7 @@
         <div>
           <h4>Professionnels</h4>
           <div class="site-foot-links">
-            <a href="{{ route('login') }}"><svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#user-check"></use></svg> Espace Hôte</a>
-            <a href="{{ route('login') }}"><svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#ticket"></use></svg> Poste guichetier</a>
-            <a href="{{ route('login') }}"><svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#shield-check"></use></svg> Administration</a>
+            <a href="{{ route('login') }}"><svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#briefcase"></use></svg> Connexion professionnelle</a>
           </div>
         </div>
       </div>
@@ -172,18 +175,20 @@
       </div>
     </div>
   </footer>
+  @endunless
 
+  @unless ($isPublicLogin)
   <nav class="bottom-nav" aria-label="Navigation mobile">
     <div class="bottom-nav-inner">
-      <a class="bnav-item {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
+      <a class="bnav-item {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>
         <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#house"></use></svg>
         Accueil
       </a>
-      <a class="bnav-item {{ request()->routeIs('catalog.index') ? 'active' : '' }}" href="{{ route('catalog.index') }}">
+      <a class="bnav-item {{ request()->routeIs('catalog.index') ? 'active' : '' }}" href="{{ route('catalog.index') }}" @if (request()->routeIs('catalog.index')) aria-current="page" @endif>
         <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#building-2"></use></svg>
         Lieux
       </a>
-      <a class="bnav-item {{ request()->routeIs('tickets.create') ? 'active' : '' }}" href="{{ route('tickets.create') }}">
+      <a class="bnav-item {{ request()->routeIs('tickets.create') ? 'active' : '' }}" href="{{ route('tickets.create') }}" @if (request()->routeIs('tickets.create')) aria-current="page" @endif>
         <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#ticket"></use></svg>
         Prendre
       </a>
@@ -191,12 +196,23 @@
         <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#search"></use></svg>
         Suivre
       </button>
-      <a class="bnav-item {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">
-        <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#user"></use></svg>
-        Connexion
-      </a>
+      @auth
+        @php
+          $staffRoute = auth()->user()->isAdmin() ? 'admin.dashboard' : (auth()->user()->isHost() ? 'host.queue' : 'agent.dashboard');
+        @endphp
+        <a class="bnav-item {{ request()->routeIs('admin.*', 'admin.', 'host.*', 'agent.*') ? 'active' : '' }}" href="{{ route($staffRoute) }}">
+          <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#briefcase"></use></svg>
+          Espace
+        </a>
+      @else
+        <a class="bnav-item {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">
+          <svg class="icon icon-24" aria-hidden="true"><use href="/icons.svg#user"></use></svg>
+          Pro
+        </a>
+      @endauth
     </div>
   </nav>
+  @endunless
 
   <div class="toast-stack" role="status" aria-live="polite">
     @if (session('success'))

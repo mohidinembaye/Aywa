@@ -513,6 +513,7 @@ class AccessControlTest extends TestCase
         $this->assertNotEmpty($agentMenus);
         $agentKeys = array_column($agentMenus, 'key');
         $this->assertContains('dashboard', $agentKeys);
+        $this->assertContains('tickets', $agentKeys);
         $this->assertContains('establishments', $agentKeys);
         $this->assertContains('services', $agentKeys);
         $this->assertContains('hosts', $agentKeys);
@@ -523,6 +524,7 @@ class AccessControlTest extends TestCase
         $hostMenus = $registry->get('host');
         $this->assertNotEmpty($hostMenus);
         $hostKeys = array_column($hostMenus, 'key');
+        $this->assertContains('onsite_tickets', $hostKeys);
         $this->assertContains('queue_status', $hostKeys);
 
         $adminMenus = $registry->get('admin');

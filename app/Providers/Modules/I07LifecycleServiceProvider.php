@@ -53,6 +53,7 @@ class I07LifecycleServiceProvider extends ServiceProvider
                 'key' => 'tickets',
                 'label' => 'Guichet & Tickets',
                 'route' => 'agent.tickets.index',
+                'active_routes' => ['agent.statistics'],
                 'icon' => 'ri-ticket-line',
                 'order' => 3,
             ]);

@@ -8,20 +8,20 @@
     <!-- Polices Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
     
     <style>
         :root {
-            --bg-kiosk: #0B0F19;
-            --surface-kiosk: #161F30;
-            --surface-elevated: #1E2B42;
-            --border-kiosk: rgba(255, 255, 255, 0.1);
-            --primary: #FF6B5B;
-            --emerald: #10B981;
+            --bg-kiosk: #080C12;
+            --surface-kiosk: #151D27;
+            --surface-elevated: #1B2530;
+            --border-kiosk: rgba(195, 203, 212, 0.16);
+            --primary: #E17052;
+            --emerald: #4FBE9F;
             --text-light: #F8FAFC;
             --text-muted: #94A3B8;
-            --font-display: 'Space Grotesk', system-ui, sans-serif;
-            --font-mono: 'JetBrains+Mono', monospace;
+            --font-display: 'Sora', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
             --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
         }
 
@@ -131,7 +131,7 @@
             left: 0;
             right: 0;
             height: 8px;
-            background: linear-gradient(90deg, var(--primary), #FFA07A);
+            background: linear-gradient(90deg, var(--primary), #F1A894);
         }
 
         .call-tag {
@@ -150,7 +150,7 @@
             line-height: 1;
             letter-spacing: -0.04em;
             color: #FFFFFF;
-            text-shadow: 0 0 40px rgba(255, 107, 91, 0.4);
+            text-shadow: 0 0 40px rgba(225, 112, 82, 0.4);
             margin: 1rem 0;
             transition: all 0.3s ease;
         }
@@ -311,11 +311,93 @@
         }
 
         @media (max-width: 900px) {
+            .kiosk-header {
+                padding: 1.25rem 1.5rem;
+                gap: 1rem;
+            }
             .kiosk-main {
                 grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 1.5rem;
             }
             .current-ticket-number {
-                font-size: 5rem;
+                font-size: clamp(4rem, 12vw, 6rem);
+            }
+            .kiosk-footer {
+                gap: 0.75rem 1.5rem;
+                padding-inline: 1.5rem;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .kiosk-header {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                padding: 1rem;
+            }
+            .brand-logo {
+                font-size: 1.65rem;
+            }
+            .kiosk-service-title {
+                grid-column: 1 / -1;
+                grid-row: 2;
+            }
+            .kiosk-service-title h1 {
+                font-size: 1.25rem;
+            }
+            .kiosk-service-title p {
+                font-size: 0.78rem;
+            }
+            .kiosk-clock {
+                font-size: clamp(1.1rem, 5vw, 1.5rem);
+            }
+            .kiosk-main {
+                gap: 1rem;
+                padding: 1rem;
+            }
+            .current-call-card {
+                padding: 2rem 1rem;
+                border-radius: 1.5rem;
+            }
+            .call-tag {
+                font-size: 0.9rem;
+            }
+            .current-ticket-number {
+                font-size: clamp(3rem, 18vw, 5rem);
+            }
+            .counter-badge {
+                justify-content: center;
+                gap: 0.5rem;
+                margin-top: 1rem;
+                padding: 0.8rem 1rem;
+                flex-wrap: wrap;
+            }
+            .counter-label {
+                font-size: 0.85rem;
+            }
+            .counter-value {
+                font-size: 1.4rem;
+            }
+            .sidebar-card {
+                padding: 1.25rem;
+            }
+            .metrics-grid {
+                gap: 0.75rem;
+            }
+            .metric-box {
+                padding: 1rem 0.5rem;
+            }
+            .metric-value {
+                font-size: clamp(1.8rem, 8vw, 2.5rem);
+            }
+            .metric-label {
+                font-size: 0.75rem;
+            }
+            .kiosk-footer {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 1rem;
             }
         }
     </style>

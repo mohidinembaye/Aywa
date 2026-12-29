@@ -22,19 +22,16 @@ class TicketController extends Controller
     public function create(Request $request): View
     {
         $selectedServiceId = $request->query('service_id');
-        $selectedService = null;
-
-        if ($selectedServiceId) {
-            $selectedService = Service::with('establishment.organization')
-                ->where('id', $selectedServiceId)
-                ->where('is_active', true)
-                ->first();
-        }
+        $today = now('UTC')->toDateString();
 
         $services = Service::with('establishment.organization')
             ->where('is_active', true)
+            ->whereHas('queues', fn ($query) => $query
+                ->whereDate('date', $today)
+                ->where('status', 'open'))
             ->orderBy('name')
             ->get();
+        $selectedService = $services->firstWhere('id', $selectedServiceId);
 
         $channels = NotificationChannel::cases();
 

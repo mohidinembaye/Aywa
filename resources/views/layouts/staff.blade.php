@@ -38,6 +38,8 @@
       'ri-settings-3-line' => 'settings',
       'ri-settings-4-line' => 'settings',
       'ri-list-check' => 'list',
+      'ri-ticket-line' => 'ticket',
+      'ri-qr-scan-line' => 'qr-code',
       'ri-shield-user-line' => 'shield-check',
       'ri-pulse-line' => 'activity',
       'ri-file-list-3-line' => 'file-text',
@@ -73,7 +75,12 @@
           @php
             $itemUrl = $item['url'] ?? '#';
             $itemPath = trim(parse_url($itemUrl, PHP_URL_PATH) ?? '', '/');
-            $isActive = $itemPath !== '' && request()->is($itemPath.'*');
+            $currentPath = trim(request()->path(), '/');
+            $activeRoutes = $item['active_routes'] ?? [];
+            $isActive = ($activeRoutes !== [] && request()->routeIs(...$activeRoutes))
+                || ($itemPath !== ''
+                    && ($currentPath === $itemPath
+                        || ($itemPath !== 'admin' && str_starts_with($currentPath, $itemPath.'/'))));
           @endphp
           <a class="side-link {{ $isActive ? 'active' : '' }}" href="{{ $itemUrl }}"@if ($isActive) aria-current="page"@endif>
             <svg class="icon icon-20" aria-hidden="true">
@@ -103,7 +110,7 @@
           <button type="button" class="btn btn-secondary btn-icon sidebar-toggle" onclick="toggleSidebar()" aria-label="Ouvrir le menu de navigation" aria-controls="sidebar" aria-expanded="false">
             <svg class="icon" aria-hidden="true"><use href="/icons.svg#menu"></use></svg>
           </button>
-          <h2>@yield('header_title', 'Tableau de bord')</h2>
+          <h2>@yield('header_title', 'Espace '.$user->role->label())</h2>
         </div>
 
         <div class="cluster u-gap-3">

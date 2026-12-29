@@ -23,6 +23,7 @@
           'alt' => 'Agent accueillant un usager',
       ],
   ];
+  $today = now('UTC')->toDateString();
 
   $catalogPhotoFor = function (?string $sector) use ($catalogPhotos): array {
       $sectorName = mb_strtolower((string) $sector);
@@ -44,8 +45,8 @@
       <p class="muted">Banque, santé, éducation, service public : le même contrat, une file unique et traçable.</p>
     </header>
 
-    <form method="GET" action="{{ route('catalog.index') }}" class="stack u-mb-8">
-      <div class="cluster">
+    <form method="GET" action="{{ route('catalog.index') }}" class="catalog-search-form u-mb-8">
+      <div class="cluster catalog-search-row">
         <label class="u-sr-only" for="catalog-search">Rechercher un établissement ou un service</label>
         <input class="input" id="catalog-search" type="search" name="search" value="{{ $search }}" placeholder="Rechercher un établissement ou un service">
         @if ($currentCategory !== 'all')
@@ -80,7 +81,7 @@
             $sectorName = $org->category_label ?: ucfirst($org->category);
             $photo = $catalogPhotoFor($sectorName);
             $services = $org->establishments->flatMap->services;
-            $hasOpenService = $services->contains(fn ($service) => $service->is_active && $service->queues->contains(fn ($queue) => $queue->date?->isToday() && $queue->isOpen()));
+            $hasOpenService = $services->contains(fn ($service) => $service->is_active && $service->queues->contains(fn ($queue) => $queue->date?->toDateString() === $today && $queue->isOpen()));
           @endphp
           <a class="org-card catalog-org-card" href="#catalog-services-{{ $org->uid }}" data-reveal>
             <img src="{{ $photo['url'] }}" width="800" height="1000" loading="lazy" decoding="async" alt="{{ $photo['alt'] }} — {{ $org->name }}">
@@ -130,7 +131,7 @@
                 </header>
                 <div class="catalog-services">
                   @forelse ($establishment->services as $service)
-                    @php $isServiceOpen = $service->is_active && $service->queues->contains(fn ($queue) => $queue->date?->isToday() && $queue->isOpen()); @endphp
+                    @php $isServiceOpen = $service->is_active && $service->queues->contains(fn ($queue) => $queue->date?->toDateString() === $today && $queue->isOpen()); @endphp
                     <article class="catalog-service card card-tight">
                       <div class="catalog-service-status-row">
                         <span class="mono tiny muted">Service · {{ $service->prefix }}</span>

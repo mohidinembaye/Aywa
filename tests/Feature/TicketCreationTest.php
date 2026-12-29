@@ -146,6 +146,54 @@ class TicketCreationTest extends TestCase
         $viewResponse->assertSee('En attente');
     }
 
+    public function test_ticket_creation_form_only_lists_services_with_an_open_queue_today(): void
+    {
+        $closedService = Service::factory()->for($this->estA)->create([
+            'name' => 'Service fermé',
+            'slug' => 'service-ferme',
+        ]);
+        Queue::factory()->for($closedService)->create([
+            'date' => Carbon::today('UTC')->toDateString(),
+            'status' => 'closed',
+        ]);
+
+        $response = $this->get(route('tickets.create', ['service_id' => $closedService->id]));
+
+        $response->assertOk();
+        $response->assertSee($this->serviceA->name);
+        $response->assertDontSee($closedService->name);
+    }
+
+    public function test_ticket_creation_form_explains_when_no_service_is_open(): void
+    {
+        $this->queueA->update(['status' => 'closed']);
+        $this->queueB->update(['status' => 'closed']);
+
+        $response = $this->get(route('tickets.create'));
+
+        $response->assertOk();
+        $response->assertSee('Aucun service n’est ouvert pour le moment.');
+        $response->assertSee('Consulter le catalogue');
+    }
+
+    public function test_host_ticket_form_only_lists_open_services_in_its_organization(): void
+    {
+        $closedService = Service::factory()->for($this->estA)->create([
+            'name' => 'Service fermé sur place',
+            'slug' => 'service-ferme-sur-place',
+        ]);
+        Queue::factory()->for($closedService)->create([
+            'status' => 'closed',
+        ]);
+
+        $response = $this->actingAs($this->hostA)->get(route('host.tickets.create'));
+
+        $response->assertOk();
+        $response->assertSee($this->serviceA->name);
+        $response->assertDontSee($closedService->name);
+        $response->assertDontSee($this->serviceB->name);
+    }
+
     /**
      * Vérifie la création d'un ticket sur place par un Hôte (Espace Hôte).
      */

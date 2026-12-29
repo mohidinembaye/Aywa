@@ -1,144 +1,141 @@
-<!-- [AJOUT I4] Fichier ajouté dans le cadre de l'incrément I4 (v0.4.0 - Connexion, droits et espaces Hôte / Agent / Admin) -->
-<!-- Rôle : Ndiasse MBOW | Branche : feat/i04-auth-espaces -->
 @extends('layouts.agent')
 
 @section('title', 'Tableau de bord — Espace Agent AYWA')
 
 @section('content')
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;">
+<header class="panel-head agent-dashboard-head">
     <div>
-        <h1 style="font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; margin: 0 0 6px 0;">
-            Tableau de bord de l'organisation
-        </h1>
-        <p style="color: var(--text-muted); margin: 0;">
-            Supervision et gestion centralisée des agences, guichets, collaborateurs et files d'attente.
-        </p>
+        <h1>Tableau de bord</h1>
+        <p>Supervision des établissements, services, collaborateurs et files d’attente.</p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div class="cluster agent-dashboard-actions">
         <a href="{{ route('agent.hosts.create') }}" class="btn btn-primary btn-sm">
-            <i class="ri-user-add-line mr-1"></i> Nouvel hôte
+            <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#user-check"></use></svg>
+            Nouvel hôte
         </a>
         <a href="{{ route('agent.planning.index') }}" class="btn btn-secondary btn-sm">
-            <i class="ri-calendar-event-line mr-1"></i> Gérer la planification
+            <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#calendar"></use></svg>
+            Gérer la planification
         </a>
     </div>
-</div>
+</header>
 
-<!-- CARTES DE MÉTRIQUES SIMPLES -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px;">
-    <div class="card" style="background: white; padding: 20px; border-radius: var(--r-md); border: 1px solid var(--border-card);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Établissements</span>
-            <div style="width: 36px; height: 36px; border-radius: 8px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center;">
-                <i class="ri-building-line" style="font-size: 1.2rem;"></i>
-            </div>
+<section class="agent-overview-grid" aria-label="Indicateurs de l’organisation">
+    <article class="agent-stat-card">
+        <div class="agent-stat-head">
+            <h2>Établissements</h2>
+            <span class="agent-stat-icon">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#building-2"></use></svg>
+            </span>
         </div>
-        <div style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">{{ $stats['establishments_count'] }}</div>
-        <div style="margin-top: 6px; font-size: 0.82rem; color: var(--text-muted);"><a href="{{ route('agent.establishments.index') }}" style="color: var(--primary); text-decoration: none;">Voir les agences &rarr;</a></div>
-    </div>
+        <strong class="agent-stat-value">{{ $stats['establishments_count'] }}</strong>
+        <a class="agent-stat-link" href="{{ route('agent.establishments.index') }}">Voir les établissements</a>
+    </article>
 
-    <div class="card" style="background: white; padding: 20px; border-radius: var(--r-md); border: 1px solid var(--border-card);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Services / Guichets</span>
-            <div style="width: 36px; height: 36px; border-radius: 8px; background: #F0FDF4; color: #16A34A; display: flex; align-items: center; justify-content: center;">
-                <i class="ri-customer-service-line" style="font-size: 1.2rem;"></i>
-            </div>
+    <article class="agent-stat-card">
+        <div class="agent-stat-head">
+            <h2>Services et guichets</h2>
+            <span class="agent-stat-icon is-success">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#briefcase"></use></svg>
+            </span>
         </div>
-        <div style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">{{ $stats['services_count'] }}</div>
-        <div style="margin-top: 6px; font-size: 0.82rem; color: var(--text-muted);"><a href="{{ route('agent.services.index') }}" style="color: var(--primary); text-decoration: none;">Voir les services &rarr;</a></div>
-    </div>
+        <strong class="agent-stat-value">{{ $stats['services_count'] }}</strong>
+        <a class="agent-stat-link" href="{{ route('agent.services.index') }}">Voir les services</a>
+    </article>
 
-    <div class="card" style="background: white; padding: 20px; border-radius: var(--r-md); border: 1px solid var(--border-card);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Hôtes d'accueil</span>
-            <div style="width: 36px; height: 36px; border-radius: 8px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center;">
-                <i class="ri-user-shared-line" style="font-size: 1.2rem;"></i>
-            </div>
+    <article class="agent-stat-card">
+        <div class="agent-stat-head">
+            <h2>Hôtes d’accueil</h2>
+            <span class="agent-stat-icon is-info">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#users"></use></svg>
+            </span>
         </div>
-        <div style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">{{ $stats['hosts_count'] }}</div>
-        <div style="margin-top: 6px; font-size: 0.82rem; color: var(--text-muted);"><a href="{{ route('agent.hosts.index') }}" style="color: var(--primary); text-decoration: none;">Gérer les hôtes &rarr;</a></div>
-    </div>
+        <strong class="agent-stat-value">{{ $stats['hosts_count'] }}</strong>
+        <a class="agent-stat-link" href="{{ route('agent.hosts.index') }}">Gérer les hôtes</a>
+    </article>
 
-    <div class="card" style="background: white; padding: 20px; border-radius: var(--r-md); border: 1px solid var(--border-card);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Files ouvertes aujourd'hui</span>
-            <div style="width: 36px; height: 36px; border-radius: 8px; background: #FFF7ED; color: #EA580C; display: flex; align-items: center; justify-content: center;">
-                <i class="ri-list-check" style="font-size: 1.2rem;"></i>
-            </div>
+    <article class="agent-stat-card">
+        <div class="agent-stat-head">
+            <h2>Files ouvertes aujourd’hui</h2>
+            <span class="agent-stat-icon is-signal">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#list"></use></svg>
+            </span>
         </div>
-        <div style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">{{ $stats['today_queues_count'] }}</div>
-        <div style="margin-top: 6px; font-size: 0.82rem; color: var(--text-muted);"><a href="{{ route('agent.planning.index') }}" style="color: var(--primary); text-decoration: none;">Voir les files &rarr;</a></div>
-    </div>
-</div>
+        <strong class="agent-stat-value">{{ $stats['today_queues_count'] }}</strong>
+        <a class="agent-stat-link" href="{{ route('agent.planning.index') }}">Voir les files</a>
+    </article>
+</section>
 
-<!-- SECTION FILES DU JOUR DE L'ORGANISATION -->
-<div class="card" style="background: white; border-radius: var(--r-md); border: 1px solid var(--border-card); overflow: hidden;">
-    <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-        <h2 style="font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; margin: 0;">
-            Files actives du jour ({{ \Carbon\Carbon::today('UTC')->translatedFormat('d F Y') }})
-        </h2>
+<section class="card agent-queues-card">
+    <header class="agent-queues-head">
+        <div>
+            <h2>Files du jour</h2>
+            <p>{{ \Carbon\Carbon::today('UTC')->translatedFormat('d F Y') }}</p>
+        </div>
         <a href="{{ route('agent.planning.index') }}" class="btn btn-secondary btn-sm">
-            <i class="ri-add-line mr-1"></i> Ajouter une file du jour
+            <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#plus"></use></svg>
+            Ajouter une file
         </a>
-    </div>
+    </header>
 
-    @if($todayQueues->isEmpty())
-        <div style="padding: 40px; text-align: center; color: var(--text-muted);">
-            <i class="ri-inbox-line" style="font-size: 2.5rem; color: var(--slate-300); display: block; margin-bottom: 12px;"></i>
-            <p style="margin: 0 0 12px 0;">Aucune file n'est ouverte aujourd'hui pour votre organisation.</p>
-            <a href="{{ route('agent.planning.index') }}" class="btn btn-primary btn-sm">Ouvrir une file maintenant</a>
+    @if ($todayQueues->isEmpty())
+        <div class="agent-queues-empty">
+            <svg class="icon icon-32" aria-hidden="true"><use href="/icons.svg#inbox"></use></svg>
+            <p>Aucune file n’est ouverte aujourd’hui pour votre organisation.</p>
+            <a href="{{ route('agent.planning.index') }}" class="btn btn-primary btn-sm">Ouvrir une file</a>
         </div>
     @else
-        <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
-            <thead>
-                <tr style="background: var(--slate-50); border-bottom: 1px solid var(--border-subtle); text-align: left;">
-                    <th style="padding: 12px 24px; color: var(--text-muted); font-weight: 600;">Service</th>
-                    <th style="padding: 12px 24px; color: var(--text-muted); font-weight: 600;">Établissement</th>
-                    <th style="padding: 12px 24px; color: var(--text-muted); font-weight: 600;">Statut</th>
-                    <th style="padding: 12px 24px; color: var(--text-muted); font-weight: 600;">Tickets du jour</th>
-                    <th style="padding: 12px 24px; color: var(--text-muted); font-weight: 600; text-align: right;">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($todayQueues as $q)
-                    <tr style="border-bottom: 1px solid var(--border-subtle);">
-                        <td style="padding: 16px 24px; font-weight: 600;">
-                            <span style="background: var(--primary-light); color: var(--primary); padding: 2px 6px; border-radius: 4px; font-size: 0.78rem; margin-right: 8px;">
-                                {{ $q->service?->prefix }}
-                            </span>
-                            {{ $q->service?->name }}
-                        </td>
-                        <td style="padding: 16px 24px; color: var(--text-muted);">
-                            {{ $q->service?->establishment?->name }}
-                        </td>
-                        <td style="padding: 16px 24px;">
-                            @if($q->status === 'open')
-                                <span style="background: #ECFDF5; color: #047857; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.8rem;">Ouverte</span>
-                            @elseif($q->status === 'paused')
-                                <span style="background: #FFFBEB; color: #B45309; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.8rem;">En pause</span>
-                            @else
-                                <span style="background: #FEF2F2; color: #B91C1C; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.8rem;">Fermée</span>
-                            @endif
-                        </td>
-                        <td style="padding: 16px 24px;">
-                            <span style="font-weight: 700;">{{ $q->tickets->count() }}</span> tickets
-                        </td>
-                        <td style="padding: 16px 24px; text-align: right;">
-                            <form action="{{ route('agent.planning.queues.status', $q) }}" method="POST" style="display: inline-flex; gap: 6px;">
-                                @csrf
-                                @if($q->status === 'open')
-                                    <input type="hidden" name="status" value="paused">
-                                    <button type="submit" class="btn btn-secondary btn-sm" style="padding: 4px 8px;">Mettre en pause</button>
-                                @elseif($q->status === 'paused')
-                                    <input type="hidden" name="status" value="open">
-                                    <button type="submit" class="btn btn-primary btn-sm" style="padding: 4px 8px;">Rouvrir</button>
-                                @endif
-                            </form>
-                        </td>
+        <div class="table-wrap agent-queue-table-wrap" role="region" aria-label="Files actives du jour" tabindex="0">
+            <table class="table agent-queue-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Service</th>
+                        <th scope="col">Établissement</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Tickets du jour</th>
+                        <th scope="col" class="cell-actions">Action</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach ($todayQueues as $queue)
+                        <tr>
+                            <td>
+                                <span class="agent-service-prefix">{{ $queue->service?->prefix }}</span>
+                                <strong>{{ $queue->service?->name }}</strong>
+                            </td>
+                            <td>{{ $queue->service?->establishment?->name }}</td>
+                            <td>
+                                @if ($queue->status === 'open')
+                                    <span class="badge badge-success">Ouverte</span>
+                                @elseif ($queue->status === 'paused')
+                                    <span class="badge badge-warn">En pause</span>
+                                @else
+                                    <span class="badge">Fermée</span>
+                                @endif
+                            </td>
+                            <td><span class="agent-ticket-count">{{ $queue->tickets->count() }}</span> tickets</td>
+                            <td class="cell-actions">
+                                @if ($queue->status === 'open')
+                                    <form action="{{ route('agent.planning.queues.status', $queue) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="status" value="paused">
+                                        <button type="submit" class="btn btn-secondary btn-sm">Mettre en pause</button>
+                                    </form>
+                                @elseif ($queue->status === 'paused')
+                                    <form action="{{ route('agent.planning.queues.status', $queue) }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="status" value="open">
+                                        <button type="submit" class="btn btn-primary btn-sm">Rouvrir</button>
+                                    </form>
+                                @else
+                                    <span class="muted small">Aucune action disponible</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @endif
-</div>
+</section>
 @endsection

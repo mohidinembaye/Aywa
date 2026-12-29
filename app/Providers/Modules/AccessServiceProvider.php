@@ -289,17 +289,17 @@ class AccessServiceProvider extends ServiceProvider
             'order' => 10,
         ]);
 
+        $registry->register('host', [
+            'key' => 'onsite_tickets',
+            'label' => 'Ticket sur place',
+            'route' => 'host.tickets.create',
+            'icon' => 'ri-ticket-line',
+            'order' => 3,
+        ]);
+
         // ==========================================
         // 3. ESPACE ADMIN (Plateforme)
         // ==========================================
-        $registry->register('admin', [
-            'key' => 'dashboard',
-            'label' => 'Vue globale',
-            'url' => '/admin/dashboard',
-            'icon' => 'ri-dashboard-line',
-            'order' => 10,
-        ]);
-
         $registry->register('admin', [
             'key' => 'organizations',
             'label' => 'Organisations',
