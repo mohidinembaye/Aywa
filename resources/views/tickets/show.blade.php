@@ -60,7 +60,7 @@
                 <!-- Code de suivi unique -->
                 <div style="padding: 1rem 0; border-bottom: 1px solid var(--slate-100);">
                     <span style="display: block; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.25rem;">Code de suivi unique</span>
-                    <div style="display: flex; align-items: center; justify-content: space-between; background: var(--slate-50); padding: 0.75rem 1rem; border-radius: var(--r-md); border: 1px dashed var(--slate-300);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; background: var(--slate-50); padding: 0.75rem 1rem; border-radius: var(--r-md); border: 1px dashed var(--slate-300);">
                         <code style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: var(--slate-800); letter-spacing: 0.05em;">
                             {{ $ticket->tracking_code }}
                         </code>
@@ -69,7 +69,7 @@
                 </div>
 
                 <!-- Date et heure d'enregistrement -->
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--slate-100); font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--slate-100); font-size: 0.9rem;">
                     <span style="color: var(--text-muted);">Enregistré le</span>
                     <span style="font-weight: 500; color: var(--text-main);">
                         {{ $ticket->joined_at ? $ticket->joined_at->format('d/m/Y à H:i') : now()->format('d/m/Y à H:i') }}
@@ -77,7 +77,7 @@
                 </div>
 
                 <!-- Source du ticket -->
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--slate-100); font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--slate-100); font-size: 0.9rem;">
                     <span style="color: var(--text-muted);">Mode d'obtention</span>
                     <span style="font-weight: 500; color: var(--text-main);">
                         {{ $ticket->source->value === 'onsite' ? 'Sur place (Accueil / Hôte)' : 'En ligne (Usager à distance)' }}
@@ -86,9 +86,9 @@
 
                 <!-- Canal d'alerte -->
                 @if($ticket->notificationPreference && $ticket->notificationPreference->channel->value !== 'none')
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--slate-100); font-size: 0.9rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--slate-100); font-size: 0.9rem;">
                         <span style="color: var(--text-muted);">Canal d'alerte choisi</span>
-                        <span style="font-weight: 500; color: var(--text-main); text-transform: capitalize;">
+                        <span style="font-weight: 500; color: var(--text-main); text-transform: capitalize; overflow-wrap: anywhere;">
                             {{ $ticket->notificationPreference->channel->label() }} ({{ $ticket->notificationPreference->destination }})
                         </span>
                     </div>
@@ -100,7 +100,7 @@
                         <form action="{{ route('tickets.cancel', ['tracking_code' => $ticket->tracking_code]) }}" method="POST" onsubmit="return confirm('Êtes-vous certain de vouloir annuler votre ticket ? Cette action est irréversible.');">
                             @csrf
                             <input type="hidden" name="reason" value="Annulation volontaire par l'usager via son code de suivi">
-                            <button type="submit" class="btn btn-outline btn-sm" style="color: #DC2626; border-color: #FCA5A5; background: #FEF2F2; width: 100%;">
+                            <button type="submit" class="btn btn-secondary btn-sm" style="color: #DC2626; border-color: #FCA5A5; background: #FEF2F2; width: 100%;">
                                 <i class="ri-close-circle-line"></i> Annuler mon ticket
                             </button>
                         </form>

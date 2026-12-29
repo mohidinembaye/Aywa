@@ -18,9 +18,9 @@
 
         <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.85rem;">
             @foreach($settings['security_headers'] as $header => $value)
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem; border: 1px solid #f1f5f9;">
-                <code style="color: #0f172a; font-weight: 600;">{{ $header }}</code>
-                <span style="color: #64748b; font-family: monospace; font-size: 0.78rem;">{{ $value }}</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem; border: 1px solid #f1f5f9;">
+                <code style="color: #0f172a; font-weight: 600; overflow-wrap: anywhere;">{{ $header }}</code>
+                <span style="color: #64748b; font-family: monospace; font-size: 0.78rem; overflow-wrap: anywhere;">{{ $value }}</span>
             </div>
             @endforeach
         </div>
@@ -39,15 +39,15 @@
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.85rem;">
-            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
                 <span style="color: #475569;">En-tête supporté</span>
-                <code style="color: #0f172a; font-weight: 600;">{{ $settings['request_id']['en_tete'] }}</code>
+                <code style="color: #0f172a; font-weight: 600; overflow-wrap: anywhere;">{{ $settings['request_id']['en_tete'] }}</code>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
                 <span style="color: #475569;">Format d'identifiant</span>
-                <span style="color: #334155; font-weight: 600;">{{ $settings['request_id']['format'] }}</span>
+                <span style="color: #334155; font-weight: 600; overflow-wrap: anywhere;">{{ $settings['request_id']['format'] }}</span>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
                 <span style="color: #475569;">Statut</span>
                 <span style="color: #16a34a; font-weight: 700;">{{ $settings['request_id']['statut'] }}</span>
             </div>
@@ -67,17 +67,17 @@
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.85rem;">
-            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
                 <span style="color: #475569;">Seuil de déclenchement</span>
-                <strong style="color: #0f172a;">{{ $settings['throttling']['limite'] }}</strong>
+                <strong style="color: #0f172a; overflow-wrap: anywhere;">{{ $settings['throttling']['limite'] }}</strong>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
                 <span style="color: #475569;">Code HTTP en cas d'excès</span>
-                <code style="color: #dc2626; font-weight: 700;">{{ $settings['throttling']['statut_http'] }}</code>
+                <code style="color: #dc2626; font-weight: 700; overflow-wrap: anywhere;">{{ $settings['throttling']['statut_http'] }}</code>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.5rem 0.75rem; background: #f8fafc; border-radius: 0.375rem;">
                 <span style="color: #475569;">En-tête de délai</span>
-                <span style="color: #334155; font-family: monospace;">{{ $settings['throttling']['en_tete_attente'] }}</span>
+                <span style="color: #334155; font-family: monospace; overflow-wrap: anywhere;">{{ $settings['throttling']['en_tete_attente'] }}</span>
             </div>
         </div>
     </div>
@@ -96,9 +96,9 @@
 
         <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
             @foreach($settings['audit']['evenements_ecoutes'] as $event => $desc)
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.6rem; background: #f8fafc; border-radius: 0.25rem;">
-                <code style="color: #6b21a8; font-weight: 600;">{{ $event }}</code>
-                <span style="color: #475569;">{{ $desc }}</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.35rem 0.6rem; background: #f8fafc; border-radius: 0.25rem;">
+                <code style="color: #6b21a8; font-weight: 600; overflow-wrap: anywhere;">{{ $event }}</code>
+                <span style="color: #475569; overflow-wrap: anywhere;">{{ $desc }}</span>
             </div>
             @endforeach
         </div>

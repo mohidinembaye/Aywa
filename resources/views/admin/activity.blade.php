@@ -44,8 +44,8 @@
 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
     <div style="display: flex; flex-direction: column; gap: 1rem;">
         @forelse($activities as $activity)
-        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem; border-radius: 0.5rem; background: #f8fafc; border: 1px solid #f1f5f9;">
-            <div style="display: flex; align-items: flex-start; gap: 1rem;">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1rem; border-radius: 0.5rem; background: #f8fafc; border: 1px solid #f1f5f9;">
+            <div style="display: flex; align-items: flex-start; gap: 1rem; min-width: 0; flex: 1 1 220px;">
                 <!-- ICÔNE PAR ACTION -->
                 <div style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
                     @if(str_contains($activity->action, 'created')) background: #eff6ff; color: #2563eb;
@@ -63,7 +63,7 @@
                     @else <i class="ri-qr-scan-2-line" style="font-size: 1.25rem;"></i> @endif
                 </div>
 
-                <div>
+                <div style="min-width: 0; flex: 1 1 220px;">
                     <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                         <span style="font-weight: 700; color: #0f172a; font-size: 0.95rem;">
                             {{ $activity->action }}
@@ -88,7 +88,7 @@
                     </div>
 
                     @if(!empty($activity->new_values))
-                    <div style="margin-top: 0.5rem; font-family: monospace; font-size: 0.78rem; background: #ffffff; padding: 0.4rem 0.6rem; border-radius: 0.35rem; border: 1px solid #e2e8f0; color: #334155;">
+                    <div style="margin-top: 0.5rem; font-family: monospace; font-size: 0.78rem; background: #ffffff; padding: 0.4rem 0.6rem; border-radius: 0.35rem; border: 1px solid #e2e8f0; color: #334155; overflow-wrap: anywhere; word-break: break-word;">
                         @foreach($activity->new_values as $k => $v)
                             <span style="color: #64748b;">{{ $k }}:</span> <strong>{{ is_scalar($v) ? $v : json_encode($v) }}</strong>{{ !$loop->last ? ' | ' : '' }}
                         @endforeach

@@ -30,7 +30,7 @@
         </div>
     @endif
 
-    <div class="card" style="background: white; border-radius: var(--r-md); border: 1px solid var(--border-card); padding: 32px;">
+    <div class="card" style="background: white; border-radius: var(--r-md); border: 1px solid var(--border-card); padding: clamp(16px, 4vw, 32px);">
         <form action="{{ route('admin.organizations.store') }}" method="POST">
             @csrf
 

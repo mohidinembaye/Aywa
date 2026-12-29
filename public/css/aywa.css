@@ -822,7 +822,7 @@ table { border-collapse: collapse; width: 100%; }
 .org-card-status .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .org-card-bottom h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-top: var(--sp-1); }
 .org-card-loc { display: flex; align-items: center; gap: 5px; font-size: .82rem; color: rgba(255, 255, 255, .8); margin-bottom: var(--sp-3); }
-.org-card-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-1); text-align: center; padding: var(--sp-2); border-radius: var(--r-md); background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(8px); }
+.org-card-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-1); text-align: center; padding: var(--sp-2); border-radius: var(--r-md); background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(8px); }
 .org-card-stats strong { display: block; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: .95rem; font-weight: 800; }
 .org-card-stats span { font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; opacity: .85; }
 

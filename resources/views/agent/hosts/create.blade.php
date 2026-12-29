@@ -31,7 +31,7 @@
         </div>
     @endif
 
-    <div class="card" style="background: white; border-radius: var(--r-md); border: 1px solid var(--border-card); padding: 28px;">
+    <div class="card" style="background: white; border-radius: var(--r-md); border: 1px solid var(--border-card); padding: clamp(16px, 4vw, 28px);">
         <form action="{{ route('agent.hosts.store') }}" method="POST">
             @csrf
 

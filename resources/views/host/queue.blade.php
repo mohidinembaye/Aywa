@@ -32,7 +32,7 @@
             <p style="font-size: 0.9rem; margin: 0;">L'agent n'a pas encore activé de file pour aujourd'hui.</p>
         </div>
     @else
-        <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+        <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <span style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">
                 Files opérationnelles aujourd'hui ({{ $todayQueues->count() }})
             </span>
