@@ -5,7 +5,7 @@
 @section('title', 'Services / Guichets — Espace Agent AYWA')
 
 @section('content')
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div class="aywa-page-head">
     <div>
         <h1 style="font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; margin: 0 0 4px 0;">
             Services et Guichets
@@ -26,6 +26,7 @@
             <a href="{{ route('agent.services.create') }}" class="btn btn-primary btn-sm">Créer le premier service</a>
         </div>
     @else
+        <div class="table-wrap" style="border: 0; border-radius: 0; box-shadow: none;">
         <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
             <thead>
                 <tr style="background: var(--slate-50); border-bottom: 1px solid var(--border-subtle); text-align: left;">
@@ -62,6 +63,7 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
     @endif
 </div>
 @endsection

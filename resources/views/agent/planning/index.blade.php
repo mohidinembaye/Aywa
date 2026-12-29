@@ -42,6 +42,7 @@
                 Aucune file ouverte ou configurée pour la date d'aujourd'hui.
             </div>
         @else
+            <div class="table-wrap" style="border: 0; border-radius: 0; box-shadow: none;">
             <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
                 <thead>
                     <tr style="background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem;">
@@ -93,6 +94,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         @endif
     </div>
 
@@ -103,7 +105,7 @@
             @csrf
             <div style="flex: 2; min-width: 220px;">
                 <label for="queue_service_id" style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Service</label>
-                <select id="queue_service_id" name="service_id" required style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white; font-size: 0.85rem;">
+                <select id="queue_service_id" name="service_id" required style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white; font-size: 1rem;">
                     <option value="">-- Choisir un service --</option>
                     @foreach($services as $srv)
                         <option value="{{ $srv->id }}">{{ $srv->name }} ({{ $srv->establishment?->name }})</option>
@@ -112,7 +114,7 @@
             </div>
             <div style="flex: 1; min-width: 140px;">
                 <label for="queue_status" style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Statut initial</label>
-                <select id="queue_status" name="status" required style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white; font-size: 0.85rem;">
+                <select id="queue_status" name="status" required style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white; font-size: 1rem;">
                     <option value="open">Ouverte</option>
                     <option value="paused">En pause</option>
                     <option value="closed">Fermée</option>
@@ -132,7 +134,7 @@
         Plans journaliers hebdomadaires
     </h2>
 
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: flex-start;">
+    <div class="aywa-grid-2-1-lg">
         <!-- Liste des plans existants -->
         <div class="card" style="background: white; border-radius: var(--r-md); border: 1px solid var(--border-card); overflow: hidden;">
             @if($plans->isEmpty())
@@ -140,6 +142,7 @@
                     Aucun plan journalier récurrent n'est configuré pour le moment.
                 </div>
             @else
+                <div class="table-wrap" style="border: 0; border-radius: 0; box-shadow: none;">
                 <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
                     <thead>
                         <tr style="background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem;">
@@ -179,6 +182,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             @endif
         </div>
 
@@ -189,7 +193,7 @@
                 @csrf
                 <div style="margin-bottom: 14px;">
                     <label for="plan_service_id" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Service *</label>
-                    <select id="plan_service_id" name="service_id" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 0.85rem; background: white;">
+                    <select id="plan_service_id" name="service_id" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem; background: white;">
                         <option value="">-- Choisir un service --</option>
                         @foreach($services as $srv)
                             <option value="{{ $srv->id }}">{{ $srv->name }}</option>
@@ -199,7 +203,7 @@
 
                 <div style="margin-bottom: 14px;">
                     <label for="day_of_week" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Jour de la semaine *</label>
-                    <select id="day_of_week" name="day_of_week" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 0.85rem; background: white;">
+                    <select id="day_of_week" name="day_of_week" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem; background: white;">
                         <option value="1">Lundi</option>
                         <option value="2">Mardi</option>
                         <option value="3">Mercredi</option>
@@ -210,14 +214,14 @@
                     </select>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;">
+                <div class="aywa-grid-2" style="gap: 10px; margin-bottom: 18px;">
                     <div>
                         <label for="opens_at" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Ouverture *</label>
-                        <input type="text" id="opens_at" name="opens_at" placeholder="08:00" required pattern="[0-2][0-9]:[0-5][0-9]" style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 0.85rem;">
+                        <input type="text" id="opens_at" name="opens_at" placeholder="08:00" required pattern="[0-2][0-9]:[0-5][0-9]" style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem;">
                     </div>
                     <div>
                         <label for="closes_at" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Fermeture *</label>
-                        <input type="text" id="closes_at" name="closes_at" placeholder="17:00" required pattern="[0-2][0-9]:[0-5][0-9]" style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 0.85rem;">
+                        <input type="text" id="closes_at" name="closes_at" placeholder="17:00" required pattern="[0-2][0-9]:[0-5][0-9]" style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem;">
                     </div>
                 </div>
 

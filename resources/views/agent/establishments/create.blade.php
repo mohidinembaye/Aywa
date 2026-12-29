@@ -34,7 +34,7 @@
                 <input type="text" id="address" name="address" value="{{ old('address') }}" style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);" placeholder="Rue, quartier, repère">
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+            <div class="aywa-grid-2" style="margin-bottom: 24px;">
                 <div>
                     <label for="phone" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Téléphone</label>
                     <input type="text" id="phone" name="phone" value="{{ old('phone') }}" style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);" placeholder="+221 33 000 00 00">

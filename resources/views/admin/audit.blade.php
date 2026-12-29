@@ -5,16 +5,16 @@
 @section('admin_content')
 <!-- FILTRES DE RECHERCHE -->
 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-    <form method="GET" action="{{ route('admin.audit') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) 120px; gap: 1rem; align-items: flex-end;">
+    <form method="GET" action="{{ route('admin.audit') }}" class="aywa-grid-audit">
         <div>
             <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.35rem;">Action</label>
             <input type="text" name="action" value="{{ $filters['action'] }}" placeholder="ex: ticket.called"
-                   style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 0.85rem;">
+                   style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 1rem;">
         </div>
 
         <div>
             <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.35rem;">Organisation</label>
-            <select name="organization_id" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 0.85rem; background: #ffffff;">
+            <select name="organization_id" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 1rem; background: #ffffff;">
                 <option value="">Toutes les organisations</option>
                 @foreach($organizations as $org)
                     <option value="{{ $org->id }}" {{ $filters['organization_id'] === $org->id ? 'selected' : '' }}>
@@ -27,7 +27,7 @@
         <div>
             <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.35rem;">Date</label>
             <input type="date" name="date" value="{{ $filters['date'] }}"
-                   style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 0.85rem;">
+                   style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 1rem;">
         </div>
 
         <div style="display: flex; gap: 0.5rem;">

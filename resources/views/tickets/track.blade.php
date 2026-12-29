@@ -42,7 +42,7 @@
         </div>
 
         {{-- Métriques : Position, usagers devant, temps estimé --}}
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; padding: 1.25rem; background: var(--slate-50); border-radius: var(--r-lg); border: 1px solid var(--border-subtle);">
+        <div class="aywa-track-stats">
             <div>
                 <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Position</span>
                 <div id="ticket-position" style="font-size: 1.5rem; font-weight: 800; color: var(--slate-900); margin-top: 0.25rem;">

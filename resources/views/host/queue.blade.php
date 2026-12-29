@@ -41,6 +41,7 @@
             </span>
         </div>
 
+        <div class="table-wrap" style="border: 0; border-radius: 0; box-shadow: none;">
         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
             <thead>
                 <tr style="background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem;">
@@ -94,6 +95,7 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
     @endif
 </div>
 @endsection

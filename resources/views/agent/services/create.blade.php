@@ -36,7 +36,7 @@
                 <input type="text" id="name" name="name" value="{{ old('name') }}" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);" placeholder="Ex: Caisse, Conseiller, Consultation">
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
+            <div class="aywa-grid-2" style="margin-bottom: 18px;">
                 <div>
                     <label for="prefix" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Préfixe Ticket *</label>
                     <input type="text" id="prefix" name="prefix" value="{{ old('prefix') }}" required maxlength="5" style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); text-transform: uppercase;" placeholder="Ex: C">

@@ -359,7 +359,7 @@ table { border-collapse: collapse; width: 100%; }
 .btn-lg { --btn-py: 16px; --btn-px: 30px; font-size: 1.05rem; min-height: 54px; }
 .btn-sm { --btn-py: 8px; --btn-px: 16px; font-size: .84rem; min-height: 38px; }
 .btn-block { width: 100%; }
-.btn-icon { width: 42px; height: 42px; min-height: 42px; padding: 0; border-radius: var(--r-full); display: inline-grid; place-items: center; }
+.btn-icon { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: var(--r-full); display: inline-grid; place-items: center; }
 
 .btn.is-loading { color: transparent !important; pointer-events: none; }
 .btn.is-loading::after {
@@ -474,6 +474,7 @@ table { border-collapse: collapse; width: 100%; }
   background: linear-gradient(135deg, var(--ink-900) 0%, var(--brand-900) 100%);
   color: var(--ink-50); border: 1px solid var(--hairline-dark);
   border-radius: var(--r-xl); box-shadow: var(--sh-lg);
+  padding: clamp(var(--sp-5), 4vw, var(--sp-8));
 }
 
 .org-detail-hero { background: linear-gradient(135deg, var(--ink-900) 0%, var(--brand-800) 100%); color: var(--ink-50); padding-block: var(--sp-12); margin-bottom: var(--sp-8); }
@@ -510,7 +511,7 @@ table { border-collapse: collapse; width: 100%; }
 /* ==========================================================================
    11. TABLEAUX
    ========================================================================== */
-.table-wrap { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-lg); box-shadow: var(--sh-xs); overflow-x: auto; }
+.table-wrap { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-lg); box-shadow: var(--sh-xs); overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); border-bottom: 1px solid var(--hairline); }
 .table-head h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: var(--ink-950); }
 .table { font-size: .9rem; text-align: left; }
@@ -943,7 +944,7 @@ table { border-collapse: collapse; width: 100%; }
    20. SCANNER HÔTE
    ========================================================================== */
 .scanner-viewfinder {
-  position: relative; width: 280px; height: 280px; margin: 0 auto var(--sp-6);
+  position: relative; width: min(280px, 100%); aspect-ratio: 1; height: auto; margin: 0 auto var(--sp-6);
   border-radius: var(--r-lg); border: 2px solid var(--brand-500);
   background: var(--ink-950); overflow: hidden; display: grid; place-items: center;
   box-shadow: 0 16px 44px -12px rgba(8, 12, 18, .5);
@@ -1846,4 +1847,99 @@ table { border-collapse: collapse; width: 100%; }
   .agent-stat-filter-date, .agent-stat-filter > .btn { flex: 1 1 100%; width: 100%; }
   .agent-statistics-card, .agent-ticket-detail-card, .agent-ticket-history-card { padding: var(--sp-4); }
   .checkin-page { padding-top: var(--sp-8); }
+}
+
+/* Mobile-First Responsive Utilities (Staff, Admin, Host, Tracking) */
+.aywa-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.aywa-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.aywa-grid-2-lg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.aywa-grid-2-1 {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.aywa-grid-2-1-lg {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.aywa-grid-audit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.aywa-grid-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1.5rem;
+}
+
+.aywa-track-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--slate-50);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 900px) {
+  .aywa-grid-2-1-lg {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .input, .select, .textarea {
+    font-size: 1rem;
+  }
+  .btn-sm {
+    min-height: 44px;
+  }
+  .aywa-grid-2,
+  .aywa-grid-2-lg,
+  .aywa-grid-2-1 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .aywa-track-stats {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .aywa-track-stats > div {
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 0.5rem;
+  }
+  .aywa-track-stats > div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
 }

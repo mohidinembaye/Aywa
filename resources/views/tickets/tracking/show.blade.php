@@ -4,10 +4,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Suivi du ticket {{ $ticket->number }} · AYWA</title>
-    
-    @if($ticket->status->value === 'waiting')
-        <meta http-equiv="refresh" content="20">
-    @endif
+    <meta name="theme-color" content="#0B3D5C">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="AYWA">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,14 +75,28 @@
       .trk-tag.soon{background:var(--line);color:var(--muted)}
       .trk-field{margin-top:22px;display:grid;gap:6px}
       .trk-field label{font-weight:600;font-size:.95rem}
-      .trk-field input{font:inherit;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+      .trk-field input{font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
       .trk-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,106,85,.22)}
-      .trk-btn{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:14px 20px;width:100%;margin-top:18px;background:var(--ink);color:#fff;transition:filter .15s,transform .1s}
+      .trk-btn{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:14px 20px;min-height:44px;width:100%;margin-top:18px;background:var(--ink);color:#fff;transition:filter .15s,transform .1s}
       .trk-btn:hover{filter:brightness(1.2)}.trk-btn:active{transform:scale(.98)}
-      .trk-cancel{font:inherit;font-weight:600;background:none;border:1.5px solid var(--line);color:var(--danger);border-radius:12px;padding:13px 20px;width:100%;cursor:pointer;transition:background .15s,border-color .15s}
+      .trk-cancel{font:inherit;font-weight:600;background:none;border:1.5px solid var(--line);color:var(--danger);border-radius:12px;padding:13px 20px;min-height:44px;width:100%;cursor:pointer;transition:background .15s,border-color .15s}
       .trk-cancel:hover{background:rgba(200,55,45,.08);border-color:var(--danger)}
       .trk-btn:focus-visible,.trk-cancel:focus-visible{outline:3px solid rgba(255,106,85,.6);outline-offset:2px}
-      @media(max-width:480px){.trk-ticket{grid-template-columns:1fr}.trk-stub{min-width:0;padding:20px}.trk-stub::after,.trk-ticket::before,.trk-ticket::after{display:none}}
+      .tracking-header{background:#fff;border-bottom:1px solid #e6e8ee;padding:12px 16px;position:sticky;top:0;z-index:20}
+      .tracking-header-inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .tracking-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#111a2e;min-height:44px}
+      .tracking-logo-square{width:38px;height:38px;border-radius:10px;background:#0B3D5C;display:grid;place-items:center;flex-shrink:0}
+      .tracking-brand-text{font-weight:800;font-size:1.25rem;letter-spacing:-.03em}
+      .tracking-brand-dot{color:#FF6B5B}
+      .tracking-nav{display:flex;align-items:center;gap:12px}
+      .tracking-nav-links-desktop{display:none;align-items:center}
+      .tracking-nav-link{color:#5d667a;text-decoration:none;font-weight:600;font-size:.92rem}
+      .tracking-nav-link:hover{color:#111a2e}
+      .btn-pill-coral{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;background:#FF6B5B;color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;white-space:nowrap}
+      .btn-pill-coral:hover{filter:brightness(1.06)}
+      .tracking-footer-strip{background:#111a2e;color:rgba(255,255,255,.78);min-height:64px;padding:16px 20px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.85rem}
+      @media(min-width:768px){.tracking-nav-links-desktop{display:flex}}
+      @media(max-width:480px){.trk-ticket{grid-template-columns:1fr}.trk-stub{min-width:0;padding:20px}.trk-stub::after,.trk-ticket::before,.trk-ticket::after{display:none}.trk-stat b{font-size:1.35rem}}
       @media(prefers-reduced-motion:reduce){.trk *{animation:none!important;transition:none!important}}
     </style>
 </head>
@@ -266,6 +290,37 @@
         }
         radios.forEach(r => r.addEventListener('change', updateContactUI));
         updateContactUI();
+
+        @if($ticket->status->value === 'waiting')
+        const initialDestination = contactInput ? contactInput.value : '';
+        setInterval(async () => {
+            if (document.hidden) return;
+            const active = document.activeElement;
+            if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return;
+            if (contactInput && contactInput.value !== initialDestination) return;
+
+            try {
+                const res = await fetch(window.location.href, {
+                    headers: { 'X-Requested-With': 'fetch' },
+                    cache: 'no-store'
+                });
+                if (!res.ok) return;
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextCards = doc.querySelectorAll('.trk > section.trk-card');
+                const currCards = document.querySelectorAll('.trk > section.trk-card');
+                if (nextCards.length === currCards.length) {
+                    nextCards.forEach((nextCard, idx) => {
+                        currCards[idx].innerHTML = nextCard.innerHTML;
+                    });
+                } else {
+                    window.location.reload();
+                }
+            } catch (_) {
+                // Ignore transient network errors
+            }
+        }, 20000);
+        @endif
     });
     </script>
 </body>

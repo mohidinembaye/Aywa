@@ -3,7 +3,7 @@
 @section('admin_title', 'Paramètres — Politiques de sécurité et audit I11')
 
 @section('admin_content')
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem;">
+<div class="aywa-grid-settings">
     <!-- EN-TÊTES DE SÉCURITÉ HTTP -->
     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">

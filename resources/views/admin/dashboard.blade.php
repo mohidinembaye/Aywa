@@ -84,7 +84,7 @@
 </div>
 
 <!-- DEUXIÈME LIGNE : ACTIVITÉ DU JOUR -->
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+<div class="aywa-grid-2-lg" style="margin-bottom: 32px;">
     <!-- Files ouvertes aujourd'hui -->
     <div class="card" style="background: white; border-radius: var(--r-md); border: 1px solid var(--border-card); padding: 24px;">
         <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0 0 12px 0;">

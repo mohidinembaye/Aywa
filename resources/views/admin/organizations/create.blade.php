@@ -38,7 +38,7 @@
                 1. Informations de l'organisation
             </h3>
 
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div class="aywa-grid-2-1" style="margin-bottom: 16px;">
                 <div>
                     <label for="name" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.88rem;">Raison sociale / Nom *</label>
                     <input type="text" id="name" name="name" value="{{ old('name') }}" required placeholder="Ex: Banque Centrale ou Clinique Horizon" style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
@@ -55,7 +55,7 @@
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div class="aywa-grid-2" style="margin-bottom: 16px;">
                 <div>
                     <label for="city" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.88rem;">Ville / Région</label>
                     <input type="text" id="city" name="city" value="{{ old('city', 'Dakar') }}" placeholder="Dakar, Thiès..." style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
@@ -80,7 +80,7 @@
                 <input type="text" id="agent_name" name="agent_name" value="{{ old('agent_name') }}" required placeholder="Ex: Cheikh Diop" style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px;">
+            <div class="aywa-grid-2" style="margin-bottom: 28px;">
                 <div>
                     <label for="agent_email" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.88rem;">Email de connexion Agent *</label>
                     <input type="email" id="agent_email" name="agent_email" value="{{ old('agent_email') }}" required placeholder="agent@organisation.sn" style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
