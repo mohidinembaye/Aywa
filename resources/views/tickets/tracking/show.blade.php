@@ -117,9 +117,9 @@
 
             <nav class="tracking-nav">
                 <div class="tracking-nav-links-desktop">
-                    <a href="{{ url('/#comment-ca-marche') }}" class="tracking-nav-link" style="margin-right: 24px;">Le concept</a>
+                    <a href="{{ url('/#concept') }}" class="tracking-nav-link" style="margin-right: 24px;">Le concept</a>
                     <a href="{{ url('/catalog') }}" class="tracking-nav-link" style="margin-right: 24px;">Établissements</a>
-                    <a href="{{ url('/#liberte-totale') }}" class="tracking-nav-link">À distance</a>
+                    <a href="{{ url('/#distance') }}" class="tracking-nav-link">À distance</a>
                 </div>
                 <a href="{{ url('/catalog') }}" class="btn-pill-coral">
                     Prendre un ticket
@@ -143,7 +143,7 @@
             {{-- Alerte si le ticket a été appelé --}}
             @if($ticket->status->value === 'called')
                 <div style="background:var(--accent-soft);border:2px solid var(--accent);border-radius:18px;padding:20px;text-align:center;">
-                    <div style="font-weight:800;font-size:1.25rem;color:var(--accent);margin-bottom:6px;">🔔 C'EST VOTRE TOUR !</div>
+                    <div style="font-weight:800;font-size:1.25rem;color:var(--accent);margin-bottom:6px;">C'EST VOTRE TOUR !</div>
                     <p style="margin:0 0 12px;color:var(--ink);font-size:0.95rem;">Votre ticket a été appelé. Veuillez vous diriger vers le guichet indiqué.</p>
                     <a href="{{ route('tickets.presence.your_turn', $ticket->tracking_code) }}" class="trk-btn" style="display:inline-block;width:auto;text-decoration:none;padding:10px 24px;margin-top:0;">
                         Accéder à l'écran de présence

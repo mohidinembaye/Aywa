@@ -31,7 +31,7 @@ enum TicketStatus: string
         }
 
         return match ($this) {
-            self::WAITING => in_array($target, [self::CALLED, self::CANCELLED], true),
+            self::WAITING => in_array($target, [self::CALLED, self::CANCELLED, self::EXPIRED], true),
             self::CALLED => in_array($target, [self::SERVING, self::ABSENT, self::EXPIRED, self::CANCELLED], true),
             self::SERVING => $target === self::SERVED,
         };

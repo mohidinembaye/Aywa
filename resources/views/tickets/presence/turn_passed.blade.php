@@ -29,7 +29,7 @@
         </div>
 
         <div class="cluster" style="display: flex; justify-content: center; gap: 12px;">
-            <a href="{{ url('/') }}" class="btn btn-primary" style="background: #0F172A; color: #FFFFFF; padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 600;">
+            <a href="{{ route('tickets.create') }}" class="btn btn-primary" style="background: #0F172A; color: #FFFFFF; padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 600;">
                 Prendre un nouveau ticket
             </a>
             <a href="{{ url('/') }}" class="btn btn-outline" style="border: 1px solid #CBD5E1; color: #334155; padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 600;">

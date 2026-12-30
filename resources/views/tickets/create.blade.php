@@ -94,11 +94,8 @@
             input.value = '';
         } else {
             container.hidden = false;
-            if (channelValue === 'email') {
-                input.placeholder = 'Ex: usager@example.sn';
-            } else {
-                input.placeholder = 'Ex: +221 77 000 00 00';
-            }
+            input.type = 'email';
+            input.placeholder = 'Ex. usager@example.sn';
         }
     }
 </script>

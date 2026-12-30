@@ -5,6 +5,7 @@ namespace App\Services\Lifecycle;
 use App\Contracts\Repositories\TicketRepositoryInterface;
 use App\Events\TicketAbsent;
 use App\Events\TicketCalled;
+use App\Events\TicketCancelled;
 use App\Events\TicketExpired;
 use App\Events\TicketServed;
 use App\Events\TicketServing;
@@ -97,7 +98,13 @@ class TicketLifecycleService
     public function cancel(Ticket $ticket, ?string $reason = null): Ticket
     {
         return DB::transaction(function () use ($ticket, $reason) {
-            return $this->stateMachine->cancel($ticket, $reason);
+            $cancelledTicket = $this->stateMachine->cancel($ticket, $reason);
+
+            DB::afterCommit(function () use ($cancelledTicket, $reason) {
+                event(new TicketCancelled($cancelledTicket, $reason));
+            });
+
+            return $cancelledTicket;
         });
     }
 

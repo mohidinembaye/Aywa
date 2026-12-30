@@ -112,6 +112,7 @@
                 @foreach ($tickets as $ticketItem)
                     @php
                         $statusValue = $ticketItem->status instanceof \BackedEnum ? $ticketItem->status->value : (string) $ticketItem->status;
+                        $statusLabel = $ticketItem->status instanceof \App\Enums\TicketStatus ? $ticketItem->status->label() : $statusValue;
                         $statusBadge = match ($statusValue) {
                             'served' => 'badge-success',
                             'absent' => 'badge-danger',
@@ -124,7 +125,7 @@
                             <strong class="agent-ticket-number">{{ $ticketItem->number }}</strong>
                             <span class="mono small">{{ $ticketItem->tracking_code }}</span>
                         </div>
-                        <span class="badge {{ $statusBadge }}">{{ $statusValue }}</span>
+                        <span class="badge {{ $statusBadge }}">{{ $statusLabel }}</span>
                     </article>
                 @endforeach
             </div>

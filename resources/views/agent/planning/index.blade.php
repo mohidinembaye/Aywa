@@ -105,16 +105,16 @@
                 <select id="queue_service_id" name="service_id" class="select" required>
                     <option value="">-- Choisir un service --</option>
                     @foreach($services as $srv)
-                        <option value="{{ $srv->id }}">{{ $srv->name }} ({{ $srv->establishment?->name }})</option>
+                        <option value="{{ $srv->id }}" @selected(old('service_id') == $srv->id)>{{ $srv->name }} ({{ $srv->establishment?->name }})</option>
                     @endforeach
                 </select>
             </div>
             <div class="agent-planning-queue-field agent-planning-queue-field--status">
                 <label for="queue_status" style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Statut initial</label>
                 <select id="queue_status" name="status" class="select" required>
-                    <option value="open">Ouverte</option>
-                    <option value="paused">En pause</option>
-                    <option value="closed">Fermée</option>
+                    <option value="open" @selected(old('status', 'open') === 'open')>Ouverte</option>
+                    <option value="paused" @selected(old('status') === 'paused')>En pause</option>
+                    <option value="closed" @selected(old('status') === 'closed')>Fermée</option>
                 </select>
             </div>
             <button type="submit" class="btn btn-primary agent-planning-queue-submit">
@@ -193,7 +193,7 @@
                     <select id="plan_service_id" name="service_id" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem; background: white;">
                         <option value="">-- Choisir un service --</option>
                         @foreach($services as $srv)
-                            <option value="{{ $srv->id }}">{{ $srv->name }}</option>
+                            <option value="{{ $srv->id }}" @selected(old('service_id') == $srv->id)>{{ $srv->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -201,24 +201,24 @@
                 <div style="margin-bottom: 14px;">
                     <label for="day_of_week" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Jour de la semaine *</label>
                     <select id="day_of_week" name="day_of_week" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem; background: white;">
-                        <option value="1">Lundi</option>
-                        <option value="2">Mardi</option>
-                        <option value="3">Mercredi</option>
-                        <option value="4">Jeudi</option>
-                        <option value="5">Vendredi</option>
-                        <option value="6">Samedi</option>
-                        <option value="7">Dimanche</option>
+                        <option value="1" @selected((string) old('day_of_week', '1') === '1')>Lundi</option>
+                        <option value="2" @selected((string) old('day_of_week') === '2')>Mardi</option>
+                        <option value="3" @selected((string) old('day_of_week') === '3')>Mercredi</option>
+                        <option value="4" @selected((string) old('day_of_week') === '4')>Jeudi</option>
+                        <option value="5" @selected((string) old('day_of_week') === '5')>Vendredi</option>
+                        <option value="6" @selected((string) old('day_of_week') === '6')>Samedi</option>
+                        <option value="7" @selected((string) old('day_of_week') === '7')>Dimanche</option>
                     </select>
                 </div>
 
                 <div class="aywa-grid-2" style="gap: 10px; margin-bottom: 18px;">
                     <div>
                         <label for="opens_at" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Ouverture *</label>
-                        <input type="text" id="opens_at" name="opens_at" placeholder="08:00" required pattern="[0-2][0-9]:[0-5][0-9]" style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem;">
+                        <input type="text" id="opens_at" name="opens_at" value="{{ old('opens_at') }}" placeholder="08:00" required pattern="[0-2][0-9]:[0-5][0-9]" style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem;">
                     </div>
                     <div>
                         <label for="closes_at" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Fermeture *</label>
-                        <input type="text" id="closes_at" name="closes_at" placeholder="17:00" required pattern="[0-2][0-9]:[0-5][0-9]" style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem;">
+                        <input type="text" id="closes_at" name="closes_at" value="{{ old('closes_at') }}" placeholder="17:00" required pattern="[0-2][0-9]:[0-5][0-9]" style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem;">
                     </div>
                 </div>
 

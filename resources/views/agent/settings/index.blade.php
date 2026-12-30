@@ -47,9 +47,19 @@
                             Établissement : {{ $queue->service?->establishment?->name }} | Date : {{ $queue->date }}
                         </span>
                     </div>
-                    <span style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; background: #ECFDF5; color: #047857;">
-                        {{ strtoupper($queue->status) }}
-                    </span>
+                    @if($queue->status === 'open')
+                        <span style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; background: #ECFDF5; color: #047857;">
+                            Ouverte
+                        </span>
+                    @elseif($queue->status === 'paused')
+                        <span style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; background: #FEF3C7; color: #B45309;">
+                            En pause
+                        </span>
+                    @else
+                        <span style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; background: #FEF2F2; color: #B91C1C;">
+                            Fermée
+                        </span>
+                    @endif
                 </div>
 
                 <form action="{{ route('agent.settings.update', $queue) }}" method="POST">

@@ -250,6 +250,12 @@
         <div><strong>Avertissement</strong><p>{{ session('warning') }}</p></div>
       </div>
     @endif
+    @if (session('error'))
+      <div class="toast error">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#circle-alert"></use></svg>
+        <div><strong>Erreur</strong><p>{{ session('error') }}</p></div>
+      </div>
+    @endif
     @if (isset($errors) && $errors->any())
       <div class="toast error">
         <svg class="icon" aria-hidden="true"><use href="/icons.svg#circle-alert"></use></svg>

@@ -28,7 +28,7 @@
                 @csrf
                 <div class="field">
                     <label class="field-label" for="token">Code de suivi ou jeton QR</label>
-                    <input class="input mono @error('token') is-invalid @enderror" type="text" id="token" name="token" required autofocus autocomplete="off" placeholder="Ex. AYWA-A42-X7P ou jeton hexadécimal">
+                    <input class="input mono @error('token') is-invalid @enderror" type="text" id="token" name="token" value="{{ old('token') }}" required autofocus autocomplete="off" placeholder="Ex. AYWA-A42-X7P ou jeton hexadécimal">
                     @error('token')
                         <p class="error" role="alert">{{ $message }}</p>
                     @enderror
@@ -48,7 +48,7 @@
                             <strong>{{ $scannedTicket->number }}</strong>
                             <span class="mono small">{{ $scannedTicket->tracking_code }}</span>
                         </div>
-                        <span class="badge badge-success">{{ $scannedTicket->status instanceof \BackedEnum ? $scannedTicket->status->value : $scannedTicket->status }}</span>
+                        <span class="badge badge-success">{{ $scannedTicket->status instanceof \App\Enums\TicketStatus ? $scannedTicket->status->label() : ($scannedTicket->status instanceof \BackedEnum ? $scannedTicket->status->value : $scannedTicket->status) }}</span>
                     </div>
                 </section>
             @endif

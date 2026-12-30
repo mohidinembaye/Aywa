@@ -33,7 +33,7 @@ class ServiceManagementService
      */
     public function findService(string $id): ?Service
     {
-        return Service::with(['establishment.organization', 'plans'])->find($id);
+        return Service::with(['establishment.organization', 'queuePlans'])->find($id);
     }
 
     /**

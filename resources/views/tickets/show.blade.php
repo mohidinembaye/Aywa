@@ -51,7 +51,7 @@
                             </span>
                         @else
                             <span style="background: var(--slate-100); color: var(--slate-700); font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.85rem;">
-                                {{ ucfirst($ticket->status->value) }}
+                                {{ $ticket->status->label() }}
                             </span>
                         @endif
                     </div>

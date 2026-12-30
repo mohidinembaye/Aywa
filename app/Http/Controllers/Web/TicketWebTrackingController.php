@@ -16,7 +16,7 @@ class TicketWebTrackingController extends Controller
      */
     public function show(string $identifier, TicketService $ticketService): View
     {
-        $ticket = $ticketService->findByTrackingCode($identifier);
+        $ticket = $ticketService->findTicket($identifier);
 
         if (! $ticket) {
             abort(404, 'Ticket introuvable.');

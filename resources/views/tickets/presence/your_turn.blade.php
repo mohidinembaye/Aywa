@@ -50,3 +50,29 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('countdownText');
+    if (!el) return;
+    let remaining = {{ (int) ($timeoutMinutes * 60) }};
+
+    function render() {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        el.textContent = mins + ':' + String(secs).padStart(2, '0') + ' pour vous présenter';
+    }
+
+    render();
+    const timer = setInterval(function () {
+        if (remaining <= 0) {
+            clearInterval(timer);
+            return;
+        }
+        remaining -= 1;
+        render();
+    }, 1000);
+});
+</script>
+@endpush

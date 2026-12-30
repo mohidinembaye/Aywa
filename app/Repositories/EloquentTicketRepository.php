@@ -94,6 +94,7 @@ class EloquentTicketRepository implements TicketRepositoryInterface
         return Ticket::where('queue_id', $queueId)
             ->where('status', TicketStatus::WAITING)
             ->orderBy('joined_at')
+            ->orderBy('id')
             ->first();
     }
 
@@ -213,6 +214,7 @@ class EloquentTicketRepository implements TicketRepositoryInterface
         $calledTickets = Ticket::with(['queue.setting'])
             ->where('status', TicketStatus::CALLED->value)
             ->whereNotNull('called_at')
+            ->whereNull('presence_confirmed_at')
             ->get();
 
         $now = Carbon::now('UTC');

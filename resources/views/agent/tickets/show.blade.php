@@ -6,6 +6,8 @@
 @section('content')
 @php
     $statusValue = $ticket->status instanceof \BackedEnum ? $ticket->status->value : (string) $ticket->status;
+    $statusLabel = $ticket->status instanceof \App\Enums\TicketStatus ? $ticket->status->label() : $statusValue;
+    $sourceLabel = $ticket->source instanceof \App\Enums\TicketSource ? $ticket->source->label() : (string) $ticket->source;
     $statusBadge = match ($statusValue) {
         'serving' => 'badge-info',
         'called' => 'badge-warn',
@@ -31,13 +33,13 @@
             <h1 class="agent-ticket-detail-number">{{ $ticket->number }}</h1>
             <p class="mono muted">Code de suivi : {{ $ticket->tracking_code }}</p>
         </div>
-        <span class="badge {{ $statusBadge }}">Statut : {{ $statusValue }}</span>
+        <span class="badge {{ $statusBadge }}">Statut : {{ $statusLabel }}</span>
     </header>
 
     <dl class="agent-ticket-meta">
         <div>
             <dt>Origine</dt>
-            <dd>{{ $ticket->source instanceof \BackedEnum ? $ticket->source->value : $ticket->source }}</dd>
+            <dd>{{ $sourceLabel }}</dd>
         </div>
         <div>
             <dt>Arrivée sur site</dt>
@@ -74,7 +76,7 @@
                 <button type="submit" class="btn btn-success btn-block">Terminer le service</button>
             </form>
         @else
-            <p class="muted small">Ce ticket est dans un état final ({{ $statusValue }}). Aucune action supplémentaire n’est requise.</p>
+            <p class="muted small">Ce ticket est dans un état final ({{ $statusLabel }}). Aucune action supplémentaire n’est requise.</p>
         @endif
     </section>
 </section>

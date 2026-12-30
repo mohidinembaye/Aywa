@@ -164,7 +164,7 @@ class TicketController extends Controller
      */
     public function show(string $identifier): JsonResponse
     {
-        $ticket = $this->ticketService->findByTrackingCode($identifier);
+        $ticket = $this->ticketService->findTicket($identifier);
 
         if (! $ticket) {
             return response()->json([
@@ -203,7 +203,7 @@ class TicketController extends Controller
      */
     public function position(string $identifier): JsonResponse
     {
-        $ticket = $this->ticketService->findByTrackingCode($identifier);
+        $ticket = $this->ticketService->findTicket($identifier);
 
         if (! $ticket) {
             return response()->json([

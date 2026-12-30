@@ -160,23 +160,38 @@ class EnsureSameOrganization
                 if ($establishment && (string) $establishment->organization_id !== (string) $user->organization_id) {
                     abort(403, 'Accès interdit : tentative d\'assignation d\'un établissement hors organisation.');
                 }
+                if ($establishment && $user->isHost() && ! empty($user->establishment_id) && (string) $establishment->id !== (string) $user->establishment_id) {
+                    abort(403, 'Accès interdit : un hôte ne peut accéder qu\'à son propre établissement assigné.');
+                }
             } elseif (str_starts_with($key, 'service')) {
                 $service = Service::with('establishment')->find($value);
-                if ($service && $service->establishment
-                    && (string) $service->establishment->organization_id !== (string) $user->organization_id) {
-                    abort(403, 'Accès interdit : ce service appartient à une autre organisation.');
+                if ($service && $service->establishment) {
+                    if ((string) $service->establishment->organization_id !== (string) $user->organization_id) {
+                        abort(403, 'Accès interdit : ce service appartient à une autre organisation.');
+                    }
+                    if ($user->isHost() && ! empty($user->establishment_id) && (string) $service->establishment_id !== (string) $user->establishment_id) {
+                        abort(403, 'Accès interdit : ce service ne fait pas partie de votre établissement.');
+                    }
                 }
             } elseif (str_starts_with($key, 'queue')) {
                 $queue = Queue::with('service.establishment')->find($value);
-                if ($queue && $queue->service && $queue->service->establishment
-                    && (string) $queue->service->establishment->organization_id !== (string) $user->organization_id) {
-                    abort(403, 'Accès interdit : cette file d\'attente appartient à une autre organisation.');
+                if ($queue && $queue->service && $queue->service->establishment) {
+                    if ((string) $queue->service->establishment->organization_id !== (string) $user->organization_id) {
+                        abort(403, 'Accès interdit : cette file d\'attente appartient à une autre organisation.');
+                    }
+                    if ($user->isHost() && ! empty($user->establishment_id) && (string) $queue->service->establishment_id !== (string) $user->establishment_id) {
+                        abort(403, 'Accès interdit : cette file d\'attente ne fait pas partie de votre établissement.');
+                    }
                 }
             } elseif (str_starts_with($key, 'ticket')) {
                 $ticket = Ticket::with('queue.service.establishment')->find($value);
-                if ($ticket && $ticket->queue && $ticket->queue->service && $ticket->queue->service->establishment
-                    && (string) $ticket->queue->service->establishment->organization_id !== (string) $user->organization_id) {
-                    abort(403, 'Accès interdit : ce ticket appartient à une autre organisation.');
+                if ($ticket && $ticket->queue && $ticket->queue->service && $ticket->queue->service->establishment) {
+                    if ((string) $ticket->queue->service->establishment->organization_id !== (string) $user->organization_id) {
+                        abort(403, 'Accès interdit : ce ticket appartient à une autre organisation.');
+                    }
+                    if ($user->isHost() && ! empty($user->establishment_id) && (string) $ticket->queue->service->establishment_id !== (string) $user->establishment_id) {
+                        abort(403, 'Accès interdit : ce ticket ne concerne pas votre établissement.');
+                    }
                 }
             }
         }

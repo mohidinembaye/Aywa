@@ -271,7 +271,7 @@
         <div class="wa-item">
           <span class="check"><svg class="icon icon-14" aria-hidden="true"><use href="/icons.svg#check"></use></svg></span>
           <div>
-            <strong>E-mail, SMS ou WhatsApp</strong>
+            <strong>Alertes par e-mail</strong>
             <p>Un seul canal actif par ticket, modifiable depuis la page de suivi.</p>
           </div>
         </div>
@@ -293,8 +293,6 @@
 
       <div class="cluster u-mt-8">
         <span class="badge badge-ink"><svg class="icon icon-14" aria-hidden="true"><use href="/icons.svg#mail"></use></svg> E-mail</span>
-        <span class="badge badge-ink"><svg class="icon icon-14" aria-hidden="true"><use href="/icons.svg#smartphone"></use></svg> SMS</span>
-        <span class="badge badge-ink"><svg class="icon icon-14" aria-hidden="true"><use href="/icons.svg#message-square"></use></svg> WhatsApp</span>
         <span class="badge badge-ink"><svg class="icon icon-14" aria-hidden="true"><use href="/icons.svg#volume-x"></use></svg> Aucun</span>
       </div>
     </div>
