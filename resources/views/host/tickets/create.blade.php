@@ -43,21 +43,20 @@
                 @endif
             </div>
 
-            <fieldset class="ticket-channel-fieldset">
-                <legend class="field-label">Canal d’alerte demandé <span class="muted">(facultatif)</span></legend>
-                <div class="channel-options">
+            <div class="field">
+                <label class="field-label" for="channel">Canal d’alerte demandé <span class="muted">(facultatif)</span></label>
+                <select class="select" name="channel" id="channel" onchange="toggleHostDestination(this.value)">
                     @foreach ($channels as $channel)
-                        <label class="ticket-channel-option">
-                            <input type="radio" name="channel" value="{{ $channel->value }}" {{ old('channel', 'none') === $channel->value ? 'checked' : '' }} onchange="toggleHostDestination(this.value)">
-                            <span>{{ $channel->label() }}</span>
-                        </label>
+                        <option value="{{ $channel->value }}" @selected(old('channel', 'none') === $channel->value)>
+                            {{ $channel->label() }}
+                        </option>
                     @endforeach
-                </div>
-            </fieldset>
+                </select>
+            </div>
 
             <div id="hostDestinationContainer" class="field" @if (old('channel', 'none') === 'none') hidden @endif>
-                <label class="field-label" for="destination">Coordonnées de l’usager</label>
-                <input class="input" type="text" name="destination" id="destination" value="{{ old('destination') }}" placeholder="Ex. +221 77 000 00 00 ou usager@example.sn">
+                <label class="field-label" for="destination">Adresse e-mail de l’usager</label>
+                <input class="input" type="email" name="destination" id="destination" value="{{ old('destination') }}" placeholder="Ex. usager@example.sn">
             </div>
 
             <button type="submit" class="btn btn-primary btn-block" @disabled($services->isEmpty())>

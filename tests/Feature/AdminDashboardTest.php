@@ -350,9 +350,9 @@ class AdminDashboardTest extends TestCase
         foreach ($adminRoutes as $uri) {
             auth()->logout();
 
-            // Anonyme -> 403
+            // Anonyme -> redirection vers la connexion
             $responseGuest = $this->get($uri);
-            $responseGuest->assertStatus(403);
+            $responseGuest->assertRedirect(route('login'));
 
             // Agent -> 403
             $responseAgent = $this->actingAs($this->agent)->get($uri);

@@ -20,7 +20,7 @@ class AgentStatisticsViewTest extends TestCase
     public function test_guest_cannot_access_agent_statistics(): void
     {
         $response = $this->get('/agent/statistics');
-        $response->assertStatus(401);
+        $response->assertRedirect(route('login'));
     }
 
     public function test_unauthorized_role_gets_403_on_agent_statistics(): void

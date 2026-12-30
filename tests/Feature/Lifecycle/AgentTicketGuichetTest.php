@@ -50,7 +50,7 @@ class AgentTicketGuichetTest extends TestCase
     public function test_guest_cannot_access_agent_tickets_page(): void
     {
         $response = $this->get(route('agent.tickets.index'));
-        $response->assertStatus(401);
+        $response->assertRedirect(route('login'));
     }
 
     public function test_user_with_unauthorized_role_gets_403(): void

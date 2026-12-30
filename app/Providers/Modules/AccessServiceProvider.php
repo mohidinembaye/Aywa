@@ -241,6 +241,15 @@ class AccessServiceProvider extends ServiceProvider
         ]);
 
         $registry->register('agent', [
+            'key' => 'checkin',
+            'label' => 'Pointage QR',
+            'route' => 'tickets.checkin.scan',
+            'icon' => 'ri-qr-scan-line',
+            'order' => 25,
+            'active_routes' => ['tickets.checkin.*'],
+        ]);
+
+        $registry->register('agent', [
             'key' => 'establishments',
             'label' => 'Établissements',
             'url' => '/agent/establishments',
@@ -313,6 +322,15 @@ class AccessServiceProvider extends ServiceProvider
             'icon' => 'ri-ticket-line',
             'order' => 3,
             'active_routes' => ['host.tickets.*'],
+        ]);
+
+        $registry->register('host', [
+            'key' => 'checkin',
+            'label' => 'Pointage QR',
+            'route' => 'tickets.checkin.scan',
+            'icon' => 'ri-qr-scan-line',
+            'order' => 20,
+            'active_routes' => ['tickets.checkin.*'],
         ]);
 
         // ==========================================

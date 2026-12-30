@@ -46,7 +46,7 @@ Route::post('/tickets/{tracking_code}/cancel', [TicketController::class, 'cancel
 | Routes Espace Hôte - Incrément I5
 |--------------------------------------------------------------------------
 */
-Route::prefix('host')->group(function () {
+Route::middleware(['auth', 'role:host', 'same.org'])->prefix('host')->group(function () {
     Route::get('/tickets/create', [HostTicketController::class, 'create'])->name('host.tickets.create');
     Route::post('/tickets', [HostTicketController::class, 'store'])->name('host.tickets.store');
 });

@@ -9,6 +9,6 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('web')->group(function () {
+Route::middleware(['web', 'auth', 'role:agent', 'same.org'])->group(function () {
     Route::get('/agent/statistics', [AgentStatisticsController::class, 'index'])->name('agent.statistics');
 });

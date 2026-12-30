@@ -7,9 +7,13 @@
 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
     <form method="GET" action="{{ route('admin.audit') }}" class="aywa-grid-audit">
         <div>
-            <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.35rem;">Action</label>
-            <input type="text" name="action" value="{{ $filters['action'] }}" placeholder="ex: ticket.called"
-                   style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 1rem;">
+            <label for="audit-action-select" style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.35rem;">Action</label>
+            <select id="audit-action-select" name="action" class="select" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 1rem; background: #ffffff;">
+                <option value="">Toutes les actions</option>
+                @foreach (['ticket.created', 'ticket.called', 'ticket.serving', 'ticket.served', 'ticket.absent', 'ticket.cancelled', 'ticket.checked_in', 'ticket.expired', 'queue.opened', 'queue.paused', 'queue.closed'] as $act)
+                    <option value="{{ $act }}" @selected($filters['action'] === $act)>{{ $act }}</option>
+                @endforeach
+            </select>
         </div>
 
         <div>

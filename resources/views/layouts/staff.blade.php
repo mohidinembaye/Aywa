@@ -175,11 +175,13 @@
             Voir le site public
           </a>
 
+          @unless ($isHostMode)
           <button type="button" class="btn btn-secondary btn-icon sound-toggle" data-action="toggle-sound" aria-pressed="false" title="Activer ou couper les carillons d'appel">
             <span class="u-sr-only" data-sound-label>Notifications sonores actives</span>
             <svg class="icon" data-icon="on" aria-hidden="true"><use href="/icons.svg#volume-2"></use></svg>
             <svg class="icon" data-icon="off" aria-hidden="true"><use href="/icons.svg#volume-x"></use></svg>
           </button>
+          @endunless
 
           @if ($isHostMode)
             <form method="POST" action="{{ route('logout') }}" class="host-head-logout">

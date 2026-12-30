@@ -32,10 +32,13 @@ class HostTicketController extends Controller
                 ->whereDate('date', now('UTC')->toDateString())
                 ->where('status', 'open'));
 
-        // Si l'hôte est authentifié, on filtre sur son organisation
+        // Si l'hôte est authentifié, on filtre sur son organisation (et son établissement s'il est affecté)
         if ($user && $user->organization_id) {
             $servicesQuery->whereHas('establishment', function ($q) use ($user) {
                 $q->where('organization_id', $user->organization_id);
+                if ($user->establishment_id) {
+                    $q->where('id', $user->establishment_id);
+                }
             });
         }
 
@@ -57,9 +60,14 @@ class HostTicketController extends Controller
 
         $service = Service::with('establishment')->find($serviceId);
 
-        // Contrôle strict de frontière d'organisation pour l'Hôte
-        if ($user && $service && $service->establishment && $service->establishment->organization_id !== $user->organization_id) {
-            abort(403, 'Accès interdit : un Hôte ne peut créer un ticket que pour sa propre organisation.');
+        // Contrôle strict de frontière d'organisation et d'établissement pour l'Hôte
+        if ($user && $service && $service->establishment) {
+            if ($service->establishment->organization_id !== $user->organization_id) {
+                abort(403, 'Accès interdit : un Hôte ne peut créer un ticket que pour sa propre organisation.');
+            }
+            if ($user->establishment_id && $service->establishment_id !== $user->establishment_id) {
+                abort(403, 'Accès interdit : un Hôte ne peut créer un ticket que pour son établissement d\'affectation.');
+            }
         }
 
         $channelValue = $request->input('channel');

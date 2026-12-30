@@ -78,17 +78,13 @@
                                 @endif
                             </td>
                             <td style="padding: 16px 20px; text-align: right;">
-                                <form action="{{ route('agent.planning.queues.status', $queue) }}" method="POST" style="display: inline-flex; gap: 6px;">
+                                <form action="{{ route('agent.planning.queues.status', $queue) }}" method="POST" style="display: inline-flex; gap: 6px; align-items: center;">
                                     @csrf
-                                    <button type="submit" name="status" value="open" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; {{ $queue->status === 'open' ? 'background: #059669; color: white;' : '' }}">
-                                        Ouvrir
-                                    </button>
-                                    <button type="submit" name="status" value="paused" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; {{ $queue->status === 'paused' ? 'background: #D97706; color: white;' : '' }}">
-                                        Pause
-                                    </button>
-                                    <button type="submit" name="status" value="closed" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; {{ $queue->status === 'closed' ? 'background: #DC2626; color: white;' : '' }}">
-                                        Fermer
-                                    </button>
+                                    <select name="status" class="select" aria-label="Changer le statut de {{ $queue->service?->name }}" onchange="this.form.submit()" style="min-width: 130px;">
+                                        <option value="open" @selected($queue->status === 'open')>Ouverte</option>
+                                        <option value="paused" @selected($queue->status === 'paused')>En pause</option>
+                                        <option value="closed" @selected($queue->status === 'closed')>Fermée</option>
+                                    </select>
                                 </form>
                             </td>
                         </tr>

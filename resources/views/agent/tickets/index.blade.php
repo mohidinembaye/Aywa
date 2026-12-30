@@ -10,6 +10,22 @@
         <p>File active : <strong>{{ $queue?->service?->name ?? ($queue?->name ?? 'File principale') }}</strong></p>
     </div>
     <div class="cluster">
+        @if ($queues->count() > 1)
+            <form method="GET" action="{{ route('agent.tickets.index') }}">
+                <label class="u-sr-only" for="agent-queue-select">Choisir une file</label>
+                <select id="agent-queue-select" name="queue_id" class="select" onchange="this.form.submit()">
+                    @foreach ($queues as $q)
+                        <option value="{{ $q->id }}" @selected($queue && $queue->id === $q->id)>
+                            {{ $q->service?->establishment?->name ? $q->service->establishment->name . ' — ' : '' }}{{ $q->service?->name ?? $q->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+        @endif
+        <a href="{{ route('tickets.checkin.scan') }}" class="btn btn-secondary btn-sm">
+            <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#qr-code"></use></svg>
+            Pointage QR
+        </a>
         <a href="{{ route('agent.statistics') }}" class="btn btn-secondary btn-sm">
             <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#chart-column"></use></svg>
             Statistiques

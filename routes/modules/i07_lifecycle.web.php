@@ -29,12 +29,14 @@ Route::prefix('tickets')->name('tickets.')->group(function () {
     Route::get('/presence/{ticket:tracking_code}/served', [UserPresenceController::class, 'served'])->name('presence.served');
 
     // Accueil / Hôte / Agent : Enregistrement de présence (Scan QR / Code)
-    Route::get('/checkin/scan', [TicketCheckInController::class, 'showForm'])->name('checkin.scan');
-    Route::post('/checkin/process', [TicketCheckInController::class, 'checkIn'])->name('checkin.process');
+    Route::middleware(['auth', 'role:host,agent', 'same.org'])->group(function () {
+        Route::get('/checkin/scan', [TicketCheckInController::class, 'showForm'])->name('checkin.scan');
+        Route::post('/checkin/process', [TicketCheckInController::class, 'checkIn'])->name('checkin.process');
+    });
 });
 
 // Espace Agent : Guichet & Actions sur tickets
-Route::prefix('agent')->name('agent.')->group(function () {
+Route::middleware(['auth', 'role:agent', 'same.org'])->prefix('agent')->name('agent.')->group(function () {
     Route::get('/tickets', [AgentTicketController::class, 'index'])->name('tickets.index');
     Route::get('/tickets/{ticket}', [AgentTicketController::class, 'show'])->name('tickets.show');
 

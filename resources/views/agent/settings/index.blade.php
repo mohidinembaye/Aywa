@@ -62,7 +62,7 @@
                             <label for="presence_grace_period_seconds_{{ $queue->id }}" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">
                                 Délai de présence (secondes) *
                             </label>
-                            <input type="number" id="presence_grace_period_seconds_{{ $queue->id }}" name="presence_grace_period_seconds" value="{{ old('presence_grace_period_seconds', $queue->presence_grace_period_seconds ?? 300) }}" required min="30" max="3600" style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
+                            <input type="number" id="presence_grace_period_seconds_{{ $queue->id }}" name="presence_grace_period_seconds" value="{{ old('presence_grace_period_seconds', $queue->settings?->presence_grace_period_seconds ?? 300) }}" required min="30" max="3600" class="input">
                             <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px;">Temps accordé à l'usager pour se présenter (ex: 300s = 5 min).</span>
                         </div>
 
@@ -71,7 +71,7 @@
                             <label for="alert_threshold_approaching_{{ $queue->id }}" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">
                                 Seuil Approche (tickets avant) *
                             </label>
-                            <input type="number" id="alert_threshold_approaching_{{ $queue->id }}" name="alert_threshold_approaching" value="{{ old('alert_threshold_approaching', $queue->alert_threshold_approaching ?? 10) }}" required min="1" max="100" style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
+                            <input type="number" id="alert_threshold_approaching_{{ $queue->id }}" name="alert_threshold_approaching" value="{{ old('alert_threshold_approaching', $queue->settings?->alert_threshold_approaching ?? 15) }}" required min="1" max="100" class="input">
                             <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px;">Notification de mise en route de l'usager.</span>
                         </div>
 
@@ -80,7 +80,7 @@
                             <label for="alert_threshold_preparing_{{ $queue->id }}" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">
                                 Seuil Préparation (tickets avant) *
                             </label>
-                            <input type="number" id="alert_threshold_preparing_{{ $queue->id }}" name="alert_threshold_preparing" value="{{ old('alert_threshold_preparing', $queue->alert_threshold_preparing ?? 5) }}" required min="1" max="50" style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
+                            <input type="number" id="alert_threshold_preparing_{{ $queue->id }}" name="alert_threshold_preparing" value="{{ old('alert_threshold_preparing', $queue->settings?->alert_threshold_preparing ?? 5) }}" required min="1" max="50" class="input">
                             <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px;">Notification d'entrée dans la salle d'attente.</span>
                         </div>
 
@@ -89,7 +89,7 @@
                             <label for="alert_threshold_imminent_{{ $queue->id }}" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">
                                 Seuil Imminent (tickets avant) *
                             </label>
-                            <input type="number" id="alert_threshold_imminent_{{ $queue->id }}" name="alert_threshold_imminent" value="{{ old('alert_threshold_imminent', $queue->alert_threshold_imminent ?? 1) }}" required min="1" max="10" style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
+                            <input type="number" id="alert_threshold_imminent_{{ $queue->id }}" name="alert_threshold_imminent" value="{{ old('alert_threshold_imminent', $queue->settings?->alert_threshold_imminent ?? 1) }}" required min="1" max="10" class="input">
                             <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px;">L'usager doit être debout devant le guichet.</span>
                         </div>
                     </div>

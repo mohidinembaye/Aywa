@@ -47,7 +47,7 @@ class EnsureRole
         }
 
         // 2. Vérification que le compte utilisateur est bien actif
-        if (! $user->is_active) {
+        if ($user->is_active === false || $user->is_active === 0) {
             // Déconnexion de la session courante si le compte a été désactivé
             Auth::guard('web')->logout();
 

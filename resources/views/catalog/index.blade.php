@@ -49,24 +49,20 @@
       <div class="cluster catalog-search-row">
         <label class="u-sr-only" for="catalog-search">Rechercher un établissement ou un service</label>
         <input class="input" id="catalog-search" type="search" name="search" value="{{ $search }}" placeholder="Rechercher un établissement ou un service">
-        @if ($currentCategory !== 'all')
-          <input type="hidden" name="category" value="{{ $currentCategory }}">
-        @endif
+        <label class="u-sr-only" for="catalog-category">Secteur d’activité</label>
+        <select class="select" id="catalog-category" name="category" onchange="this.form.submit()" style="max-width: 240px;">
+          @foreach ($categories as $category)
+            <option value="{{ $category['id'] }}" @selected($currentCategory === $category['id'])>
+              {{ $category['label'] }} ({{ $category['count'] }})
+            </option>
+          @endforeach
+        </select>
         <button type="submit" class="btn btn-primary">
           <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#search"></use></svg>
           Rechercher
         </button>
       </div>
     </form>
-
-    <nav class="cluster u-mb-8" aria-label="Filtrer par secteur">
-      @foreach ($categories as $category)
-        <a class="btn btn-sm {{ $currentCategory === $category['id'] ? 'btn-primary' : 'btn-secondary' }}"
-           href="{{ route('catalog.index', array_filter(['category' => $category['id'], 'search' => $search])) }}">
-          {{ $category['label'] }} <span class="mono tiny">{{ $category['count'] }}</span>
-        </a>
-      @endforeach
-    </nav>
 
     @if ($organizations->isEmpty())
       <div class="empty surface">

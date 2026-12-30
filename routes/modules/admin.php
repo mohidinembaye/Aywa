@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     // Vue globale / Dashboard statistique
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 

@@ -8,6 +8,7 @@ namespace App\Http\Controllers\Host;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
+use App\Services\Lifecycle\CheckIn\TicketCheckInService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,10 +96,12 @@ class HostTicketActionController extends Controller
             abort(403, 'Accès interdit : vous ne pouvez valider que les tickets de votre établissement.');
         }
 
-        // Enregistrement de l'arrivée de l'usager
-        $ticket->update([
-            'checked_in_at' => now(),
-        ]);
+        // Délégation au service de check-in (vérifie état final, enregistre checked_in_by et émet TicketCheckedIn)
+        $result = app(TicketCheckInService::class)->checkIn(
+            (string) $ticket->tracking_code,
+            $user
+        );
+        $ticket = $result->ticket ?? $ticket->fresh();
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json([

@@ -31,10 +31,14 @@
                     <label class="field-label" for="service_id">Service demandé</label>
                     <select class="select" name="service_id" id="service_id" required @disabled($services->isEmpty())>
                         <option value="">Sélectionnez un service ouvert</option>
-                        @foreach ($services as $service)
-                            <option value="{{ $service->id }}" @selected(old('service_id', $selectedService?->id) === $service->id)>
-                                {{ $service->establishment?->name }} — {{ $service->name }} ({{ $service->prefix }})
-                            </option>
+                        @foreach ($services->groupBy(fn ($s) => $s->establishment?->name ?? 'Établissement') as $establishmentName => $groupServices)
+                            <optgroup label="{{ $establishmentName }}">
+                                @foreach ($groupServices as $service)
+                                    <option value="{{ $service->id }}" @selected(old('service_id', $selectedService?->id) === $service->id)>
+                                        {{ $service->name }} ({{ $service->prefix }})
+                                    </option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
                     @if ($services->isEmpty())
@@ -45,21 +49,20 @@
                     @endif
                 </div>
 
-                <fieldset class="ticket-channel-fieldset">
-                    <legend class="field-label">Canal d’alerte <span class="muted">(facultatif)</span></legend>
-                    <div class="channel-options">
+                <div class="field">
+                    <label class="field-label" for="channel">Canal d’alerte <span class="muted">(facultatif)</span></label>
+                    <select class="select" name="channel" id="channel" onchange="toggleDestinationInput(this.value)">
                         @foreach ($channels as $channel)
-                            <label class="ticket-channel-option">
-                                <input type="radio" name="channel" value="{{ $channel->value }}" {{ old('channel', 'none') === $channel->value ? 'checked' : '' }} onchange="toggleDestinationInput(this.value)">
-                                <span>{{ $channel->label() }}</span>
-                            </label>
+                            <option value="{{ $channel->value }}" @selected(old('channel', 'none') === $channel->value)>
+                                {{ $channel->label() }}
+                            </option>
                         @endforeach
-                    </div>
-                </fieldset>
+                    </select>
+                </div>
 
                 <div id="destinationContainer" class="field" @if (old('channel', 'none') === 'none') hidden @endif>
-                    <label class="field-label" for="destination">Coordonnées pour l’alerte</label>
-                    <input class="input" type="text" name="destination" id="destination" value="{{ old('destination') }}" placeholder="Ex. usager@example.sn ou +221770000000">
+                    <label class="field-label" for="destination">Adresse e-mail pour l’alerte</label>
+                    <input class="input" type="email" name="destination" id="destination" value="{{ old('destination') }}" placeholder="Ex. usager@example.sn">
                     <small class="hint">
                         Contact minimal : utilisé uniquement pour les notifications de votre ticket.
                     </small>

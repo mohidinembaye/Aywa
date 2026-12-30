@@ -278,7 +278,7 @@
         <label class="field-label" for="modalTrackingInput">Code de suivi</label>
         <input class="input mono" id="modalTrackingInput" name="code" type="text" required
                autocomplete="off" spellcheck="false" placeholder="AYWA-A42-X7P">
-        <span class="hint">Le code est transmis par e-mail, SMS ou WhatsApp.</span>
+        <span class="hint">Le code est transmis lors de votre prise de ticket (ou par e-mail).</span>
       </div>
       <button type="submit" class="btn btn-primary btn-block">
         <svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#search"></use></svg>

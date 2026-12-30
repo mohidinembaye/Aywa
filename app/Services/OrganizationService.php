@@ -38,7 +38,14 @@ class OrganizationService
                     ->orWhere('address', 'like', "%{$search}%")
                     ->orWhere('city', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhere('category_label', 'like', "%{$search}%");
+                    ->orWhere('category_label', 'like', "%{$search}%")
+                    ->orWhereHas('establishments', function ($eq) use ($search) {
+                        $eq->where('name', 'like', "%{$search}%")
+                            ->orWhere('city', 'like', "%{$search}%")
+                            ->orWhereHas('services', function ($sq) use ($search) {
+                                $sq->where('name', 'like', "%{$search}%");
+                            });
+                    });
             });
         }
 
