@@ -190,7 +190,7 @@
                 @csrf
                 <div style="margin-bottom: 14px;">
                     <label for="plan_service_id" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Service *</label>
-                    <select id="plan_service_id" name="service_id" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem; background: white;">
+                    <select id="plan_service_id" name="service_id" class="select" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem; background: white;">
                         <option value="">-- Choisir un service --</option>
                         @foreach($services as $srv)
                             <option value="{{ $srv->id }}" @selected(old('service_id') == $srv->id)>{{ $srv->name }}</option>
@@ -200,7 +200,7 @@
 
                 <div style="margin-bottom: 14px;">
                     <label for="day_of_week" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;">Jour de la semaine *</label>
-                    <select id="day_of_week" name="day_of_week" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem; background: white;">
+                    <select id="day_of_week" name="day_of_week" class="select" required style="width: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); font-size: 1rem; background: white;">
                         <option value="1" @selected((string) old('day_of_week', '1') === '1')>Lundi</option>
                         <option value="2" @selected((string) old('day_of_week') === '2')>Mardi</option>
                         <option value="3" @selected((string) old('day_of_week') === '3')>Mercredi</option>

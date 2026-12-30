@@ -9,6 +9,6 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('api/v1')->middleware(['api', 'role:agent,admin', 'same.org'])->group(function () {
+Route::prefix('api/v1')->middleware(['api', 'auth:web,api', 'role:agent,admin', 'same.org'])->group(function () {
     Route::get('/statistics', [AgentStatisticsController::class, 'index'])->name('api.v1.statistics');
 });

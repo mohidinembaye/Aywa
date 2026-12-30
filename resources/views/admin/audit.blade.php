@@ -18,7 +18,7 @@
 
         <div>
             <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin-bottom: 0.35rem;">Organisation</label>
-            <select name="organization_id" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 1rem; background: #ffffff;">
+            <select name="organization_id" class="select" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 1rem; background: #ffffff;">
                 <option value="">Toutes les organisations</option>
                 @foreach($organizations as $org)
                     <option value="{{ $org->id }}" {{ $filters['organization_id'] === $org->id ? 'selected' : '' }}>

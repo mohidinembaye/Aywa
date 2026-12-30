@@ -38,7 +38,7 @@
             <!-- Sélection de l'organisation -->
             <div style="margin-bottom: 18px;">
                 <label for="organization_id" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.88rem;">Organisation de rattachement *</label>
-                <select id="organization_id" name="organization_id" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white;">
+                <select id="organization_id" name="organization_id" class="select" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white;">
                     <option value="">-- Sélectionnez une organisation --</option>
                     @foreach($organizations as $org)
                         <option value="{{ $org->id }}" {{ old('organization_id') == $org->id ? 'selected' : '' }}>

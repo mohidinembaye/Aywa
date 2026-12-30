@@ -57,7 +57,7 @@
             <!-- Établissement d'affectation (isolé à l'organisation) -->
             <div style="margin-bottom: 24px;">
                 <label for="establishment_id" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Établissement d'affectation *</label>
-                <select id="establishment_id" name="establishment_id" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white;">
+                <select id="establishment_id" name="establishment_id" class="select" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white;">
                     <option value="">-- Sélectionnez un établissement --</option>
                     @foreach($establishments as $establishment)
                         <option value="{{ $establishment->id }}" {{ old('establishment_id') == $establishment->id ? 'selected' : '' }}>

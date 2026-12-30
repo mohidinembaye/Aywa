@@ -22,7 +22,7 @@
 
             <div style="margin-bottom: 18px;">
                 <label for="establishment_id" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;">Établissement de rattachement *</label>
-                <select id="establishment_id" name="establishment_id" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
+                <select id="establishment_id" name="establishment_id" class="select" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300);">
                     <option value="">Sélectionnez un établissement...</option>
                     @foreach($establishments as $est)
                         <option value="{{ $est->id }}" {{ old('establishment_id') == $est->id ? 'selected' : '' }}>

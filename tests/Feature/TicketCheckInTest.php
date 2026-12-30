@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Contracts\Services\TicketCheckInServiceInterface;
 use App\Enums\TicketSource;
 use App\Enums\TicketStatus;
+use App\Enums\UserRole;
 use App\Events\TicketCheckedIn;
 use App\Models\Establishment;
 use App\Models\Organization;
@@ -37,12 +38,6 @@ class TicketCheckInTest extends TestCase
     {
         parent::setUp();
 
-        $this->host = User::create([
-            'name' => 'Agent Hôte',
-            'email' => 'hote@aywa.sn',
-            'password' => 'secret123',
-        ]);
-
         $this->organization = Organization::create([
             'name' => 'Banque Test',
             'slug' => 'banque-test',
@@ -59,6 +54,15 @@ class TicketCheckInTest extends TestCase
             'slug' => 'agence-centrale',
             'city' => 'Dakar',
             'is_active' => true,
+        ]);
+
+        $this->host = User::create([
+            'name' => 'Agent Hôte',
+            'email' => 'hote@aywa.sn',
+            'password' => 'secret123',
+            'role' => UserRole::HOST,
+            'organization_id' => $this->organization->id,
+            'establishment_id' => $this->establishment->id,
         ]);
 
         $this->service = Service::create([
@@ -104,7 +108,7 @@ class TicketCheckInTest extends TestCase
             'joined_at' => Carbon::now('UTC'),
         ]);
 
-        $response = $this->postJson('/api/v1/tickets/check-in', [
+        $response = $this->actingAs($this->host)->postJson('/api/v1/tickets/check-in', [
             'code' => $ticket->tracking_code,
             'host_user_id' => $this->host->id,
         ]);
@@ -146,7 +150,7 @@ class TicketCheckInTest extends TestCase
 
         $scannedQrUrl = "http://localhost:8000/tickets/{$ticket->tracking_code}";
 
-        $response = $this->postJson('/api/v1/tickets/check-in', [
+        $response = $this->actingAs($this->host)->postJson('/api/v1/tickets/check-in', [
             'code' => $scannedQrUrl,
             'host_user_id' => $this->host->id,
         ]);
@@ -181,7 +185,7 @@ class TicketCheckInTest extends TestCase
 
         Event::fake([TicketCheckedIn::class]);
 
-        $response = $this->postJson('/api/v1/tickets/check-in', [
+        $response = $this->actingAs($this->host)->postJson('/api/v1/tickets/check-in', [
             'code' => $ticket->tracking_code,
             'host_user_id' => $this->host->id,
         ]);
@@ -215,7 +219,7 @@ class TicketCheckInTest extends TestCase
             'called_at' => Carbon::now('UTC')->subMinutes(2),
         ]);
 
-        $response = $this->postJson('/api/v1/tickets/check-in', [
+        $response = $this->actingAs($this->host)->postJson('/api/v1/tickets/check-in', [
             'code' => $ticket->tracking_code,
             'host_user_id' => $this->host->id,
         ]);
@@ -253,7 +257,7 @@ class TicketCheckInTest extends TestCase
             'served_at' => Carbon::now('UTC')->subMinutes(5),
         ]);
 
-        $response = $this->postJson('/api/v1/tickets/check-in', [
+        $response = $this->actingAs($this->host)->postJson('/api/v1/tickets/check-in', [
             'code' => $ticket->tracking_code,
             'host_user_id' => $this->host->id,
         ]);

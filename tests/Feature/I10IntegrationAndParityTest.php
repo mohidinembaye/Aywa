@@ -8,6 +8,7 @@ use App\Data\QueueSnapshotData;
 use App\Enums\NotificationChannel;
 use App\Enums\TicketSource;
 use App\Enums\TicketStatus;
+use App\Enums\UserRole;
 use App\Events\TicketCalled;
 use App\Facades\AywaQueue;
 use App\Models\Establishment;
@@ -45,12 +46,6 @@ class I10IntegrationAndParityTest extends TestCase
     {
         parent::setUp();
 
-        $this->agent = User::create([
-            'name' => 'Agent Guichet',
-            'email' => 'agent.guichet@aywa.sn',
-            'password' => 'secret123',
-        ]);
-
         $this->organization = Organization::create([
             'name' => 'Banque Nationale AYWA',
             'slug' => 'banque-nationale-aywa',
@@ -59,6 +54,14 @@ class I10IntegrationAndParityTest extends TestCase
             'address' => 'Avenue Roume, Dakar',
             'city' => 'Dakar',
             'is_active' => true,
+        ]);
+
+        $this->agent = User::create([
+            'name' => 'Agent Guichet',
+            'email' => 'agent.guichet@aywa.sn',
+            'password' => 'secret123',
+            'role' => UserRole::AGENT,
+            'organization_id' => $this->organization->id,
         ]);
 
         $this->establishment = Establishment::create([
@@ -223,7 +226,7 @@ class I10IntegrationAndParityTest extends TestCase
         // -------------------------------------------------------------
         // 5. CHECK-IN DE PRÉSENCE VIA QR CODE / TRACKING CODE
         // -------------------------------------------------------------
-        $checkInResponse = $this->postJson('/api/v1/tickets/check-in', [
+        $checkInResponse = $this->actingAs($this->agent)->postJson('/api/v1/tickets/check-in', [
             'code' => $t2->tracking_code,
             'host_user_id' => $this->agent->id,
         ]);

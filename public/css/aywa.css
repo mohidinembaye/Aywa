@@ -957,7 +957,7 @@ table { border-collapse: collapse; width: 100%; }
 /* ==========================================================================
    21. ÉTATS (appelé / perdu / servi)
    ========================================================================== */
-.state-scene { display: grid; place-items: center; min-height: 72vh; padding-block: var(--sp-16); }
+.state-scene { display: grid; place-items: center; min-height: 72vh; padding-block: var(--sp-16); padding-inline: var(--sp-4); }
 .state-card {
   width: 100%; max-width: var(--w-ticket); text-align: center;
   background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-xl);

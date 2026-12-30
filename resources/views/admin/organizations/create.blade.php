@@ -46,7 +46,7 @@
                 </div>
                 <div>
                     <label for="category" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.88rem;">Catégorie *</label>
-                    <select id="category" name="category" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white;">
+                    <select id="category" name="category" class="select" required style="width: 100%; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white;">
                         <option value="bank" {{ old('category') == 'bank' ? 'selected' : '' }}>Banque / Finance</option>
                         <option value="health" {{ old('category') == 'health' ? 'selected' : '' }}>Santé / Clinique</option>
                         <option value="public" {{ old('category') == 'public' ? 'selected' : '' }}>Service Public</option>

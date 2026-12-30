@@ -11,7 +11,6 @@ use App\Observers\TicketObserver;
 use App\Repositories\Eloquent\QueueRepository;
 use App\Repositories\Eloquent\TicketRepository;
 use App\Services\Lifecycle\TicketStateMachine;
-use App\Support\MenuRegistry;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -44,26 +43,5 @@ class I07LifecycleServiceProvider extends ServiceProvider
 
         // 2. Enregistrement du Subscriber d'événements
         Event::subscribe(TicketEventSubscriber::class);
-
-        // 3. Enregistrement des menus dans MenuRegistry via son API publique existante
-        if ($this->app->bound(MenuRegistry::class)) {
-            /** @var MenuRegistry $menuRegistry */
-            $menuRegistry = $this->app->make(MenuRegistry::class);
-            $menuRegistry->register('agent', [
-                'key' => 'tickets',
-                'label' => 'Guichet & Tickets',
-                'route' => 'agent.tickets.index',
-                'active_routes' => ['agent.statistics'],
-                'icon' => 'ri-ticket-line',
-                'order' => 3,
-            ]);
-            $menuRegistry->register('host', [
-                'key' => 'checkin',
-                'label' => 'Scan Présence',
-                'route' => 'tickets.checkin.scan',
-                'icon' => 'ri-qr-scan-line',
-                'order' => 2,
-            ]);
-        }
     }
 }
