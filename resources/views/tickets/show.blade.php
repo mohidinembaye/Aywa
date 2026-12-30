@@ -57,7 +57,21 @@
                     </div>
                 </div>
 
-                <!-- Code de suivi unique -->
+                <!-- Position & Estimation temps réel -->
+                @if($ticket->status->value === 'waiting' && isset($estimate))
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem; padding: 0.85rem; background: var(--slate-50); border-radius: var(--r-md); border: 1px solid var(--slate-200); text-align: center;">
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Position</div>
+                            <div id="live-position" style="font-family: var(--font-mono); font-size: 1.4rem; font-weight: 800; color: var(--slate-900);">#{{ $estimate->position }}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Attente estimée</div>
+                            <div id="live-wait" style="font-family: var(--font-mono); font-size: 1.4rem; font-weight: 800; color: var(--primary);">~{{ $estimate->estimatedWaitMinutes }} min</div>
+                        </div>
+                    </div>
+                @endif
+
+                <!-- Code de suivi unique & QR Code -->
                 <div style="padding: 1rem 0; border-bottom: 1px solid var(--slate-100);">
                     <span style="display: block; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.25rem;">Code de suivi unique</span>
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; background: var(--slate-50); padding: 0.75rem 1rem; border-radius: var(--r-md); border: 1px dashed var(--slate-300);">
@@ -66,6 +80,14 @@
                         </code>
                         <span style="font-size: 0.8rem; color: var(--text-muted);">Conservez ce code</span>
                     </div>
+                    @if(isset($qrSvg))
+                        <div style="margin-top: 0.85rem; text-align: center;">
+                            <div style="display: inline-block; padding: 0.5rem; background: #fff; border: 1px solid var(--slate-200); border-radius: var(--r-md);">
+                                {!! $qrSvg !!}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Présentez ce QR code à l'accueil</div>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Date et heure d'enregistrement -->
@@ -110,13 +132,46 @@
             </div>
         </article>
 
-        <!-- Lien de partage -->
-        <div class="u-text-c u-mt-4">
-            <a href="{{ route('tickets.create') }}" class="btn btn-secondary btn-sm">
-                <i class="ri-add-line"></i> Prendre un autre ticket
-            </a>
+        <!-- Actions de navigation -->
+        <div class="u-text-c u-mt-4" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem;">
+            @if(auth()->check() && auth()->user()->isHost())
+                <a href="{{ route('host.tickets.create') }}" class="btn btn-primary btn-sm">
+                    Nouveau ticket sur place
+                </a>
+                <a href="{{ route('host.queue') }}" class="btn btn-secondary btn-sm">
+                    Retour à l'espace Hôte
+                </a>
+            @else
+                <a href="{{ route('tickets.tracking.show', $ticket->tracking_code) }}" class="btn btn-primary btn-sm">
+                    Suivi & alertes en direct
+                </a>
+                <a href="{{ route('tickets.create') }}" class="btn btn-secondary btn-sm">
+                    <i class="ri-add-line"></i> Prendre un autre ticket
+                </a>
+            @endif
         </div>
 
     </div>
 </section>
+@if($ticket->status->value === 'waiting')
+@push('scripts')
+<script>
+    (function () {
+        const endpoint = @json(route('api.v1.tickets.position', ['identifier' => $ticket->tracking_code]));
+        setInterval(async () => {
+            if (document.hidden) return;
+            try {
+                const res = await fetch(endpoint, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) return;
+                const json = await res.json();
+                const posEl = document.getElementById('live-position');
+                const waitEl = document.getElementById('live-wait');
+                if (posEl && json.data?.position !== undefined) posEl.textContent = '#' + json.data.position;
+                if (waitEl && json.data?.estimated_wait_minutes !== undefined) waitEl.textContent = '~' + json.data.estimated_wait_minutes + ' min';
+            } catch (e) {}
+        }, 5000);
+    })();
+</script>
+@endpush
+@endif
 @endsection

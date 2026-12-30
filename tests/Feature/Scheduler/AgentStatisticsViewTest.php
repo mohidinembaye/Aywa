@@ -80,8 +80,12 @@ class AgentStatisticsViewTest extends TestCase
             'date' => Carbon::today('UTC')->toDateString(),
             'status' => 'open',
         ]);
+        $agent = User::factory()->create([
+            'organization_id' => $organization->id,
+            'role' => UserRole::AGENT,
+        ]);
 
-        $response = $this->getJson("/api/v1/statistics?queue_id={$queue->id}");
+        $response = $this->actingAs($agent)->getJson("/api/v1/statistics?queue_id={$queue->id}");
 
         $response->assertStatus(200);
         $response->assertJsonStructure([

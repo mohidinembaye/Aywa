@@ -37,7 +37,7 @@ Route::get('/health', function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/tickets/create', [TicketController::class, 'create'])->name('tickets.create');
-Route::post('/tickets', [TicketController::class, 'store'])->name('tickets.store');
+Route::post('/tickets', [TicketController::class, 'store'])->middleware('throttle.ticket')->name('tickets.store');
 Route::get('/tickets/{tracking_code}', [TicketController::class, 'show'])->name('tickets.show');
 Route::post('/tickets/{tracking_code}/cancel', [TicketController::class, 'cancel'])->name('tickets.cancel');
 
@@ -48,7 +48,7 @@ Route::post('/tickets/{tracking_code}/cancel', [TicketController::class, 'cancel
 */
 Route::middleware(['auth', 'role:host', 'same.org'])->prefix('host')->group(function () {
     Route::get('/tickets/create', [HostTicketController::class, 'create'])->name('host.tickets.create');
-    Route::post('/tickets', [HostTicketController::class, 'store'])->name('host.tickets.store');
+    Route::post('/tickets', [HostTicketController::class, 'store'])->middleware('throttle.ticket')->name('host.tickets.store');
 });
 
 /*
@@ -70,7 +70,7 @@ Route::prefix('api/v1')->group(function () {
     Route::get('/organizations/{id}', [ApiOrganizationController::class, 'show'])->name('api.v1.organizations.show');
 
     // Tickets API v1 (I5 & I10)
-    Route::post('/tickets', [ApiTicketController::class, 'store'])->name('api.v1.tickets.store');
+    Route::post('/tickets', [ApiTicketController::class, 'store'])->middleware('throttle.ticket')->name('api.v1.tickets.store');
     Route::get('/tickets/{identifier}', [ApiTicketController::class, 'show'])->name('api.v1.tickets.show');
 });
 

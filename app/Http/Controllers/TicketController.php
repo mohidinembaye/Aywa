@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\Services\QrCodeServiceInterface;
+use App\Contracts\Services\QueueEstimationServiceInterface;
 use App\Enums\NotificationChannel;
 use App\Http\Requests\StoreTicketRequest;
 use App\Models\Service;
@@ -62,7 +64,10 @@ class TicketController extends Controller
             abort(404, 'Ticket introuvable pour le code de suivi indiqué.');
         }
 
-        return view('tickets.show', compact('ticket'));
+        $estimate = app(QueueEstimationServiceInterface::class)->estimateForTicket($ticket);
+        $qrSvg = app(QrCodeServiceInterface::class)->generateForTicket($ticket, 160);
+
+        return view('tickets.show', compact('ticket', 'estimate', 'qrSvg'));
     }
 
     /**

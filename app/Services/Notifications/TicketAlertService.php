@@ -8,6 +8,7 @@ use App\Contracts\Services\QueueEstimationServiceInterface;
 use App\Contracts\Services\TicketAlertServiceInterface;
 use App\Enums\NotificationChannel;
 use App\Jobs\SendTicketNotificationJob;
+use App\Models\QueueSetting;
 use App\Models\Ticket;
 
 class TicketAlertService implements TicketAlertServiceInterface
@@ -21,6 +22,11 @@ class TicketAlertService implements TicketAlertServiceInterface
     public function checkAndDispatchProgressiveAlerts(string $queueId): int
     {
         $waitingTickets = $this->ticketRepository->getWaitingTicketsForQueue($queueId);
+        $settings = QueueSetting::where('queue_id', $queueId)->first();
+        $imminentThreshold = $settings?->alert_threshold_imminent ?? 1;
+        $preparingThreshold = $settings?->alert_threshold_preparing ?? 5;
+        $approachingThreshold = $settings?->alert_threshold_approaching ?? 20;
+
         $dispatchedCount = 0;
 
         foreach ($waitingTickets as $ticket) {
@@ -34,7 +40,7 @@ class TicketAlertService implements TicketAlertServiceInterface
             $position = $estimate->position;
 
             // Seuil 1: Prochain dans la file (Imminent)
-            if ($position <= 1 && ! $pref->notified_imminent) {
+            if ($position <= $imminentThreshold && ! $pref->notified_imminent) {
                 $this->preferenceRepository->markNotified($ticket->id, 'imminent');
                 $this->preferenceRepository->markNotified($ticket->id, 'preparing');
                 $this->preferenceRepository->markNotified($ticket->id, 'approaching');
@@ -46,8 +52,8 @@ class TicketAlertService implements TicketAlertServiceInterface
 
                 $dispatchedCount++;
             }
-            // Seuil 2: Moins de 5 personnes (Préparation)
-            elseif ($position <= 5 && ! $pref->notified_preparing) {
+            // Seuil 2: Préparation
+            elseif ($position <= $preparingThreshold && ! $pref->notified_preparing) {
                 $this->preferenceRepository->markNotified($ticket->id, 'preparing');
                 $this->preferenceRepository->markNotified($ticket->id, 'approaching');
 
@@ -58,8 +64,8 @@ class TicketAlertService implements TicketAlertServiceInterface
 
                 $dispatchedCount++;
             }
-            // Seuil 3: Moins de 20 personnes (Approche)
-            elseif ($position <= 20 && ! $pref->notified_approaching) {
+            // Seuil 3: Approche
+            elseif ($position <= $approachingThreshold && ! $pref->notified_approaching) {
                 $this->preferenceRepository->markNotified($ticket->id, 'approaching');
 
                 SendTicketNotificationJob::dispatch($ticket->id, 'approaching', [
