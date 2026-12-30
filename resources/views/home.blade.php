@@ -80,7 +80,15 @@
     <div class="container hero-foot-inner">
       <span>AYWA · Attendez moins. Vivez plus.</span>
       <span class="cluster u-gap-4">
-        <a href="{{ route('login') }}">Espace Hôte</a>
+        @if (auth()->check() && auth()->user()->isAdmin())
+          <a href="{{ route('admin.dashboard') }}">Administration</a>
+        @elseif (auth()->check() && auth()->user()->isHost())
+          <a href="{{ route('host.queue') }}">Espace Hôte</a>
+        @elseif (auth()->check() && auth()->user()->isAgent())
+          <a href="{{ route('agent.dashboard') }}">Espace Agent</a>
+        @else
+          <a href="{{ route('login') }}">Espace Hôte</a>
+        @endif
       </span>
     </div>
   </div>

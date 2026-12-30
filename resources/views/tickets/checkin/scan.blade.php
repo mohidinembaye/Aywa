@@ -1,4 +1,10 @@
-@extends(auth()->check() && auth()->user()->isHost() ? 'layouts.host' : 'layouts.app')
+@extends(match(true) {
+    auth()->check() && auth()->user()->isHost() => 'layouts.host',
+    auth()->check() && auth()->user()->isAgent() => 'layouts.agent',
+    auth()->check() && auth()->user()->isAdmin() => 'layouts.admin',
+    default => 'layouts.app',
+})
+@section('header_title', 'Pointage QR')
 
 @section('title', 'Pointage des présences — AYWA')
 

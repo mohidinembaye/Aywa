@@ -98,26 +98,26 @@
     <!-- Formulaire rapide pour ouvrir/configurer une file aujourd'hui -->
     <div class="card" style="background: white; border-radius: var(--r-md); border: 1px solid var(--border-card); padding: 20px;">
         <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 14px 0;">Ouvrir ou ajuster une file pour aujourd'hui</h3>
-        <form action="{{ route('agent.planning.daily-queue.store') }}" method="POST" style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
+        <form action="{{ route('agent.planning.daily-queue.store') }}" method="POST" class="agent-planning-queue-form">
             @csrf
-            <div style="flex: 2; min-width: 220px;">
+            <div class="agent-planning-queue-field agent-planning-queue-field--service">
                 <label for="queue_service_id" style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Service</label>
-                <select id="queue_service_id" name="service_id" required style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white; font-size: 1rem;">
+                <select id="queue_service_id" name="service_id" class="select" required>
                     <option value="">-- Choisir un service --</option>
                     @foreach($services as $srv)
                         <option value="{{ $srv->id }}">{{ $srv->name }} ({{ $srv->establishment?->name }})</option>
                     @endforeach
                 </select>
             </div>
-            <div style="flex: 1; min-width: 140px;">
+            <div class="agent-planning-queue-field agent-planning-queue-field--status">
                 <label for="queue_status" style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">Statut initial</label>
-                <select id="queue_status" name="status" required style="width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--slate-300); background: white; font-size: 1rem;">
+                <select id="queue_status" name="status" class="select" required>
                     <option value="open">Ouverte</option>
                     <option value="paused">En pause</option>
                     <option value="closed">Fermée</option>
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+            <button type="submit" class="btn btn-primary agent-planning-queue-submit">
                 Valider la file
             </button>
         </form>

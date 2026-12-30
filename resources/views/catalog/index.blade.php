@@ -50,7 +50,7 @@
         <label class="u-sr-only" for="catalog-search">Rechercher un établissement ou un service</label>
         <input class="input" id="catalog-search" type="search" name="search" value="{{ $search }}" placeholder="Rechercher un établissement ou un service">
         <label class="u-sr-only" for="catalog-category">Secteur d’activité</label>
-        <select class="select" id="catalog-category" name="category" onchange="this.form.submit()" style="max-width: 240px;">
+        <select class="select" id="catalog-category" name="category" onchange="this.form.submit()">
           @foreach ($categories as $category)
             <option value="{{ $category['id'] }}" @selected($currentCategory === $category['id'])>
               {{ $category['label'] }} ({{ $category['count'] }})

@@ -12,9 +12,9 @@
     </div>
 
     <!-- SÉLECTEUR DE PÉRIODE -->
-    <form method="GET" action="{{ route('admin.dashboard') }}" style="display: flex; align-items: center; gap: 0.5rem;">
+    <form method="GET" action="{{ route('admin.dashboard') }}" style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; width: 100%;">
         <label for="admin-period-select" style="font-size: 0.8rem; font-weight: 700; color: #475569;">Période :</label>
-        <select id="admin-period-select" name="period" class="select" onchange="this.form.submit()" style="min-width: 170px; background: #ffffff;">
+        <select id="admin-period-select" name="period" class="select" onchange="this.form.submit()" style="flex: 1 1 170px; max-width: 100%; background: #ffffff;">
             <option value="today" @selected($activePeriod === 'today')>Aujourd'hui</option>
             <option value="7d" @selected($activePeriod === '7d')>7 derniers jours</option>
             <option value="30d" @selected($activePeriod === '30d')>30 derniers jours</option>
@@ -23,7 +23,7 @@
 </div>
 
 @if(!empty($metrics))
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1rem 1.25rem;">
         <div style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Organisations</div>
         <div style="font-size: 1.4rem; font-weight: 800; color: #0f172a;">{{ $metrics['active_organizations'] ?? 0 }} / {{ $metrics['total_organizations'] ?? 0 }}</div>
@@ -44,7 +44,7 @@
 @endif
 
 <!-- CARTES INDICATEURS CLÉS (KPIS) -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
     <!-- TOTAL TICKETS -->
     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
@@ -99,9 +99,9 @@
 </div>
 
 <!-- SECTION GRAPHIQUES CÔTÉ CLIENT -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
     <!-- GRAPHIQUE 1 : TENDANCE JOURNALIÈRE -->
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    <div style="min-width: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <h3 style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 0;">Évolution des tickets</h3>
             <div style="display: flex; gap: 0.75rem; font-size: 0.75rem;">
@@ -116,7 +116,7 @@
     </div>
 
     <!-- GRAPHIQUE 2 : TRAFIC HORAIRE -->
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    <div style="min-width: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <h3 style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 0;">Trafic horaire moyen</h3>
             <span style="font-size: 0.75rem; color: #64748b;">Distribution sur la journée</span>
