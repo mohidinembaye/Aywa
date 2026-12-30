@@ -8,13 +8,15 @@ use Illuminate\Support\Facades\Route;
 
 Gate::policy(Queue::class, QueuePolicy::class);
 
-Route::middleware(['web'])->group(function () {
+Route::middleware(['web', 'auth', 'role:agent', 'same.org'])->group(function () {
     Route::get('/agent/queues/{queue}', [QueueController::class, 'agent'])
         ->name('queue.agent');
 
-    Route::get('/host/queues/{queue}', [QueueController::class, 'host'])
-        ->name('queue.host');
-
     Route::post('/agent/queues/{queue}/call-next', [QueueController::class, 'callNext'])
         ->name('queue.call-next');
+});
+
+Route::middleware(['web', 'auth', 'role:host', 'same.org'])->group(function () {
+    Route::get('/host/queues/{queue}', [QueueController::class, 'host'])
+        ->name('queue.host');
 });

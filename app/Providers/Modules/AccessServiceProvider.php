@@ -189,14 +189,10 @@ class AccessServiceProvider extends ServiceProvider
             return $user->isAgent() || $user->isHost();
         });
 
-        // 4. Gate check-in-ticket : accessible à l'hôte et à l'agent pour valider l'arrivée d'un usager
+        // 4. Gate check-in-ticket : accessible uniquement à l'hôte et à l'agent pour valider l'arrivée d'un usager
         Gate::define('check-in-ticket', function (User $user, ?Ticket $ticket = null): bool {
             if (! $user->is_active) {
                 return false;
-            }
-
-            if ($user->isAdmin()) {
-                return true;
             }
 
             // Si un ticket spécifique est passé, contrôle par la Policy Ticket
@@ -312,6 +308,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/host/queue',
             'icon' => 'ri-list-check',
             'order' => 10,
+            'permission' => 'view-queue',
             'active_routes' => ['host.queue', 'host.dashboard'],
         ]);
 
@@ -321,6 +318,7 @@ class AccessServiceProvider extends ServiceProvider
             'route' => 'host.tickets.create',
             'icon' => 'ri-ticket-line',
             'order' => 3,
+            'permission' => 'view-queue',
             'active_routes' => ['host.tickets.*'],
         ]);
 
@@ -330,6 +328,7 @@ class AccessServiceProvider extends ServiceProvider
             'route' => 'tickets.checkin.scan',
             'icon' => 'ri-qr-scan-line',
             'order' => 20,
+            'permission' => 'check-in-ticket',
             'active_routes' => ['tickets.checkin.*'],
         ]);
 
@@ -342,6 +341,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/admin/organizations',
             'icon' => 'ri-building-4-line',
             'order' => 20,
+            'permission' => 'manage-platform',
             'active_routes' => ['admin.organizations.*'],
         ]);
 
@@ -351,6 +351,7 @@ class AccessServiceProvider extends ServiceProvider
             'url' => '/admin/agents',
             'icon' => 'ri-shield-user-line',
             'order' => 30,
+            'permission' => 'manage-platform',
             'active_routes' => ['admin.agents.*'],
         ]);
     }

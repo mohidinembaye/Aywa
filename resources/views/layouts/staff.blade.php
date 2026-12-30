@@ -59,7 +59,10 @@
       'ri-pulse-line' => 'activity',
       'ri-file-list-3-line' => 'file-text',
   ];
-  $menus = app(\App\Support\MenuRegistry::class)->get($space);
+  $menus = collect(app(\App\Support\MenuRegistry::class)->get($space))
+      ->filter(fn (array $item): bool => empty($item['permission']) || \Illuminate\Support\Facades\Gate::allows($item['permission']))
+      ->values()
+      ->all();
   $currentPath = trim(request()->path(), '/');
 
   $isMenuItemActive = static function (array $item) use ($currentPath): bool {

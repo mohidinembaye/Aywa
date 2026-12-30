@@ -184,7 +184,11 @@
         <div>
           <h4>Professionnels</h4>
           <div class="site-foot-links">
-            <a href="{{ route('login') }}"><svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#briefcase"></use></svg> Connexion professionnelle</a>
+            @if ($spaceAction)
+              <a href="{{ route($spaceAction['route']) }}"><svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#{{ $spaceAction['icon'] }}"></use></svg> {{ $spaceAction['label'] }}</a>
+            @else
+              <a href="{{ route('login') }}"><svg class="icon icon-16" aria-hidden="true"><use href="/icons.svg#briefcase"></use></svg> Connexion professionnelle</a>
+            @endif
           </div>
         </div>
       </div>
